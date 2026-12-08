@@ -124,6 +124,8 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 | Path | What it holds |
 | --- | --- |
 | `specs/` | The clean-room behavioural specs. Implementation follows them; change a spec first when behaviour changes |
+| `crates/brick-remote-domain/src/devices.rs` | Device commands (`remote.device.<verb>`) and their `register` function |
+| `crates/brick-remote-domain/migrations/remote/` | Human-locked schema: numbered SQL and `schema.lock` |
 | `crates/brick-remote-domain/src/api/` | The bridge root: `RemoteEngine` (opaque), DTOs and `RemoteFailure` |
 | `crates/brick-remote-domain/src/frb_generated.rs`, `apps/brick_remote/lib/src/rust/` | Generated bindings. Committed, never hand-edited |
 | `apps/brick_remote/lib/app/` | App wiring: `BrickRemoteApp`, `AppRoutes` and router, `Result`, engine and key providers |
@@ -143,7 +145,7 @@ Clean-room boundary for this repository:
 
 Schema lock for this repository:
 
-- There is no `remote` schema yet. Agents never create or edit `crates/brick-remote-domain/migrations/**` or a `SchemaSet` list. A needed table is proposed as SQL in the pull request; the owner adds the migration and its lock line.
+- Agents never edit `crates/brick-remote-domain/migrations/**` or the `remote` `SchemaSet` list in `src/schema.rs` without the owner's explicit approval. A committed migration is never changed; a schema change is a new numbered migration with its lock line.
 - `unsafe_code` is `deny` in this workspace and allowed only for the generated `frb_generated` module.
 
 Commands:

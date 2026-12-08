@@ -1,5 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+mod devices;
+
+use brick_remote_domain::REMOTE_SCHEMA;
 use brick_remote_domain::api::engine::RemoteEngine;
 
 fn path(dir: &tempfile::TempDir) -> String {
@@ -8,6 +11,11 @@ fn path(dir: &tempfile::TempDir) -> String {
 
 fn open(dir: &tempfile::TempDir, key: u8) -> Result<RemoteEngine, String> {
     RemoteEngine::open(path(dir), vec![key; 32]).map_err(|failure| failure.code)
+}
+
+#[test]
+fn remote_schema_matches_its_human_lock() {
+    REMOTE_SCHEMA.verify().unwrap();
 }
 
 #[test]

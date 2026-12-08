@@ -7,13 +7,24 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `register`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
 abstract class RemoteEngine implements RustOpaqueInterface {
+  Future<RemoteDevice> addNetworkDevice({
+    required String name,
+    required String family,
+    required String address,
+    String? stableIdentity,
+    String? hardwareAddress,
+  });
+
   List<String> commandNames();
 
   Future<RemoteEngineInfo> engineInfo();
+
+  Future<List<RemoteDevice>> listDevices();
 
   static Future<RemoteEngine> open({
     required String databasePath,
@@ -22,6 +33,53 @@ abstract class RemoteEngine implements RustOpaqueInterface {
     databasePath: databasePath,
     key: key,
   );
+
+  Future<void> removeDevice({required String id});
+
+  Future<RemoteDevice> renameDevice({required String id, required String name});
+}
+
+class RemoteDevice {
+  final String id;
+  final String name;
+  final String family;
+  final String? address;
+  final String? irCodeSetId;
+  final PlatformInt64? lastOpenedAt;
+  final PlatformInt64 createdAt;
+
+  const RemoteDevice({
+    required this.id,
+    required this.name,
+    required this.family,
+    this.address,
+    this.irCodeSetId,
+    this.lastOpenedAt,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      family.hashCode ^
+      address.hashCode ^
+      irCodeSetId.hashCode ^
+      lastOpenedAt.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteDevice &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          family == other.family &&
+          address == other.address &&
+          irCodeSetId == other.irCodeSetId &&
+          lastOpenedAt == other.lastOpenedAt &&
+          createdAt == other.createdAt;
 }
 
 class RemoteEngineInfo {
