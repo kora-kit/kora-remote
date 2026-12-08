@@ -1,0 +1,25 @@
+pre-commit:
+  parallel: true
+  commands:
+    rust-fmt:
+      run: cargo fmt --all --check
+    rust-clippy:
+      run: cargo clippy --workspace --all-targets --locked -- -D warnings
+    dart-format:
+      root: apps/brick_remote
+      run: dart format --set-exit-if-changed lib test test_bridge
+    flutter-analyze:
+      root: apps/brick_remote
+      run: flutter analyze --fatal-infos
+pre-push:
+  commands:
+    rust-test:
+      run: cargo test --workspace --locked
+    rust-deny:
+      run: cargo deny check
+    flutter-test:
+      root: apps/brick_remote
+      run: flutter test
+    bridge-test:
+      root: apps/brick_remote
+      run: cargo build -p brick_remote_domain --locked && flutter test test_bridge

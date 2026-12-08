@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["crates/brick-remote-domain"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Puvistyne-tech/brick-remote"
+rust-version = "1.88"
+publish = false
+
+[workspace.dependencies]
+brick-engine = { path = "../brick-core/crates/brick-engine" }
+flutter_rust_bridge = "=2.13.0"
+tempfile = "3"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(frb_expand)"] }
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+wildcard_imports = "deny"
+too_many_arguments = "deny"
+cognitive_complexity = "deny"
+unimplemented = "deny"
+unreachable = "deny"

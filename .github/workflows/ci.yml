@@ -1,0 +1,60 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: brick-remote
+      - uses: actions/checkout@v4
+        with:
+          repository: Puvistyne-tech/brick-core
+          path: brick-core
+      - uses: actions/checkout@v4
+        with:
+          repository: Puvistyne-tech/brick-ui
+          path: brick-ui
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - name: Rust
+        working-directory: brick-remote
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+          cargo build -p brick_remote_domain --locked
+      - name: Bindings are up to date
+        working-directory: brick-remote/apps/brick_remote
+        run: |
+          cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
+          flutter pub get --enforce-lockfile
+          flutter_rust_bridge_codegen generate
+          git diff --exit-code
+      - name: Flutter
+        working-directory: brick-remote/apps/brick_remote
+        run: |
+          dart format --set-exit-if-changed lib test test_bridge
+          flutter analyze --fatal-infos
+          flutter test
+          flutter test test_bridge
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: brick-remote
+      - uses: actions/checkout@v4
+        with:
+          repository: Puvistyne-tech/brick-core
+          path: brick-core
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: brick-remote/Cargo.toml

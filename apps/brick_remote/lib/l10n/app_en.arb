@@ -1,0 +1,16 @@
+{
+  "@@locale": "en",
+  "appTitle": "Brick Remote",
+  "homeTitle": "Remotes",
+  "homeEmptyTitle": "No remotes yet",
+  "homeEmptyMessage": "Adding a TV is not available in this version yet.",
+  "homeRetry": "Try again",
+  "homeFailureLocked": "Your saved remotes could not be unlocked on this device.",
+  "homeFailureNewerData": "This data was saved by a newer version of Brick Remote. Update the app to open it.",
+  "homeFailureUnexpected": "Something went wrong ({code}).",
+  "@homeFailureUnexpected": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  }
+}
