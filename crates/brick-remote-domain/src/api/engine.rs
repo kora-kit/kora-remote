@@ -3,9 +3,14 @@ use std::path::Path;
 use brick_engine::{CommandBus, CommandError, Engine, EngineError, GetEngineInfo, SharedStore, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::control::{
+    self, BeginPairing, Challenge, CompletePairing, Connection, ForgetPairing, IdentifyDevice, LastUsedDevice,
+    OpenConnection, PressKey,
+};
 use crate::devices::{self, AddNetworkDevice, Device, ListDevices, RemoveDevice, RenameDevice, Transport};
 use crate::rejection::Rejection;
 use crate::schema::REMOTE_SCHEMA;
+pub use crate::sony::SonyPorts;
 
 #[derive(Debug, Clone)]
 pub struct RemoteFailure {
@@ -16,7 +21,7 @@ pub struct RemoteFailure {
 impl From<EngineError> for RemoteFailure {
     fn from(error: EngineError) -> Self {
         let code = match &error {
-            EngineError::Command(CommandError::InvalidInput { reason, .. }) => {
+            EngineError::Command(CommandError::InvalidInput { reason, .. } | CommandError::Failed { reason, .. }) => {
                 Rejection::from_code(reason).map_or(error.code(), Rejection::code)
             }
             _ => error.code(),
@@ -63,22 +68,65 @@ impl From<Device> for RemoteDevice {
     }
 }
 
+#[derive(Debug, Clone)]
+pub struct RemoteIdentification {
+    pub family: String,
+    pub address: String,
+    pub proposed_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemoteChallenge {
+    PreSharedKey,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RemoteConnection {
+    Ready { keys: Vec<String> },
+    NeedsPairing,
+    ControlDisabled,
+    Asleep,
+    Unreachable,
+}
+
+impl From<Connection> for RemoteConnection {
+    fn from(connection: Connection) -> Self {
+        match connection {
+            Connection::Ready { keys } => Self::Ready {
+                keys: keys.into_iter().map(|key| key.id().to_owned()).collect(),
+            },
+            Connection::NeedsPairing => Self::NeedsPairing,
+            Connection::ControlDisabled => Self::ControlDisabled,
+            Connection::Asleep => Self::Asleep,
+            Connection::Unreachable => Self::Unreachable,
+        }
+    }
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
 }
 
-fn register(bus: &mut CommandBus, store: &SharedStore) -> Result<(), CommandError> {
-    devices::register(bus, store)
+fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> Result<(), CommandError> + 'static {
+    move |bus, store| {
+        devices::register(bus, store)?;
+        control::register(bus, store, ports)
+    }
 }
 
 impl RemoteEngine {
     pub fn open(database_path: String, key: Vec<u8>) -> Result<RemoteEngine, RemoteFailure> {
-        let key = StorageKey::from_bytes(&key).map_err(EngineError::from)?;
+        Self::open_with_ports(&database_path, &key, SonyPorts::default())
+    }
+
+    #[frb(ignore)]
+    pub fn open_with_ports(database_path: &str, key: &[u8], ports: SonyPorts) -> Result<RemoteEngine, RemoteFailure> {
+        let key = StorageKey::from_bytes(key).map_err(EngineError::from)?;
         let engine = Engine::builder()
             .schema(REMOTE_SCHEMA)
-            .commands(register)
-            .open(Path::new(&database_path), &key)?;
+            .commands(registrar(ports))
+            .open(Path::new(database_path), &key)?;
         Ok(Self { engine })
     }
 
@@ -125,6 +173,46 @@ impl RemoteEngine {
 
     pub fn remove_device(&self, id: String) -> Result<(), RemoteFailure> {
         Ok(self.engine.dispatch(RemoveDevice { id })?)
+    }
+
+    pub fn identify_device(&self, address: String) -> Result<RemoteIdentification, RemoteFailure> {
+        let found = self.engine.dispatch(IdentifyDevice { address })?;
+        Ok(RemoteIdentification {
+            family: found.family,
+            address: found.address,
+            proposed_name: found.proposed_name,
+        })
+    }
+
+    pub fn begin_pairing(&self, device_id: String) -> Result<RemoteChallenge, RemoteFailure> {
+        match self.engine.dispatch(BeginPairing { device_id })? {
+            Challenge::PreSharedKey => Ok(RemoteChallenge::PreSharedKey),
+        }
+    }
+
+    pub fn complete_pairing(&self, device_id: String, secret: String) -> Result<Vec<String>, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(CompletePairing { device_id, secret })?
+            .into_iter()
+            .map(|key| key.id().to_owned())
+            .collect())
+    }
+
+    pub fn forget_pairing(&self, device_id: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(ForgetPairing { device_id })?)
+    }
+
+    pub fn open_connection(&self, device_id: String) -> Result<RemoteConnection, RemoteFailure> {
+        Ok(self.engine.dispatch(OpenConnection { device_id })?.into())
+    }
+
+    pub fn press_key(&self, device_id: String, key: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(PressKey { device_id, key })?)
+    }
+
+    pub fn last_used_device(&self) -> Result<Option<String>, RemoteFailure> {
+        Ok(self.engine.dispatch(LastUsedDevice)?)
     }
 
     #[frb(sync)]

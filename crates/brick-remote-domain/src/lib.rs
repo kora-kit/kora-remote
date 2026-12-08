@@ -1,5 +1,6 @@
 mod address;
 pub mod api;
+mod control;
 mod devices;
 #[allow(
     unsafe_code,
@@ -7,6 +8,7 @@ mod devices;
     clippy::expect_used,
     clippy::panic,
     clippy::unreachable,
+    clippy::unimplemented,
     clippy::wildcard_imports,
     clippy::cognitive_complexity
 )]
@@ -14,6 +16,7 @@ mod devices;
 mod frb_generated;
 mod rejection;
 mod schema;
+mod sony;
 
 pub use devices::{MAX_DEVICE_NAME_CHARS, NETWORK_FAMILIES};
 pub use schema::REMOTE_SCHEMA;

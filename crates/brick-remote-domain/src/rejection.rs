@@ -6,19 +6,43 @@ pub enum Rejection {
     InvalidAddress,
     NotLocalAddress,
     InvalidHardwareAddress,
+    InvalidSecret,
     UnknownFamily,
+    UnknownKey,
     Duplicate,
     NotFound,
+    Unreachable,
+    NotIdentified,
+    WrongSecret,
+    ControlDisabled,
+    NotPaired,
+    UnsupportedKey,
+    Unsupported,
+    Asleep,
+    Rejected,
+    Timeout,
 }
 
-const ALL: [Rejection; 7] = [
+const ALL: [Rejection; 19] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
     Rejection::InvalidHardwareAddress,
+    Rejection::InvalidSecret,
     Rejection::UnknownFamily,
+    Rejection::UnknownKey,
     Rejection::Duplicate,
     Rejection::NotFound,
+    Rejection::Unreachable,
+    Rejection::NotIdentified,
+    Rejection::WrongSecret,
+    Rejection::ControlDisabled,
+    Rejection::NotPaired,
+    Rejection::UnsupportedKey,
+    Rejection::Unsupported,
+    Rejection::Asleep,
+    Rejection::Rejected,
+    Rejection::Timeout,
 ];
 
 impl Rejection {
@@ -28,9 +52,21 @@ impl Rejection {
             Self::InvalidAddress => "remote.invalid_address",
             Self::NotLocalAddress => "remote.not_local_address",
             Self::InvalidHardwareAddress => "remote.invalid_hardware_address",
+            Self::InvalidSecret => "remote.invalid_secret",
             Self::UnknownFamily => "remote.unknown_family",
+            Self::UnknownKey => "remote.unknown_key",
             Self::Duplicate => "remote.duplicate",
             Self::NotFound => "remote.not_found",
+            Self::Unreachable => "remote.unreachable",
+            Self::NotIdentified => "remote.not_identified",
+            Self::WrongSecret => "remote.wrong_secret",
+            Self::ControlDisabled => "remote.control_disabled",
+            Self::NotPaired => "remote.not_paired",
+            Self::UnsupportedKey => "remote.unsupported_key",
+            Self::Unsupported => "remote.unsupported",
+            Self::Asleep => "remote.asleep",
+            Self::Rejected => "remote.rejected",
+            Self::Timeout => "remote.timeout",
         }
     }
 
@@ -38,7 +74,26 @@ impl Rejection {
         ALL.into_iter().find(|rejection| rejection.code() == code)
     }
 
+    fn is_input(self) -> bool {
+        matches!(
+            self,
+            Self::InvalidName
+                | Self::InvalidAddress
+                | Self::NotLocalAddress
+                | Self::InvalidHardwareAddress
+                | Self::InvalidSecret
+                | Self::UnknownFamily
+                | Self::UnknownKey
+                | Self::Duplicate
+                | Self::NotFound
+        )
+    }
+
     pub fn error<C: Command>(self) -> CommandError {
-        CommandError::invalid::<C>(self.code())
+        if self.is_input() {
+            CommandError::invalid::<C>(self.code())
+        } else {
+            CommandError::failed::<C>(self.code())
+        }
     }
 }

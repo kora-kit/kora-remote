@@ -1,0 +1,395 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'engine.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$RemoteConnection {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteConnection()';
+}
+
+
+}
+
+/// @nodoc
+class $RemoteConnectionCopyWith<$Res>  {
+$RemoteConnectionCopyWith(RemoteConnection _, $Res Function(RemoteConnection) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RemoteConnection].
+extension RemoteConnectionPatterns on RemoteConnection {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RemoteConnection_Ready value)?  ready,TResult Function( RemoteConnection_NeedsPairing value)?  needsPairing,TResult Function( RemoteConnection_ControlDisabled value)?  controlDisabled,TResult Function( RemoteConnection_Asleep value)?  asleep,TResult Function( RemoteConnection_Unreachable value)?  unreachable,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RemoteConnection_Ready() when ready != null:
+return ready(_that);case RemoteConnection_NeedsPairing() when needsPairing != null:
+return needsPairing(_that);case RemoteConnection_ControlDisabled() when controlDisabled != null:
+return controlDisabled(_that);case RemoteConnection_Asleep() when asleep != null:
+return asleep(_that);case RemoteConnection_Unreachable() when unreachable != null:
+return unreachable(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RemoteConnection_Ready value)  ready,required TResult Function( RemoteConnection_NeedsPairing value)  needsPairing,required TResult Function( RemoteConnection_ControlDisabled value)  controlDisabled,required TResult Function( RemoteConnection_Asleep value)  asleep,required TResult Function( RemoteConnection_Unreachable value)  unreachable,}){
+final _that = this;
+switch (_that) {
+case RemoteConnection_Ready():
+return ready(_that);case RemoteConnection_NeedsPairing():
+return needsPairing(_that);case RemoteConnection_ControlDisabled():
+return controlDisabled(_that);case RemoteConnection_Asleep():
+return asleep(_that);case RemoteConnection_Unreachable():
+return unreachable(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RemoteConnection_Ready value)?  ready,TResult? Function( RemoteConnection_NeedsPairing value)?  needsPairing,TResult? Function( RemoteConnection_ControlDisabled value)?  controlDisabled,TResult? Function( RemoteConnection_Asleep value)?  asleep,TResult? Function( RemoteConnection_Unreachable value)?  unreachable,}){
+final _that = this;
+switch (_that) {
+case RemoteConnection_Ready() when ready != null:
+return ready(_that);case RemoteConnection_NeedsPairing() when needsPairing != null:
+return needsPairing(_that);case RemoteConnection_ControlDisabled() when controlDisabled != null:
+return controlDisabled(_that);case RemoteConnection_Asleep() when asleep != null:
+return asleep(_that);case RemoteConnection_Unreachable() when unreachable != null:
+return unreachable(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<String> keys)?  ready,TResult Function()?  needsPairing,TResult Function()?  controlDisabled,TResult Function()?  asleep,TResult Function()?  unreachable,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RemoteConnection_Ready() when ready != null:
+return ready(_that.keys);case RemoteConnection_NeedsPairing() when needsPairing != null:
+return needsPairing();case RemoteConnection_ControlDisabled() when controlDisabled != null:
+return controlDisabled();case RemoteConnection_Asleep() when asleep != null:
+return asleep();case RemoteConnection_Unreachable() when unreachable != null:
+return unreachable();case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<String> keys)  ready,required TResult Function()  needsPairing,required TResult Function()  controlDisabled,required TResult Function()  asleep,required TResult Function()  unreachable,}) {final _that = this;
+switch (_that) {
+case RemoteConnection_Ready():
+return ready(_that.keys);case RemoteConnection_NeedsPairing():
+return needsPairing();case RemoteConnection_ControlDisabled():
+return controlDisabled();case RemoteConnection_Asleep():
+return asleep();case RemoteConnection_Unreachable():
+return unreachable();}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<String> keys)?  ready,TResult? Function()?  needsPairing,TResult? Function()?  controlDisabled,TResult? Function()?  asleep,TResult? Function()?  unreachable,}) {final _that = this;
+switch (_that) {
+case RemoteConnection_Ready() when ready != null:
+return ready(_that.keys);case RemoteConnection_NeedsPairing() when needsPairing != null:
+return needsPairing();case RemoteConnection_ControlDisabled() when controlDisabled != null:
+return controlDisabled();case RemoteConnection_Asleep() when asleep != null:
+return asleep();case RemoteConnection_Unreachable() when unreachable != null:
+return unreachable();case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RemoteConnection_Ready extends RemoteConnection {
+  const RemoteConnection_Ready({required  List<String> keys}): _keys = keys,super._();
+  
+
+ final  List<String> _keys;
+ List<String> get keys {
+  if (_keys is EqualUnmodifiableListView) return _keys;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_keys);
+}
+
+
+/// Create a copy of RemoteConnection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteConnection_ReadyCopyWith<RemoteConnection_Ready> get copyWith => _$RemoteConnection_ReadyCopyWithImpl<RemoteConnection_Ready>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Ready&&const DeepCollectionEquality().equals(other.keys, _keys));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_keys));
+}
+
+@override
+String toString() {
+    return 'RemoteConnection.ready(keys: $keys)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteConnection_ReadyCopyWith<$Res> implements $RemoteConnectionCopyWith<$Res> {
+  factory $RemoteConnection_ReadyCopyWith(RemoteConnection_Ready value, $Res Function(RemoteConnection_Ready) _then) = _$RemoteConnection_ReadyCopyWithImpl;
+@useResult
+$Res call({
+ List<String> keys
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteConnection_ReadyCopyWithImpl<$Res>
+    implements $RemoteConnection_ReadyCopyWith<$Res> {
+  _$RemoteConnection_ReadyCopyWithImpl(this._self, this._then);
+
+  final RemoteConnection_Ready _self;
+  final $Res Function(RemoteConnection_Ready) _then;
+
+/// Create a copy of RemoteConnection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? keys = null,}) {
+  return _then(RemoteConnection_Ready(
+keys: null == keys ? _self._keys : keys // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteConnection_NeedsPairing extends RemoteConnection {
+  const RemoteConnection_NeedsPairing(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_NeedsPairing);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteConnection.needsPairing()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteConnection_ControlDisabled extends RemoteConnection {
+  const RemoteConnection_ControlDisabled(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_ControlDisabled);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteConnection.controlDisabled()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteConnection_Asleep extends RemoteConnection {
+  const RemoteConnection_Asleep(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Asleep);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteConnection.asleep()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteConnection_Unreachable extends RemoteConnection {
+  const RemoteConnection_Unreachable(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Unreachable);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteConnection.unreachable()';
+}
+
+
+}
+
+
+
+
+// dart format on

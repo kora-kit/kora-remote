@@ -52,6 +52,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  int dco_decode_i_32(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
@@ -73,6 +76,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
+  RemoteChallenge dco_decode_remote_challenge(dynamic raw);
+
+  @protected
+  RemoteConnection dco_decode_remote_connection(dynamic raw);
+
+  @protected
   RemoteDevice dco_decode_remote_device(dynamic raw);
 
   @protected
@@ -80,6 +89,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteFailure dco_decode_remote_failure(dynamic raw);
+
+  @protected
+  RemoteIdentification dco_decode_remote_identification(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -118,6 +130,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
@@ -141,6 +156,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  RemoteChallenge sse_decode_remote_challenge(SseDeserializer deserializer);
+
+  @protected
+  RemoteConnection sse_decode_remote_connection(SseDeserializer deserializer);
+
+  @protected
   RemoteDevice sse_decode_remote_device(SseDeserializer deserializer);
 
   @protected
@@ -148,6 +169,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteFailure sse_decode_remote_failure(SseDeserializer deserializer);
+
+  @protected
+  RemoteIdentification sse_decode_remote_identification(
+    SseDeserializer deserializer,
+  );
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -160,9 +186,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
-
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
@@ -198,6 +221,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
@@ -228,6 +254,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_remote_challenge(
+    RemoteChallenge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_remote_connection(
+    RemoteConnection self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_remote_device(RemoteDevice self, SseSerializer serializer);
 
   @protected
@@ -240,6 +278,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_remote_failure(RemoteFailure self, SseSerializer serializer);
 
   @protected
+  void sse_encode_remote_identification(
+    RemoteIdentification self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -250,9 +294,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);

@@ -6,9 +6,12 @@
 import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
+part 'engine.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `register`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `registrar`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
+// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
 abstract class RemoteEngine implements RustOpaqueInterface {
@@ -20,9 +23,22 @@ abstract class RemoteEngine implements RustOpaqueInterface {
     String? hardwareAddress,
   });
 
+  Future<RemoteChallenge> beginPairing({required String deviceId});
+
   List<String> commandNames();
 
+  Future<List<String>> completePairing({
+    required String deviceId,
+    required String secret,
+  });
+
   Future<RemoteEngineInfo> engineInfo();
+
+  Future<void> forgetPairing({required String deviceId});
+
+  Future<RemoteIdentification> identifyDevice({required String address});
+
+  Future<String?> lastUsedDevice();
 
   Future<List<RemoteDevice>> listDevices();
 
@@ -34,9 +50,28 @@ abstract class RemoteEngine implements RustOpaqueInterface {
     key: key,
   );
 
+  Future<RemoteConnection> openConnection({required String deviceId});
+
+  Future<void> pressKey({required String deviceId, required String key});
+
   Future<void> removeDevice({required String id});
 
   Future<RemoteDevice> renameDevice({required String id, required String name});
+}
+
+enum RemoteChallenge { preSharedKey }
+
+@freezed
+sealed class RemoteConnection with _$RemoteConnection {
+  const RemoteConnection._();
+
+  const factory RemoteConnection.ready({required List<String> keys}) =
+      RemoteConnection_Ready;
+  const factory RemoteConnection.needsPairing() = RemoteConnection_NeedsPairing;
+  const factory RemoteConnection.controlDisabled() =
+      RemoteConnection_ControlDisabled;
+  const factory RemoteConnection.asleep() = RemoteConnection_Asleep;
+  const factory RemoteConnection.unreachable() = RemoteConnection_Unreachable;
 }
 
 class RemoteDevice {
@@ -116,4 +151,29 @@ class RemoteFailure implements FrbException {
           runtimeType == other.runtimeType &&
           code == other.code &&
           message == other.message;
+}
+
+class RemoteIdentification {
+  final String family;
+  final String address;
+  final String? proposedName;
+
+  const RemoteIdentification({
+    required this.family,
+    required this.address,
+    this.proposedName,
+  });
+
+  @override
+  int get hashCode =>
+      family.hashCode ^ address.hashCode ^ proposedName.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteIdentification &&
+          runtimeType == other.runtimeType &&
+          family == other.family &&
+          address == other.address &&
+          proposedName == other.proposedName;
 }

@@ -67,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1052246021;
+  int get rustContentHash => -2058820668;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -88,11 +88,36 @@ abstract class RustLibApi extends BaseApi {
     String? hardwareAddress,
   });
 
+  Future<RemoteChallenge> crateApiEngineRemoteEngineBeginPairing({
+    required RemoteEngine that,
+    required String deviceId,
+  });
+
   List<String> crateApiEngineRemoteEngineCommandNames({
     required RemoteEngine that,
   });
 
+  Future<List<String>> crateApiEngineRemoteEngineCompletePairing({
+    required RemoteEngine that,
+    required String deviceId,
+    required String secret,
+  });
+
   Future<RemoteEngineInfo> crateApiEngineRemoteEngineEngineInfo({
+    required RemoteEngine that,
+  });
+
+  Future<void> crateApiEngineRemoteEngineForgetPairing({
+    required RemoteEngine that,
+    required String deviceId,
+  });
+
+  Future<RemoteIdentification> crateApiEngineRemoteEngineIdentifyDevice({
+    required RemoteEngine that,
+    required String address,
+  });
+
+  Future<String?> crateApiEngineRemoteEngineLastUsedDevice({
     required RemoteEngine that,
   });
 
@@ -103,6 +128,17 @@ abstract class RustLibApi extends BaseApi {
   Future<RemoteEngine> crateApiEngineRemoteEngineOpen({
     required String databasePath,
     required List<int> key,
+  });
+
+  Future<RemoteConnection> crateApiEngineRemoteEngineOpenConnection({
+    required RemoteEngine that,
+    required String deviceId,
+  });
+
+  Future<void> crateApiEngineRemoteEnginePressKey({
+    required RemoteEngine that,
+    required String deviceId,
+    required String key,
   });
 
   Future<void> crateApiEngineRemoteEngineRemoveDevice({
@@ -194,6 +230,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<RemoteChallenge> crateApiEngineRemoteEngineBeginPairing({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_challenge,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineBeginPairingConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineBeginPairingConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_begin_pairing",
+        argNames: ["that", "deviceId"],
+      );
+
+  @override
   List<String> crateApiEngineRemoteEngineCommandNames({
     required RemoteEngine that,
   }) {
@@ -205,7 +279,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -225,6 +299,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<String>> crateApiEngineRemoteEngineCompletePairing({
+    required RemoteEngine that,
+    required String deviceId,
+    required String secret,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          sse_encode_String(secret, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_String,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineCompletePairingConstMeta,
+        argValues: [that, deviceId, secret],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineCompletePairingConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_complete_pairing",
+        argNames: ["that", "deviceId", "secret"],
+      );
+
+  @override
   Future<RemoteEngineInfo> crateApiEngineRemoteEngineEngineInfo({
     required RemoteEngine that,
   }) {
@@ -239,7 +353,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 5,
             port: port_,
           );
         },
@@ -261,6 +375,118 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiEngineRemoteEngineForgetPairing({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineForgetPairingConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineForgetPairingConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_forget_pairing",
+        argNames: ["that", "deviceId"],
+      );
+
+  @override
+  Future<RemoteIdentification> crateApiEngineRemoteEngineIdentifyDevice({
+    required RemoteEngine that,
+    required String address,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(address, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_identification,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineIdentifyDeviceConstMeta,
+        argValues: [that, address],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineIdentifyDeviceConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_identify_device",
+        argNames: ["that", "address"],
+      );
+
+  @override
+  Future<String?> crateApiEngineRemoteEngineLastUsedDevice({
+    required RemoteEngine that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineLastUsedDeviceConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineLastUsedDeviceConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_last_used_device",
+        argNames: ["that"],
+      );
+
+  @override
   Future<List<RemoteDevice>> crateApiEngineRemoteEngineListDevices({
     required RemoteEngine that,
   }) {
@@ -275,7 +501,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 9,
             port: port_,
           );
         },
@@ -310,7 +536,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 10,
             port: port_,
           );
         },
@@ -333,6 +559,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<RemoteConnection> crateApiEngineRemoteEngineOpenConnection({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_connection,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineOpenConnectionConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineOpenConnectionConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_open_connection",
+        argNames: ["that", "deviceId"],
+      );
+
+  @override
+  Future<void> crateApiEngineRemoteEnginePressKey({
+    required RemoteEngine that,
+    required String deviceId,
+    required String key,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          sse_encode_String(key, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEnginePressKeyConstMeta,
+        argValues: [that, deviceId, key],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEnginePressKeyConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_press_key",
+        argNames: ["that", "deviceId", "key"],
+      );
+
+  @override
   Future<void> crateApiEngineRemoteEngineRemoveDevice({
     required RemoteEngine that,
     required String id,
@@ -349,7 +653,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 13,
             port: port_,
           );
         },
@@ -389,7 +693,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 14,
             port: port_,
           );
         },
@@ -458,6 +762,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int dco_decode_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
   PlatformInt64 dco_decode_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeI64(raw);
@@ -500,6 +810,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RemoteChallenge dco_decode_remote_challenge(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RemoteChallenge.values[raw as int];
+  }
+
+  @protected
+  RemoteConnection dco_decode_remote_connection(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return RemoteConnection_Ready(keys: dco_decode_list_String(raw[1]));
+      case 1:
+        return RemoteConnection_NeedsPairing();
+      case 2:
+        return RemoteConnection_ControlDisabled();
+      case 3:
+        return RemoteConnection_Asleep();
+      case 4:
+        return RemoteConnection_Unreachable();
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
   RemoteDevice dco_decode_remote_device(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -537,6 +872,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return RemoteFailure(
       code: dco_decode_String(arr[0]),
       message: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  RemoteIdentification dco_decode_remote_identification(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return RemoteIdentification(
+      family: dco_decode_String(arr[0]),
+      address: dco_decode_String(arr[1]),
+      proposedName: dco_decode_opt_String(arr[2]),
     );
   }
 
@@ -614,6 +962,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int sse_decode_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt32();
+  }
+
+  @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getPlatformInt64();
@@ -682,6 +1036,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RemoteChallenge sse_decode_remote_challenge(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return RemoteChallenge.values[inner];
+  }
+
+  @protected
+  RemoteConnection sse_decode_remote_connection(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_keys = sse_decode_list_String(deserializer);
+        return RemoteConnection_Ready(keys: var_keys);
+      case 1:
+        return RemoteConnection_NeedsPairing();
+      case 2:
+        return RemoteConnection_ControlDisabled();
+      case 3:
+        return RemoteConnection_Asleep();
+      case 4:
+        return RemoteConnection_Unreachable();
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
   RemoteDevice sse_decode_remote_device(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -722,6 +1105,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RemoteIdentification sse_decode_remote_identification(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_family = sse_decode_String(deserializer);
+    var var_address = sse_decode_String(deserializer);
+    var var_proposedName = sse_decode_opt_String(deserializer);
+    return RemoteIdentification(
+      family: var_family,
+      address: var_address,
+      proposedName: var_proposedName,
+    );
+  }
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -742,12 +1140,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   BigInt sse_decode_usize(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getBigUint64();
-  }
-
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
   }
 
   @protected
@@ -808,6 +1200,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_64(self, serializer);
+  }
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt32(self);
   }
 
   @protected
@@ -883,6 +1281,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_remote_challenge(
+    RemoteChallenge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_remote_connection(
+    RemoteConnection self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case RemoteConnection_Ready(keys: final keys):
+        sse_encode_i_32(0, serializer);
+        sse_encode_list_String(keys, serializer);
+      case RemoteConnection_NeedsPairing():
+        sse_encode_i_32(1, serializer);
+      case RemoteConnection_ControlDisabled():
+        sse_encode_i_32(2, serializer);
+      case RemoteConnection_Asleep():
+        sse_encode_i_32(3, serializer);
+      case RemoteConnection_Unreachable():
+        sse_encode_i_32(4, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_remote_device(RemoteDevice self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
@@ -912,6 +1340,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_remote_identification(
+    RemoteIdentification self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.family, serializer);
+    sse_encode_String(self.address, serializer);
+    sse_encode_opt_String(self.proposedName, serializer);
+  }
+
+  @protected
   void sse_encode_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint32(self);
@@ -932,12 +1371,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_usize(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
-  }
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
   }
 
   @protected
@@ -981,14 +1414,52 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
     hardwareAddress: hardwareAddress,
   );
 
+  Future<RemoteChallenge> beginPairing({required String deviceId}) => RustLib
+      .instance
+      .api
+      .crateApiEngineRemoteEngineBeginPairing(that: this, deviceId: deviceId);
+
   List<String> commandNames() =>
       RustLib.instance.api.crateApiEngineRemoteEngineCommandNames(that: this);
+
+  Future<List<String>> completePairing({
+    required String deviceId,
+    required String secret,
+  }) => RustLib.instance.api.crateApiEngineRemoteEngineCompletePairing(
+    that: this,
+    deviceId: deviceId,
+    secret: secret,
+  );
 
   Future<RemoteEngineInfo> engineInfo() =>
       RustLib.instance.api.crateApiEngineRemoteEngineEngineInfo(that: this);
 
+  Future<void> forgetPairing({required String deviceId}) => RustLib.instance.api
+      .crateApiEngineRemoteEngineForgetPairing(that: this, deviceId: deviceId);
+
+  Future<RemoteIdentification> identifyDevice({required String address}) =>
+      RustLib.instance.api.crateApiEngineRemoteEngineIdentifyDevice(
+        that: this,
+        address: address,
+      );
+
+  Future<String?> lastUsedDevice() =>
+      RustLib.instance.api.crateApiEngineRemoteEngineLastUsedDevice(that: this);
+
   Future<List<RemoteDevice>> listDevices() =>
       RustLib.instance.api.crateApiEngineRemoteEngineListDevices(that: this);
+
+  Future<RemoteConnection> openConnection({required String deviceId}) => RustLib
+      .instance
+      .api
+      .crateApiEngineRemoteEngineOpenConnection(that: this, deviceId: deviceId);
+
+  Future<void> pressKey({required String deviceId, required String key}) =>
+      RustLib.instance.api.crateApiEngineRemoteEnginePressKey(
+        that: this,
+        deviceId: deviceId,
+        key: key,
+      );
 
   Future<void> removeDevice({required String id}) => RustLib.instance.api
       .crateApiEngineRemoteEngineRemoveDevice(that: this, id: id);

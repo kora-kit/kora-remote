@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod devices;
+mod sony;
 
 use brick_remote_domain::REMOTE_SCHEMA;
 use brick_remote_domain::api::engine::RemoteEngine;
