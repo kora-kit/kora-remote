@@ -1,0 +1,146 @@
+# Infrared sending — behavioural specification
+
+Status: draft for owner review. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Platform behaviour comes from Android's public API reference; encodings come from the public component maker's description listed in Sources. No infrared code database, remote app, community protocol list or GPL, LGPL or AGPL infrared software was read, run or inspected, and none may be used to write or test this feature.
+
+MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W5 and the `remote.ircodeset.import` and `remote.ir.encode` commands of `brick-remote-mvp.md`.
+
+## 1. Scope
+
+In: detecting an emitter, importing code sets the user provides in our own open format, turning a code into a carrier frequency and a mark and space pattern, checking it against the emitter, sending it, and holding a key.
+
+Out: learning codes from a remote (phones have no receiver), a bundled code database (plan decision 12), Pronto and other foreign file formats (see Open questions), encodings other than those below, and iPhones, which have no emitter.
+
+## 2. Principles
+
+1. Infrared has no acknowledgement. "Sent" means the platform finished transmitting, never that the device obeyed. The UI MUST NOT suggest otherwise.
+2. The user owns the codes. Every imported set keeps the source and licence the user gives, and travels in exports.
+3. Imports are untrusted files: size, count and every number are bounded before use.
+4. No pattern the emitter would refuse is ever passed to it: limits are checked first and reported as typed failures.
+
+## 3. Workflows
+
+### W1. Set up
+
+1. The infrared option appears only when the phone reports an infrared emitter. On phones without one, and on iOS, it is not shown at all.
+2. The user imports a code-set file from files. The app validates it (B2) and shows how many codes it can send on this phone, and which keys it cannot send and why.
+3. The user names the device and saves it. The remote screen shows keys that have a sendable code.
+
+### W2. Press and hold
+
+1. A tap sends one frame for the key (B4).
+2. Holding sends the key's repeat form while held (B5) and stops at release, at the hold cap, or when the screen closes.
+
+Failures: no emitter (option hidden), file invalid or too large, file from a newer version, no sendable codes, carrier out of the emitter's range, pattern too long, emitter busy or failed.
+
+## 4. Behaviours
+
+### B1. Emitter
+
+1. The app checks for the consumer infrared system feature and that the emitter reports itself present. Both must hold.
+2. The app reads the emitter's carrier frequency ranges (inclusive). If the platform returns no ranges, every code is treated as not sendable and the user sees "emitter not available".
+3. Sending passes a carrier in hertz and a list of alternating on and off durations in microseconds, beginning with on. The platform transmits synchronously and transmits only patterns shorter than 2 seconds.
+4. Sends run off the UI thread and one at a time per phone.
+5. The app declares the transmit permission and marks the infrared feature as not required, so the app installs on phones without an emitter.
+
+### B2. Code-set file
+
+1. A code set is a UTF-8 JSON file of at most 1 MiB with:
+   - `format`: `brick-remote-ircodes`
+   - `schema_version`: integer, starting at 1
+   - `name`: 1 to 60 characters
+   - `device_kind`: one of tv, projector, sound, set-top, media-player, other
+   - `source`: free text up to 500 characters saying where the codes came from
+   - `licence`: free text up to 200 characters
+   - `codes`: 1 to 256 entries
+2. Each code has `key` (one of the MVP key names, B3.1), `protocol`, and the fields that protocol needs:
+   - `nec`: `address` 0 to 255, `command` 0 to 255
+   - `nec-extended`: `address` 0 to 65535, `command` 0 to 255
+   - `rc5`: `address` 0 to 31, `command` 0 to 127
+   - `raw`: `carrier_hz` 20000 to 60000 and `pattern`, 1 to 512 positive integers in microseconds, each at most 100000, starting with on, with a total under 2 seconds
+3. A key may appear once per set. Unknown keys, unknown protocols, out-of-range numbers or extra fields MUST make the whole file fail with a message naming the first problem; nothing is imported from a failed file.
+4. A file with a higher `schema_version` than the app knows is refused with a message naming that version.
+5. The same file imported twice is one code set; the second import is reported as already present.
+
+### B3. Sendability
+
+1. A code is sendable when its carrier lies inside one of the emitter's ranges and its pattern, including any lead-in, totals less than 2 seconds.
+2. Unsendable codes are kept, shown as unavailable with their reason, and pressing their key sends nothing and returns the reason as a typed failure.
+
+### B4. Encodings
+
+All durations are in microseconds. Each encoder MUST produce a pattern whose decoding (B6) gives back the same protocol, address and command. The figures below are from the component maker's public description in Sources and MUST be checked against it before release.
+
+**NEC, standard and extended**
+
+1. Carrier 38 kHz.
+2. A frame is: a leader of 9000 on and 4500 off; 32 data bits; a final 560 on.
+3. Each bit is 560 on, then 560 off for a 0 or 1690 off for a 1.
+4. Data bits are sent least significant bit first, in this order: address, then the bitwise inverse of the address, then command, then the inverse of the command. In the extended form, the 16-bit address takes the place of the address and its inverse, low byte first.
+5. The repeat form, sent while a key is held, is 9000 on, 2250 off, 560 on.
+6. Frames and repeat forms start 108 milliseconds apart.
+
+**RC-5**
+
+1. Carrier 36 kHz.
+2. A frame is 14 bits, each 1778 long and split into two halves of 889, sent most significant first: two start bits, one toggle bit, 5 address bits, 6 command bits.
+3. Bits are bi-phase: a 1 is off then on within its bit time, a 0 is on then off. The pattern therefore starts at the first on half; leading off time is not sent, and adjacent halves of the same level merge into one duration.
+4. Commands 64 to 127 are sent by inverting the second start bit and sending the lower six bits as the command.
+5. The toggle bit flips for each new press and stays the same for every frame sent during one hold.
+6. While a key is held, the whole frame is resent with frames starting 113778 apart.
+
+**Raw**
+
+1. The pattern and carrier are sent as given. A raw code has no repeat form: holding resends the whole pattern with a gap of at least 40 milliseconds of silence between the end of one and the start of the next.
+
+### B5. Hold
+
+1. A hold sends one frame, then the protocol's repeat form at the protocol's interval, until release or the hold cap of MVP B3.5.
+2. Each call to the platform carries less than 2 seconds of pattern. Longer holds are a series of calls, each starting on the protocol's interval.
+3. After release, no further call is started. A call already under way finishes, since the platform cannot stop it.
+
+### B6. Decoding, for tests only
+
+1. A decoder turns a pattern and carrier back into protocol, address and command, allowing each duration to differ from the nominal value by up to 25 percent.
+2. It exists so that tests can check encoders as relations. The app never receives infrared, and the decoder is not reachable from the UI.
+
+## 5. Commands
+
+| Command | Input | Output | Failures |
+| --- | --- | --- | --- |
+| `remote.ircodeset.import` | file bytes | code set, with each code's sendability and reason | no emitter, invalid file (first problem), too large, newer version, no sendable codes, already present |
+| `remote.ir.encode` | code | carrier in hertz, pattern | unsupported protocol, pattern too long, carrier out of range |
+
+Sending goes through the MVP's `remote.key.press`, `remote.key.hold` and `remote.key.release` for an infrared device; their "accepted" means transmitted.
+
+## 6. Data
+
+Proposal, human-locked: the `ir_code_set` and `ir_code` entities of the MVP spec. The device row of an infrared device references its code set. Emitter ranges are read from the phone each time and not stored.
+
+## 7. Acceptance checks
+
+Run against a simulated emitter that records each call and reports ranges set by the test.
+
+1. For every NEC, extended NEC and RC-5 address and command in range, encoding then decoding returns the same protocol, address and command.
+2. Every pattern the encoders produce starts with on, has only positive durations, and totals less than 2 seconds.
+3. No call reaches the emitter with a carrier outside the ranges it reported or a pattern of 2 seconds or more.
+4. Two separate presses of an RC-5 key carry different toggle bits; the frames within one hold carry the same toggle bit.
+5. An NEC hold produces one full frame followed only by repeat forms, and nothing after release.
+6. A file with one invalid code imports nothing and names the problem.
+7. A file larger than the size limit is refused before it is parsed.
+8. Export then import of a code set returns the same codes, source and licence.
+9. On a phone that reports no emitter, the infrared option is absent and the import command returns "no emitter".
+
+## 8. Open questions for the owner
+
+1. Sony's own infrared format (12, 15 and 20 bit) and RC-6 are widely used, but this observer found no first-party public description of either. Add them only if the owner finds an allowed source; until then such devices need raw codes.
+2. Importing the Pronto hex form, which many users already have, would help adoption. Is there a first-party description of that format the owner is willing to rely on? Until then, only our own format is imported.
+3. Any code database later considered for bundling must be checked file by file for a licence that allows redistribution, with provenance in `ATTRIBUTION.md` (rules 13 and 66). The plan already notes that the common community databases carry unclear or partial licences.
+4. Should the app offer to send a test press during setup, so the user can confirm the set works before saving?
+
+## 9. Sources
+
+| Source | URL | Date read |
+| --- | --- | --- |
+| Android API reference, ConsumerIrManager | https://developer.android.com/reference/android/hardware/ConsumerIrManager | 2026-12-08 |
+| Vishay Semiconductors, Data Formats for IR Remote Control, document 80071 | https://www.vishay.com/docs/80071/dataform.pdf | located 2026-12-08; the PDF could not be opened from this session, so every figure in B4 MUST be checked against it by the implementer before release |
+| Brick apps plan, section C (decision 12: no bundled database) | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
