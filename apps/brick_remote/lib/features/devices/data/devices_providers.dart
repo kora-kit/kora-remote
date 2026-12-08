@@ -1,0 +1,10 @@
+import 'package:brick_remote/app/engine_providers.dart';
+import 'package:brick_remote/features/devices/data/bridge_devices_repository.dart';
+import 'package:brick_remote/features/devices/domain/devices_repository.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'devices_providers.g.dart';
+
+@Riverpod(keepAlive: true)
+DevicesRepository devicesRepository(Ref ref) =>
+    BridgeDevicesRepository(() => ref.read(remoteEngineProvider.future));

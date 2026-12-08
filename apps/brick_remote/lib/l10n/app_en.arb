@@ -1,16 +1,102 @@
 {
   "@@locale": "en",
   "appTitle": "Brick Remote",
-  "homeTitle": "Remotes",
-  "homeEmptyTitle": "No remotes yet",
-  "homeEmptyMessage": "Adding a TV is not available in this version yet.",
-  "homeRetry": "Try again",
-  "homeFailureLocked": "Your saved remotes could not be unlocked on this device.",
-  "homeFailureNewerData": "This data was saved by a newer version of Brick Remote. Update the app to open it.",
-  "homeFailureUnexpected": "Something went wrong ({code}).",
-  "@homeFailureUnexpected": {
+  "devicesTitle": "Remotes",
+  "devicesEmptyTitle": "No TVs yet",
+  "devicesEmptyMessage": "Add a Sony TV on your home network to control it from here.",
+  "devicesAdd": "Add TV",
+  "devicesRetry": "Try again",
+  "devicesRemove": "Remove",
+  "devicesCancel": "Cancel",
+  "addDeviceTitle": "Add a TV",
+  "addDeviceAddressLabel": "TV address",
+  "addDeviceAddressHint": "For example 192.168.1.20",
+  "addDeviceNameLabel": "Name (optional)",
+  "addDeviceSubmit": "Add",
+  "remotePairTitle": "Pair with this TV",
+  "remotePairMessage": "In the TV's network settings, turn on IP control with a pre-shared key. Enter the same key here.",
+  "remotePairKeyLabel": "Pre-shared key",
+  "remotePairSubmit": "Pair",
+  "remoteForget": "Forget pairing",
+  "remoteRetry": "Try again",
+  "remoteControlDisabledTitle": "Remote control is turned off on the TV",
+  "remoteControlDisabledMessage": "Turn on IP control in the TV's network settings, then try again.",
+  "remoteAsleepTitle": "The TV is asleep",
+  "remoteAsleepMessage": "Turn the TV on, then try again.",
+  "remoteUnreachableTitle": "Can't reach the TV",
+  "remoteUnreachableMessage": "Check that the TV is on and on the same Wi-Fi network as this phone.",
+  "remoteNoKeysTitle": "No buttons available",
+  "remoteNoKeysMessage": "This TV did not list any controls Brick Remote supports.",
+  "failureLocked": "Your saved TVs could not be unlocked on this device.",
+  "failureNewerData": "This data was saved by a newer version of Brick Remote. Update the app to open it.",
+  "failureInvalidName": "Use a name of 1 to 60 characters.",
+  "failureInvalidAddress": "That doesn't look like an address. Use something like 192.168.1.20.",
+  "failureNotLocalAddress": "Brick Remote only controls TVs on your home network.",
+  "failureDuplicate": "This TV is already saved.",
+  "failureNotFound": "This TV is no longer saved.",
+  "failureUnreachable": "Can't reach a TV at that address.",
+  "failureNotIdentified": "No supported TV answered at that address.",
+  "failureInvalidSecret": "Enter the key, up to 128 characters.",
+  "failureWrongSecret": "The TV didn't accept that key.",
+  "failureControlDisabled": "Remote control is turned off on the TV.",
+  "failureNotPaired": "Pair with the TV first.",
+  "failureUnsupportedKey": "This TV doesn't support that button.",
+  "failureAsleep": "The TV is asleep.",
+  "failureTimeout": "The TV took too long to answer.",
+  "failureRejected": "The TV refused that request.",
+  "failureUnexpected": "Something went wrong ({code}).",
+  "@failureUnexpected": {
     "placeholders": {
-      "code": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
-  }
+  },
+  "devicesRemoveConfirm": "Remove {name}? Its pairing is forgotten too.",
+  "@devicesRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keyPowerToggle": "Power",
+  "keyPowerOn": "Power on",
+  "keyPowerOff": "Power off",
+  "keyVolumeUp": "Volume up",
+  "keyVolumeDown": "Volume down",
+  "keyMute": "Mute",
+  "keyChannelUp": "Channel up",
+  "keyChannelDown": "Channel down",
+  "keyUp": "Up",
+  "keyDown": "Down",
+  "keyLeft": "Left",
+  "keyRight": "Right",
+  "keySelect": "Select",
+  "keyBack": "Back",
+  "keyHome": "Home",
+  "keyMenu": "Menu",
+  "keyInfo": "Info",
+  "keyInput": "Input",
+  "keyPlay": "Play",
+  "keyPause": "Pause",
+  "keyPlayPause": "Play or pause",
+  "keyStop": "Stop",
+  "keyRewind": "Rewind",
+  "keyFastForward": "Fast forward",
+  "keyPrevious": "Previous",
+  "keyNext": "Next",
+  "keyDigit": "{digit}",
+  "@keyDigit": {
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+  "keyRed": "Red",
+  "keyGreen": "Green",
+  "keyYellow": "Yellow",
+  "keyBlue": "Blue",
+  "keyCaptions": "Captions"
 }

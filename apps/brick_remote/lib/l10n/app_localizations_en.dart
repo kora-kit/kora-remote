@@ -13,28 +13,251 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Brick Remote';
 
   @override
-  String get homeTitle => 'Remotes';
+  String get devicesTitle => 'Remotes';
 
   @override
-  String get homeEmptyTitle => 'No remotes yet';
+  String get devicesEmptyTitle => 'No TVs yet';
 
   @override
-  String get homeEmptyMessage =>
-      'Adding a TV is not available in this version yet.';
+  String get devicesEmptyMessage =>
+      'Add a Sony TV on your home network to control it from here.';
 
   @override
-  String get homeRetry => 'Try again';
+  String get devicesAdd => 'Add TV';
 
   @override
-  String get homeFailureLocked =>
-      'Your saved remotes could not be unlocked on this device.';
+  String get devicesRetry => 'Try again';
 
   @override
-  String get homeFailureNewerData =>
+  String get devicesRemove => 'Remove';
+
+  @override
+  String get devicesCancel => 'Cancel';
+
+  @override
+  String get addDeviceTitle => 'Add a TV';
+
+  @override
+  String get addDeviceAddressLabel => 'TV address';
+
+  @override
+  String get addDeviceAddressHint => 'For example 192.168.1.20';
+
+  @override
+  String get addDeviceNameLabel => 'Name (optional)';
+
+  @override
+  String get addDeviceSubmit => 'Add';
+
+  @override
+  String get remotePairTitle => 'Pair with this TV';
+
+  @override
+  String get remotePairMessage =>
+      'In the TV\'s network settings, turn on IP control with a pre-shared key. Enter the same key here.';
+
+  @override
+  String get remotePairKeyLabel => 'Pre-shared key';
+
+  @override
+  String get remotePairSubmit => 'Pair';
+
+  @override
+  String get remoteForget => 'Forget pairing';
+
+  @override
+  String get remoteRetry => 'Try again';
+
+  @override
+  String get remoteControlDisabledTitle =>
+      'Remote control is turned off on the TV';
+
+  @override
+  String get remoteControlDisabledMessage =>
+      'Turn on IP control in the TV\'s network settings, then try again.';
+
+  @override
+  String get remoteAsleepTitle => 'The TV is asleep';
+
+  @override
+  String get remoteAsleepMessage => 'Turn the TV on, then try again.';
+
+  @override
+  String get remoteUnreachableTitle => 'Can\'t reach the TV';
+
+  @override
+  String get remoteUnreachableMessage =>
+      'Check that the TV is on and on the same Wi-Fi network as this phone.';
+
+  @override
+  String get remoteNoKeysTitle => 'No buttons available';
+
+  @override
+  String get remoteNoKeysMessage =>
+      'This TV did not list any controls Brick Remote supports.';
+
+  @override
+  String get failureLocked =>
+      'Your saved TVs could not be unlocked on this device.';
+
+  @override
+  String get failureNewerData =>
       'This data was saved by a newer version of Brick Remote. Update the app to open it.';
 
   @override
-  String homeFailureUnexpected(String code) {
+  String get failureInvalidName => 'Use a name of 1 to 60 characters.';
+
+  @override
+  String get failureInvalidAddress =>
+      'That doesn\'t look like an address. Use something like 192.168.1.20.';
+
+  @override
+  String get failureNotLocalAddress =>
+      'Brick Remote only controls TVs on your home network.';
+
+  @override
+  String get failureDuplicate => 'This TV is already saved.';
+
+  @override
+  String get failureNotFound => 'This TV is no longer saved.';
+
+  @override
+  String get failureUnreachable => 'Can\'t reach a TV at that address.';
+
+  @override
+  String get failureNotIdentified =>
+      'No supported TV answered at that address.';
+
+  @override
+  String get failureInvalidSecret => 'Enter the key, up to 128 characters.';
+
+  @override
+  String get failureWrongSecret => 'The TV didn\'t accept that key.';
+
+  @override
+  String get failureControlDisabled =>
+      'Remote control is turned off on the TV.';
+
+  @override
+  String get failureNotPaired => 'Pair with the TV first.';
+
+  @override
+  String get failureUnsupportedKey => 'This TV doesn\'t support that button.';
+
+  @override
+  String get failureAsleep => 'The TV is asleep.';
+
+  @override
+  String get failureTimeout => 'The TV took too long to answer.';
+
+  @override
+  String get failureRejected => 'The TV refused that request.';
+
+  @override
+  String failureUnexpected(String code) {
     return 'Something went wrong ($code).';
   }
+
+  @override
+  String devicesRemoveConfirm(String name) {
+    return 'Remove $name? Its pairing is forgotten too.';
+  }
+
+  @override
+  String get keyPowerToggle => 'Power';
+
+  @override
+  String get keyPowerOn => 'Power on';
+
+  @override
+  String get keyPowerOff => 'Power off';
+
+  @override
+  String get keyVolumeUp => 'Volume up';
+
+  @override
+  String get keyVolumeDown => 'Volume down';
+
+  @override
+  String get keyMute => 'Mute';
+
+  @override
+  String get keyChannelUp => 'Channel up';
+
+  @override
+  String get keyChannelDown => 'Channel down';
+
+  @override
+  String get keyUp => 'Up';
+
+  @override
+  String get keyDown => 'Down';
+
+  @override
+  String get keyLeft => 'Left';
+
+  @override
+  String get keyRight => 'Right';
+
+  @override
+  String get keySelect => 'Select';
+
+  @override
+  String get keyBack => 'Back';
+
+  @override
+  String get keyHome => 'Home';
+
+  @override
+  String get keyMenu => 'Menu';
+
+  @override
+  String get keyInfo => 'Info';
+
+  @override
+  String get keyInput => 'Input';
+
+  @override
+  String get keyPlay => 'Play';
+
+  @override
+  String get keyPause => 'Pause';
+
+  @override
+  String get keyPlayPause => 'Play or pause';
+
+  @override
+  String get keyStop => 'Stop';
+
+  @override
+  String get keyRewind => 'Rewind';
+
+  @override
+  String get keyFastForward => 'Fast forward';
+
+  @override
+  String get keyPrevious => 'Previous';
+
+  @override
+  String get keyNext => 'Next';
+
+  @override
+  String keyDigit(int digit) {
+    return '$digit';
+  }
+
+  @override
+  String get keyRed => 'Red';
+
+  @override
+  String get keyGreen => 'Green';
+
+  @override
+  String get keyYellow => 'Yellow';
+
+  @override
+  String get keyBlue => 'Blue';
+
+  @override
+  String get keyCaptions => 'Captions';
 }

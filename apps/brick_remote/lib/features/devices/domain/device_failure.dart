@@ -1,0 +1,35 @@
+enum DeviceFailureKind {
+  locked,
+  newerData,
+  invalidName,
+  invalidAddress,
+  notLocalAddress,
+  duplicate,
+  notFound,
+  unreachable,
+  notIdentified,
+  invalidSecret,
+  wrongSecret,
+  controlDisabled,
+  notPaired,
+  unsupportedKey,
+  asleep,
+  timeout,
+  rejected,
+}
+
+sealed class DeviceFailure {
+  const new();
+}
+
+final class DeviceKnownFailure extends DeviceFailure {
+  const new(this.kind);
+
+  final DeviceFailureKind kind;
+}
+
+final class DeviceUnexpected extends DeviceFailure {
+  const new(this.code);
+
+  final String code;
+}

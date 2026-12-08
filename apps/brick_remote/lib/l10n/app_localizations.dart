@@ -100,47 +100,467 @@ abstract class AppLocalizations {
   /// **'Brick Remote'**
   String get appTitle;
 
-  /// No description provided for @homeTitle.
+  /// No description provided for @devicesTitle.
   ///
   /// In en, this message translates to:
   /// **'Remotes'**
-  String get homeTitle;
+  String get devicesTitle;
 
-  /// No description provided for @homeEmptyTitle.
+  /// No description provided for @devicesEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No remotes yet'**
-  String get homeEmptyTitle;
+  /// **'No TVs yet'**
+  String get devicesEmptyTitle;
 
-  /// No description provided for @homeEmptyMessage.
+  /// No description provided for @devicesEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Adding a TV is not available in this version yet.'**
-  String get homeEmptyMessage;
+  /// **'Add a Sony TV on your home network to control it from here.'**
+  String get devicesEmptyMessage;
 
-  /// No description provided for @homeRetry.
+  /// No description provided for @devicesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add TV'**
+  String get devicesAdd;
+
+  /// No description provided for @devicesRetry.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
-  String get homeRetry;
+  String get devicesRetry;
 
-  /// No description provided for @homeFailureLocked.
+  /// No description provided for @devicesRemove.
   ///
   /// In en, this message translates to:
-  /// **'Your saved remotes could not be unlocked on this device.'**
-  String get homeFailureLocked;
+  /// **'Remove'**
+  String get devicesRemove;
 
-  /// No description provided for @homeFailureNewerData.
+  /// No description provided for @devicesCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get devicesCancel;
+
+  /// No description provided for @addDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a TV'**
+  String get addDeviceTitle;
+
+  /// No description provided for @addDeviceAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TV address'**
+  String get addDeviceAddressLabel;
+
+  /// No description provided for @addDeviceAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example 192.168.1.20'**
+  String get addDeviceAddressHint;
+
+  /// No description provided for @addDeviceNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get addDeviceNameLabel;
+
+  /// No description provided for @addDeviceSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addDeviceSubmit;
+
+  /// No description provided for @remotePairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with this TV'**
+  String get remotePairTitle;
+
+  /// No description provided for @remotePairMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'In the TV\'s network settings, turn on IP control with a pre-shared key. Enter the same key here.'**
+  String get remotePairMessage;
+
+  /// No description provided for @remotePairKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-shared key'**
+  String get remotePairKeyLabel;
+
+  /// No description provided for @remotePairSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get remotePairSubmit;
+
+  /// No description provided for @remoteForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget pairing'**
+  String get remoteForget;
+
+  /// No description provided for @remoteRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get remoteRetry;
+
+  /// No description provided for @remoteControlDisabledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote control is turned off on the TV'**
+  String get remoteControlDisabledTitle;
+
+  /// No description provided for @remoteControlDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on IP control in the TV\'s network settings, then try again.'**
+  String get remoteControlDisabledMessage;
+
+  /// No description provided for @remoteAsleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV is asleep'**
+  String get remoteAsleepTitle;
+
+  /// No description provided for @remoteAsleepMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the TV on, then try again.'**
+  String get remoteAsleepMessage;
+
+  /// No description provided for @remoteUnreachableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the TV'**
+  String get remoteUnreachableTitle;
+
+  /// No description provided for @remoteUnreachableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that the TV is on and on the same Wi-Fi network as this phone.'**
+  String get remoteUnreachableMessage;
+
+  /// No description provided for @remoteNoKeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No buttons available'**
+  String get remoteNoKeysTitle;
+
+  /// No description provided for @remoteNoKeysMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This TV did not list any controls Brick Remote supports.'**
+  String get remoteNoKeysMessage;
+
+  /// No description provided for @failureLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved TVs could not be unlocked on this device.'**
+  String get failureLocked;
+
+  /// No description provided for @failureNewerData.
   ///
   /// In en, this message translates to:
   /// **'This data was saved by a newer version of Brick Remote. Update the app to open it.'**
-  String get homeFailureNewerData;
+  String get failureNewerData;
 
-  /// No description provided for @homeFailureUnexpected.
+  /// No description provided for @failureInvalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a name of 1 to 60 characters.'**
+  String get failureInvalidName;
+
+  /// No description provided for @failureInvalidAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'That doesn\'t look like an address. Use something like 192.168.1.20.'**
+  String get failureInvalidAddress;
+
+  /// No description provided for @failureNotLocalAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Remote only controls TVs on your home network.'**
+  String get failureNotLocalAddress;
+
+  /// No description provided for @failureDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This TV is already saved.'**
+  String get failureDuplicate;
+
+  /// No description provided for @failureNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This TV is no longer saved.'**
+  String get failureNotFound;
+
+  /// No description provided for @failureUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach a TV at that address.'**
+  String get failureUnreachable;
+
+  /// No description provided for @failureNotIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'No supported TV answered at that address.'**
+  String get failureNotIdentified;
+
+  /// No description provided for @failureInvalidSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the key, up to 128 characters.'**
+  String get failureInvalidSecret;
+
+  /// No description provided for @failureWrongSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV didn\'t accept that key.'**
+  String get failureWrongSecret;
+
+  /// No description provided for @failureControlDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote control is turned off on the TV.'**
+  String get failureControlDisabled;
+
+  /// No description provided for @failureNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with the TV first.'**
+  String get failureNotPaired;
+
+  /// No description provided for @failureUnsupportedKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This TV doesn\'t support that button.'**
+  String get failureUnsupportedKey;
+
+  /// No description provided for @failureAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV is asleep.'**
+  String get failureAsleep;
+
+  /// No description provided for @failureTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV took too long to answer.'**
+  String get failureTimeout;
+
+  /// No description provided for @failureRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV refused that request.'**
+  String get failureRejected;
+
+  /// No description provided for @failureUnexpected.
   ///
   /// In en, this message translates to:
   /// **'Something went wrong ({code}).'**
-  String homeFailureUnexpected(String code);
+  String failureUnexpected(String code);
+
+  /// No description provided for @devicesRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}? Its pairing is forgotten too.'**
+  String devicesRemoveConfirm(String name);
+
+  /// No description provided for @keyPowerToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power'**
+  String get keyPowerToggle;
+
+  /// No description provided for @keyPowerOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Power on'**
+  String get keyPowerOn;
+
+  /// No description provided for @keyPowerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Power off'**
+  String get keyPowerOff;
+
+  /// No description provided for @keyVolumeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume up'**
+  String get keyVolumeUp;
+
+  /// No description provided for @keyVolumeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume down'**
+  String get keyVolumeDown;
+
+  /// No description provided for @keyMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get keyMute;
+
+  /// No description provided for @keyChannelUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel up'**
+  String get keyChannelUp;
+
+  /// No description provided for @keyChannelDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel down'**
+  String get keyChannelDown;
+
+  /// No description provided for @keyUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get keyUp;
+
+  /// No description provided for @keyDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get keyDown;
+
+  /// No description provided for @keyLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get keyLeft;
+
+  /// No description provided for @keyRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get keyRight;
+
+  /// No description provided for @keySelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get keySelect;
+
+  /// No description provided for @keyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get keyBack;
+
+  /// No description provided for @keyHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get keyHome;
+
+  /// No description provided for @keyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get keyMenu;
+
+  /// No description provided for @keyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get keyInfo;
+
+  /// No description provided for @keyInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get keyInput;
+
+  /// No description provided for @keyPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get keyPlay;
+
+  /// No description provided for @keyPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get keyPause;
+
+  /// No description provided for @keyPlayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Play or pause'**
+  String get keyPlayPause;
+
+  /// No description provided for @keyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get keyStop;
+
+  /// No description provided for @keyRewind.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewind'**
+  String get keyRewind;
+
+  /// No description provided for @keyFastForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast forward'**
+  String get keyFastForward;
+
+  /// No description provided for @keyPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get keyPrevious;
+
+  /// No description provided for @keyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get keyNext;
+
+  /// No description provided for @keyDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'{digit}'**
+  String keyDigit(int digit);
+
+  /// No description provided for @keyRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get keyRed;
+
+  /// No description provided for @keyGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get keyGreen;
+
+  /// No description provided for @keyYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get keyYellow;
+
+  /// No description provided for @keyBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get keyBlue;
+
+  /// No description provided for @keyCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Captions'**
+  String get keyCaptions;
 }
 
 class _AppLocalizationsDelegate
