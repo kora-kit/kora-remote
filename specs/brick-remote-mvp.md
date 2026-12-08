@@ -1,6 +1,6 @@
 # Brick Remote MVP — behavioural specification
 
-Status: draft for owner review. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. It describes behaviour only: no code, no algorithm taken from another implementation, and no wording, artwork, key maps or names from another product. No remote-control app was installed, operated, unpacked or inspected to write it. Device protocols come only from the first-party documents and standards listed in Sources.
+Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. It describes behaviour only: no code, no algorithm taken from another implementation, and no wording, artwork, key maps or names from another product. No remote-control app was installed, operated, unpacked or inspected to write it. Device protocols come only from the first-party documents and standards listed in Sources.
 
 MUST, SHOULD and MAY are used as in RFC 2119.
 
@@ -66,6 +66,8 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 3. A tap sends one press. Holding a key that repeats (volume, channel, direction) keeps sending until release, as defined in B3.
 4. Each accepted press gives light haptic feedback where the phone supports it; a rejected press shows a short non-blocking message.
 5. If the connection drops, the screen shows unreachable and offers to retry. Keys pressed while not connected are not queued.
+6. When the device is asleep, or unreachable and its family supports waking, the screen offers a wake action (B9).
+7. At launch, the app opens the last-used device's remote screen directly when that device is still saved; otherwise it opens the device list.
 
 ### W4. Type text and start apps
 
@@ -91,7 +93,7 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 1. A device has an id, a user-visible name, a family (network family or infrared), a transport address for network devices, and the capabilities last learned from it.
 2. Names MUST be 1 to 60 characters after trimming. Names need not be unique.
 3. A network device is a duplicate when its family and its stable device identity match a saved one; when the protocol gives no stable identity, when its family and address match. Adding a duplicate returns a typed failure naming the existing device.
-4. Addresses MUST be an IPv4 address in a private, link-local or loopback range, or a host name ending in `.local`, or a single-label host name. Public addresses MUST be refused, since the app never contacts the internet. IPv6 MAY be added later.
+4. Addresses MUST be an IPv4 address in a private, link-local or loopback range, or a host name ending in `.local`, or a single-label host name. Public addresses MUST be refused, since the app never contacts the internet. IPv6 is out of the MVP and MAY be added later.
 5. Removing a device removes its pairing secret, layout and, for infrared, its link to a code set; it never removes an imported code set that another device uses.
 
 ### B2. Connection
@@ -117,7 +119,12 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 2. The whole string is sent as one request where the protocol allows it.
 3. "No text field active on the device" is its own failure, distinct from rejected and unreachable.
 
-### B5. Apps
+### B5. Inputs
+
+1. Where the protocol offers it, the user can list the device's inputs and choose one. Inputs are listed by the names the device reports and are not stored.
+2. Choosing an input passes back only a reference that came from the device's own list.
+
+### B5a. Apps
 
 1. The app list comes from the device each time the sheet opens and MAY be cached for the session only. It is not stored.
 2. App names and icons are shown as the device reports them. Icons MAY be loaded only from the device's own address.
@@ -138,8 +145,19 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 
 ### B8. Unlock
 
-1. Proposal for the owner, following the suite's free and paid pattern: controlling devices by network, saved devices, and export are free; infrared, text entry, app launch and more than three saved devices need the lifetime unlock. See Open questions.
+1. Proposal, kept as written at the owner's request: controlling devices by network, saved devices, and export are free; infrared, text entry, app launch and more than three saved devices need the lifetime unlock.
 2. Export and removing the user's own devices are never locked.
+
+### B9. Wake
+
+1. Waking is offered only for families whose protocol spec describes it, and only on the user's action.
+2. Some families need the device's hardware address to wake it. That address is learned only from the device itself at pairing, stored with the device, and MUST NOT be logged, shown or exported.
+3. Wake traffic stays on the phone's current local network.
+
+### B10. Last-used device
+
+1. Opening a device's remote screen records it as last used.
+2. Removing the last-used device clears the record.
 
 ## 6. Commands
 
@@ -163,6 +181,10 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 | `remote.pairing.forget` | device id | none | not found |
 | `remote.app.list` | device id | apps (name, launch reference, icon available) | not connected, unsupported |
 | `remote.app.launch` | device id, launch reference | launched or requested | not connected, unsupported, failed to launch, busy |
+| `remote.input.list` | device id | inputs (name, reference) | not connected, unsupported |
+| `remote.input.choose` | device id, input reference | accepted | not connected, unsupported, rejected |
+| `remote.device.wake` | device id | stream: waking, ready, or gave up | not found, unsupported, no hardware address |
+| `remote.device.last_used` | none | device id or none | none |
 | `remote.ircodeset.import` | file bytes | code set with per-code sendability | invalid file, newer version, no sendable codes, no emitter |
 | `remote.ir.encode` | code | carrier and pattern | unsupported protocol, pattern too long, carrier out of range |
 | `remote.layout.save` | device id, layout | layout | not found, invalid layout |
@@ -173,7 +195,7 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 
 Proposal, human-locked. Only the owner writes migrations and schema locks.
 
-- device: id (UUIDv7), name, family, address, stable identity when known, capabilities learned, created and updated times (UTC integers).
+- device: id (UUIDv7), name, family, address, stable identity when known, hardware address for waking when the family needs it (never exported), capabilities learned, last opened time, created and updated times (UTC integers).
 - pairing: device id, secret, created time. Kept only in the encrypted database; never exported or logged.
 - layout: device id, ordered list of keys shown, version.
 - ir_code_set: id, name, device kind, source text, licence text, imported time, file schema version.
@@ -197,13 +219,14 @@ Run against a simulated device per protocol, written by us from the public docum
 10. An export with a higher `schema_version` than the reader's is refused and changes nothing.
 11. Adding a public internet address is refused without any network traffic.
 12. Every emitted infrared pattern is shorter than 2 seconds and uses a carrier inside a range the emitter reports.
+13. After opening a device and restarting the app, the app opens that device; after removing it, the app opens the device list.
+14. No log line or export contains a stored hardware address.
 
 ## 9. Open questions for the owner
 
-1. Free and paid split (B8): is the proposal right, and should the device limit be three?
-2. Should waking a sleeping device by a local-network wake packet be in the MVP for families whose documents describe it (see `protocol-sony-ip.md`)? It needs the device's hardware address, which this spec otherwise does not store.
-3. IPv6 addresses for manual add: MVP or later?
-4. Should the app remember the last-used device and open it directly at launch?
+1. The first schema (section 7) is not yet approved.
+
+Answered by the owner on 2026-12-08: wake from sleep is in the MVP (B9); IPv6 is later; the last-used device opens at launch (B10); the free and paid proposal (B8) stays as written.
 
 ## 10. Sources
 
@@ -211,4 +234,5 @@ Run against a simulated device per protocol, written by us from the public docum
 | --- | --- | --- |
 | Brick apps plan, section C (owner-approved) | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
 | Owner decisions recorded with the plan approval | owner interview | 2026-12-08 |
+| Owner answers to the first draft's open questions | owner interview, relayed 2026-12-08 | 2026-12-09 |
 | Companion specs | `discovery-ssdp-mdns.md`, `protocol-sony-ip.md`, `infrared.md` | 2026-12-08 |

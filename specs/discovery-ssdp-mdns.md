@@ -1,6 +1,6 @@
 # Finding devices on the local network — behavioural specification
 
-Status: draft for owner review. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Behaviour comes only from the UPnP Device Architecture, RFC 6762, RFC 6763 and the Android and Apple platform documents listed in Sources. No discovery library or other app was read, run or inspected.
+Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Behaviour comes only from the UPnP Device Architecture, RFC 6762, RFC 6763 and the Android and Apple platform documents listed in Sources. No discovery library or other app was read, run or inspected.
 
 MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W1 and the `remote.discovery.*` commands of `brick-remote-mvp.md`.
 
@@ -8,14 +8,15 @@ MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W1 and the `remo
 
 In: searching the current Wi-Fi network with SSDP (the search part of UPnP), browsing DNS-SD service types over multicast DNS through the platform's own browser, turning answers into candidates, de-duplicating them, ending the search, and the failures a user can meet.
 
-Out: listening for unsolicited announcements, answering searches, advertising the phone, UPnP eventing and control actions, wide-area DNS-SD, and any search beyond the local link. Identifying which protocol family a candidate speaks belongs to each protocol spec.
+Out: listening for unsolicited announcements (the app searches actively only), answering searches, advertising the phone, UPnP eventing and control actions, wide-area DNS-SD, and any search beyond the local link. Identifying which protocol family a candidate speaks belongs to each protocol spec.
 
 ## 2. Principles
 
 1. A search runs only when the user starts it, and only on the local link. Nothing is sent to an internet address.
 2. Answers are untrusted input. Every size, count and duration is bounded, and a malformed answer is dropped without affecting the others.
-3. Candidates are not stored. A search leaves nothing behind except devices the user chose to save.
-4. A denied permission or missing capability leaves the app usable: manual add by address always works.
+3. Only devices the app can control are offered. Candidates that no approved family recognises are not listed one by one; the result shows only how many there were, as "N other devices found".
+4. Candidates are not stored. A search leaves nothing behind except devices the user chose to save.
+5. A denied permission or missing capability leaves the app usable: manual add by address always works.
 
 ## 3. Workflows
 
@@ -41,7 +42,7 @@ Branches and failures, each with a distinct user-visible outcome:
 2. MX MUST be at least 1 and SHOULD be at most 5. The app uses 2.
 3. ST is `upnp:rootdevice` unless a protocol spec asks for a narrower search target, in which case those targets are also searched.
 4. Because UDP may lose packets, each M-SEARCH MUST be sent more than once: three times, about 500 milliseconds apart.
-5. The app MAY also send a unicast M-SEARCH to port 1900 of an address the user typed, to confirm a device there; a unicast search carries the device's address in HOST and no MX.
+5. The app sends a unicast M-SEARCH to port 1900 of an address the user typed when a protocol spec needs that device's description (for example, `protocol-sony-ip.md` B4.2); a unicast search carries the device's address in HOST and no MX. A unicast search does not need multicast, so it is also allowed on iOS without the multicast entitlement.
 6. The app sends from an ephemeral port and reads unicast answers on that same socket. It does not bind port 1900.
 
 ### B2. SSDP answers
@@ -80,17 +81,17 @@ Branches and failures, each with a distinct user-visible outcome:
 ### B6. Permissions and platform capabilities
 
 1. Android: the app declares INTERNET and CHANGE_WIFI_MULTICAST_STATE, and holds a Wi-Fi multicast lock only while a search runs. On Android versions that enforce local-network protection for the app's target level, the app asks for the local-network permission at the moment of the first search, after its own explanation. A denial maps to "permission denied". Since the platform may report a blocked UDP send as a permission error and a blocked TCP connection as a timeout, the app MUST check the permission state before reporting "unreachable" so that a denial is never shown as a dead device.
-2. iOS: the app declares a local-network usage description and its Bonjour service types. Sending SSDP multicast needs Apple's multicast networking entitlement; without it, SSDP search maps to "search unavailable on this phone" and manual add still works.
+2. iOS: the app declares a local-network usage description and its Bonjour service types. Sending SSDP multicast needs Apple's multicast networking entitlement. Until it is granted, iOS builds do not offer an SSDP search: SSDP families are added by address only, and a search started on iOS maps to "search unavailable on this phone".
 3. On both platforms the denial outcome is a usable screen with the manual address path.
 
 ## 5. Commands
 
 | Command | Input | Output | Failures |
 | --- | --- | --- | --- |
-| `remote.discovery.start` | none | stream: found(candidate), updated(candidate), finished(count, limit reached) | no local network, local network denied, multicast unavailable |
+| `remote.discovery.start` | none | stream: found(candidate), updated(candidate), finished(count, other devices count, limit reached) | no local network, local network denied, multicast unavailable |
 | `remote.discovery.stop` | none | none | none |
 
-A candidate carries: stable identity, source (SSDP, multicast DNS, or both), address, port when known, display name, manufacturer and model when known, family when a protocol spec recognises it, and whether it matches a saved device.
+Only recognised candidates are emitted; unrecognised ones are counted. A candidate carries: stable identity, source (SSDP, multicast DNS, or both), address, port when known, display name, manufacturer and model when known, family when a protocol spec recognises it, and whether it matches a saved device.
 
 ## 6. Data
 
@@ -109,12 +110,13 @@ Run against simulated responders on the loopback address or a test network names
 7. Stopping a search emits finished and nothing after it.
 8. A device description larger than its limit does not change the candidate's name.
 9. With local-network permission denied, start reports "local network denied", not "no local network" or an empty result.
+10. Responders that no approved family recognises produce no candidate rows, and the finished event counts them.
 
 ## 8. Open questions for the owner
 
-1. Should the app also listen for unsolicited announcements while the search screen is open, so devices that miss the search still appear? It needs binding the well-known port, which some platforms restrict.
-2. Should candidates that no approved family recognises be shown at all, greyed out, or hidden? Showing them helps users see the network is working; hiding them avoids offering devices the app cannot control.
-3. Apple's multicast entitlement request is pending with the owner; until it is granted, iOS builds offer manual add only for SSDP families.
+1. The header rules and MX limits in B1 and B2 still need checking against section 1.3 of the UPnP Device Architecture PDF, which this session could not open.
+
+Answered by the owner on 2026-12-08: active search only, no passive listening; unrecognised devices appear only as a count; iOS stays manual-add only for SSDP families until the multicast entitlement is granted.
 
 ## 9. Sources
 
@@ -126,3 +128,4 @@ Run against simulated responders on the loopback address or a test network names
 | Android, Local network permission | https://developer.android.com/privacy-and-security/local-network-permission | 2026-12-08 |
 | Apple, multicast networking entitlement | https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.networking.multicast | 2026-12-08, as cited in the plan |
 | Brick apps plan, section C | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
+| Owner answers to the first draft's open questions | owner interview, relayed 2026-12-08 | 2026-12-09 |

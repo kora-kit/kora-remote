@@ -1,6 +1,6 @@
 # Infrared sending — behavioural specification
 
-Status: draft for owner review. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Platform behaviour comes from Android's public API reference; encodings come from the public component maker's description listed in Sources. No infrared code database, remote app, community protocol list or GPL, LGPL or AGPL infrared software was read, run or inspected, and none may be used to write or test this feature.
+Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Platform behaviour comes from Android's public API reference; encodings come from the public component maker's description listed in Sources. No infrared code database, remote app, community protocol list or GPL, LGPL or AGPL infrared software was read, run or inspected, and none may be used to write or test this feature.
 
 MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W5 and the `remote.ircodeset.import` and `remote.ir.encode` commands of `brick-remote-mvp.md`.
 
@@ -8,7 +8,7 @@ MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W5 and the `remo
 
 In: detecting an emitter, importing code sets the user provides in our own open format, turning a code into a carrier frequency and a mark and space pattern, checking it against the emitter, sending it, and holding a key.
 
-Out: learning codes from a remote (phones have no receiver), a bundled code database (plan decision 12), Pronto and other foreign file formats (see Open questions), encodings other than those below, and iPhones, which have no emitter.
+Out: learning codes from a remote (phones have no receiver), a bundled code database (plan decision 12), Pronto and other foreign file formats, encodings other than those below (Sony's own infrared format and RC-6 wait for a public first-party description; devices that use them work through raw codes until then), and iPhones, which have no emitter.
 
 ## 2. Principles
 
@@ -23,7 +23,8 @@ Out: learning codes from a remote (phones have no receiver), a bundled code data
 
 1. The infrared option appears only when the phone reports an infrared emitter. On phones without one, and on iOS, it is not shown at all.
 2. The user imports a code-set file from files. The app validates it (B2) and shows how many codes it can send on this phone, and which keys it cannot send and why.
-3. The user names the device and saves it. The remote screen shows keys that have a sendable code.
+3. The app offers a test press: the user picks a key, the app sends it once, and asks whether the device responded. A "no" keeps the user in setup with the option to try another key or import another file; it never deletes the file.
+4. The user names the device and saves it. The remote screen shows keys that have a sendable code.
 
 ### W2. Press and hold
 
@@ -129,13 +130,14 @@ Run against a simulated emitter that records each call and reports ranges set by
 7. A file larger than the size limit is refused before it is parsed.
 8. Export then import of a code set returns the same codes, source and licence.
 9. On a phone that reports no emitter, the infrared option is absent and the import command returns "no emitter".
+10. A test press during setup sends exactly one frame and stores nothing until the user saves.
 
 ## 8. Open questions for the owner
 
-1. Sony's own infrared format (12, 15 and 20 bit) and RC-6 are widely used, but this observer found no first-party public description of either. Add them only if the owner finds an allowed source; until then such devices need raw codes.
-2. Importing the Pronto hex form, which many users already have, would help adoption. Is there a first-party description of that format the owner is willing to rely on? Until then, only our own format is imported.
-3. Any code database later considered for bundling must be checked file by file for a licence that allows redistribution, with provenance in `ATTRIBUTION.md` (rules 13 and 66). The plan already notes that the common community databases carry unclear or partial licences.
-4. Should the app offer to send a test press during setup, so the user can confirm the set works before saving?
+1. The NEC and RC-5 figures in B4 still need checking against the Vishay document, which this session could not open.
+2. Any code database later considered for bundling must be checked file by file for a licence that allows redistribution, with provenance in `ATTRIBUTION.md` (rules 13 and 66).
+
+Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's infrared format, RC-6 and Pronto import wait for a public first-party source, with raw codes until then; no archived or unofficial sources.
 
 ## 9. Sources
 
@@ -144,3 +146,4 @@ Run against a simulated emitter that records each call and reports ranges set by
 | Android API reference, ConsumerIrManager | https://developer.android.com/reference/android/hardware/ConsumerIrManager | 2026-12-08 |
 | Vishay Semiconductors, Data Formats for IR Remote Control, document 80071 | https://www.vishay.com/docs/80071/dataform.pdf | located 2026-12-08; the PDF could not be opened from this session, so every figure in B4 MUST be checked against it by the implementer before release |
 | Brick apps plan, section C (decision 12: no bundled database) | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
+| Owner answers to the first draft's open questions | owner interview, relayed 2026-12-08 | 2026-12-09 |
