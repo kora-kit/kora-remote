@@ -10,7 +10,7 @@ import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'engine.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `listed`, `ranges`, `registrar`, `unsendable_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `discover_with`, `hold_infrared_with`, `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
@@ -61,6 +61,8 @@ abstract class RemoteEngine implements RustOpaqueInterface {
 
   Future<Uint8List> exportCodeSet({required String codeSetId});
 
+  Future<Uint8List> exportData();
+
   Future<void> forgetPairing({required String deviceId});
 
   Stream<RemoteIrFrame> holdInfrared({
@@ -77,6 +79,8 @@ abstract class RemoteEngine implements RustOpaqueInterface {
     required List<int> bytes,
     List<RemoteCarrierRange>? emitter,
   });
+
+  Future<RemoteDataImport> importData({required List<int> bytes});
 
   Future<String?> lastUsedDevice();
 
@@ -276,6 +280,25 @@ sealed class RemoteConnection with _$RemoteConnection {
       RemoteConnection_Asleep;
   const factory RemoteConnection.unreachable({required bool canWake}) =
       RemoteConnection_Unreachable;
+}
+
+@freezed
+sealed class RemoteDataImport with _$RemoteDataImport {
+  const RemoteDataImport._();
+
+  const factory RemoteDataImport.imported({
+    required int devicesAdded,
+    required int devicesSkipped,
+    required int codeSetsAdded,
+  }) = RemoteDataImport_Imported;
+  const factory RemoteDataImport.tooLarge() = RemoteDataImport_TooLarge;
+  const factory RemoteDataImport.notReadable() = RemoteDataImport_NotReadable;
+  const factory RemoteDataImport.newerVersion({
+    required BigInt version,
+    required String writer,
+  }) = RemoteDataImport_NewerVersion;
+  const factory RemoteDataImport.invalid({required String field}) =
+      RemoteDataImport_Invalid;
 }
 
 class RemoteDevice {

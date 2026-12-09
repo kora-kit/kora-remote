@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use brick_engine::sql::{OptionalExtension, params};
+use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandBus, CommandError, SharedStore, StorageError, Store};
 use brick_remote_codec::key::Key;
 
@@ -76,7 +76,7 @@ fn known_keys<C: Command>(keys: &[String], seen: &mut HashSet<String>) -> Result
         .collect()
 }
 
-fn valid<C: Command>(layout: &Layout) -> Result<Layout, CommandError> {
+pub(crate) fn valid<C: Command>(layout: &Layout) -> Result<Layout, CommandError> {
     if !LAYOUT_BASES.contains(&layout.base.as_str()) {
         return Err(Rejection::InvalidLayout.error::<C>());
     }
@@ -109,7 +109,10 @@ fn read_keys(text: &str) -> Vec<String> {
 }
 
 fn show(store: &SharedStore, device_id: &str) -> Result<Layout, CommandError> {
-    type C = ShowLayout;
+    show_for::<ShowLayout>(store, device_id)
+}
+
+pub(crate) fn show_for<C: Command>(store: &SharedStore, device_id: &str) -> Result<Layout, CommandError> {
     let found = store.command::<C, _>(|store| {
         if !device_exists(store, device_id)? {
             return Ok(None);
@@ -137,21 +140,26 @@ fn show(store: &SharedStore, device_id: &str) -> Result<Layout, CommandError> {
     found.ok_or_else(|| Rejection::NotFound.error::<C>())
 }
 
+pub(crate) fn insert(connection: &Connection, device_id: &str, layout: &Layout, at: i64) -> Result<(), StorageError> {
+    let keys = serde_json::to_string(&layout.keys).unwrap_or_else(|_| "[]".to_owned());
+    let hidden = serde_json::to_string(&layout.hidden).unwrap_or_else(|_| "[]".to_owned());
+    connection.execute(
+        "INSERT INTO remote_layouts (device_id, keys, version, updated_at, base, hidden) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
+         ON CONFLICT (device_id) DO UPDATE SET keys = ?2, version = ?3, updated_at = ?4, base = ?5, hidden = ?6;",
+        params![device_id, keys, LAYOUT_VERSION, at, layout.base, hidden],
+    )?;
+    Ok(())
+}
+
 fn save(store: &SharedStore, command: SaveLayout) -> Result<Layout, CommandError> {
     type C = SaveLayout;
     let layout = valid::<C>(&command.layout)?;
-    let keys = serde_json::to_string(&layout.keys).map_err(|_| Rejection::InvalidLayout.error::<C>())?;
-    let hidden = serde_json::to_string(&layout.hidden).map_err(|_| Rejection::InvalidLayout.error::<C>())?;
     let saved = store.command::<C, _>(|store| {
         if !device_exists(store, &command.device_id)? {
             return Ok(false);
         }
-        store.connection().execute(
-            "INSERT INTO remote_layouts (device_id, keys, version, updated_at, base, hidden) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
-             ON CONFLICT (device_id) DO UPDATE SET keys = ?2, version = ?3, updated_at = ?4, base = ?5, hidden = ?6;",
-            params![command.device_id, keys, LAYOUT_VERSION, now(), layout.base, hidden],
-        )?;
+        insert(store.connection(), &command.device_id, &layout, now())?;
         Ok(true)
     })?;
     if saved {

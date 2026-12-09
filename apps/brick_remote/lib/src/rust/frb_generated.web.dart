@@ -144,6 +144,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteConnection dco_decode_remote_connection(dynamic raw);
 
   @protected
+  RemoteDataImport dco_decode_remote_data_import(dynamic raw);
+
+  @protected
   RemoteDevice dco_decode_remote_device(dynamic raw);
 
   @protected
@@ -334,6 +337,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteConnection sse_decode_remote_connection(SseDeserializer deserializer);
+
+  @protected
+  RemoteDataImport sse_decode_remote_data_import(SseDeserializer deserializer);
 
   @protected
   RemoteDevice sse_decode_remote_device(SseDeserializer deserializer);
@@ -567,6 +573,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_remote_connection(
     RemoteConnection self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_remote_data_import(
+    RemoteDataImport self,
     SseSerializer serializer,
   );
 

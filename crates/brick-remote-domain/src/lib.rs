@@ -3,6 +3,7 @@ pub mod api;
 mod compat;
 mod content;
 mod control;
+mod data;
 mod devices;
 mod discovery;
 mod hold;

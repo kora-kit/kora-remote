@@ -163,7 +163,11 @@ fn read_device(row: &Row<'_>) -> Result<Device, brick_engine::sql::Error> {
 }
 
 fn list_devices(store: &SharedStore) -> Result<Vec<Device>, CommandError> {
-    store.command::<ListDevices, _>(|store| {
+    list::<ListDevices>(store)
+}
+
+pub(crate) fn list<C: Command>(store: &SharedStore) -> Result<Vec<Device>, CommandError> {
+    store.command::<C, _>(|store| {
         let mut statement = store.connection().prepare(&format!(
             "SELECT {DEVICE_COLUMNS} FROM remote_devices ORDER BY name COLLATE NOCASE, created_at, id;"
         ))?;

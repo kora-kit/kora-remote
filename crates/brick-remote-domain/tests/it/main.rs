@@ -2,6 +2,7 @@
 
 mod compat;
 mod controls;
+mod data;
 mod devices;
 mod discovery;
 mod infrared;

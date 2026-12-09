@@ -14,7 +14,7 @@ pub(crate) struct Rig {
     pub(crate) engine: RemoteEngine,
 }
 
-fn ports(display: &SonyDisplay) -> SonyPorts {
+pub(crate) fn ports(display: &SonyDisplay) -> SonyPorts {
     SonyPorts {
         http: display.http_port(),
         search: display.search_port(),

@@ -3,8 +3,8 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use brick_engine::sql::{OptionalExtension, params};
-use brick_engine::{Command, CommandBus, CommandError, SharedStore};
+use brick_engine::sql::{OptionalExtension, Transaction, params};
+use brick_engine::{Command, CommandBus, CommandError, SharedStore, StorageError};
 use brick_remote_codec::ir::{
     self, CarrierRange, Code, CodeSetFile, FileProblem, Frame, Protocol, Unsendable, check, transmission,
 };
@@ -236,54 +236,52 @@ fn import(store: &SharedStore, command: ImportCodeSet) -> Result<ImportOutcome, 
     if imported.codes.iter().all(|code| code.unsendable.is_some()) {
         return Err(Rejection::NoSendableCodes.error::<C>());
     }
-    store.command::<C, _>(|store| {
-        store.transaction(|tx| {
-            tx.execute(
-                "INSERT INTO remote_ir_code_sets (id, name, device_kind, source, licence, file_schema_version, \
-                 imported_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7);",
-                params![
-                    imported.id,
-                    file.name,
-                    file.device_kind,
-                    file.source,
-                    file.licence,
-                    file.schema_version,
-                    now()
-                ],
-            )?;
-            for code in &file.codes {
-                let (address, command, raw) = match &code.protocol {
-                    Protocol::Nec { address, command } | Protocol::Rc5 { address, command } => {
-                        (Some(u32::from(*address)), Some(*command), None)
-                    }
-                    Protocol::NecExtended { address, command } => (Some(u32::from(*address)), Some(*command), None),
-                    Protocol::Raw { pattern, .. } => {
-                        (None, None, Some(serde_json::to_string(pattern).unwrap_or_default()))
-                    }
-                    _ => (None, None, None),
-                };
-                tx.execute(
-                    "INSERT INTO remote_ir_codes (id, code_set_id, key, protocol, address, command, carrier_hz, \
-                     raw_pattern) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8);",
-                    params![
-                        Uuid::now_v7().to_string(),
-                        imported.id,
-                        code.key.id(),
-                        code.protocol.name(),
-                        address,
-                        command,
-                        code.protocol.carrier_hz(),
-                        raw
-                    ],
-                )?;
-            }
-            Ok(())
-        })
-    })?;
+    store.command::<C, _>(|store| store.transaction(|tx| insert_code_set(tx, &imported.id, &file)))?;
     Ok(ImportOutcome::Imported(imported))
 }
 
-fn same_set<C: Command>(store: &SharedStore, file: &CodeSetFile) -> Result<Option<String>, CommandError> {
+pub(crate) fn insert_code_set(tx: &Transaction<'_>, id: &str, file: &CodeSetFile) -> Result<(), StorageError> {
+    tx.execute(
+        "INSERT INTO remote_ir_code_sets (id, name, device_kind, source, licence, file_schema_version, \
+         imported_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7);",
+        params![
+            id,
+            file.name,
+            file.device_kind,
+            file.source,
+            file.licence,
+            file.schema_version,
+            now()
+        ],
+    )?;
+    for code in &file.codes {
+        let (address, command, raw) = match &code.protocol {
+            Protocol::Nec { address, command } | Protocol::Rc5 { address, command } => {
+                (Some(u32::from(*address)), Some(*command), None)
+            }
+            Protocol::NecExtended { address, command } => (Some(u32::from(*address)), Some(*command), None),
+            Protocol::Raw { pattern, .. } => (None, None, Some(serde_json::to_string(pattern).unwrap_or_default())),
+            _ => (None, None, None),
+        };
+        tx.execute(
+            "INSERT INTO remote_ir_codes (id, code_set_id, key, protocol, address, command, carrier_hz, \
+             raw_pattern) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8);",
+            params![
+                Uuid::now_v7().to_string(),
+                id,
+                code.key.id(),
+                code.protocol.name(),
+                address,
+                command,
+                code.protocol.carrier_hz(),
+                raw
+            ],
+        )?;
+    }
+    Ok(())
+}
+
+pub(crate) fn same_set<C: Command>(store: &SharedStore, file: &CodeSetFile) -> Result<Option<String>, CommandError> {
     let candidates = store.command::<C, _>(|store| {
         let mut statement = store
             .connection()
@@ -333,7 +331,7 @@ fn stored_protocol(
     }
 }
 
-fn load_file<C: Command>(store: &SharedStore, code_set_id: &str) -> Result<CodeSetFile, CommandError> {
+pub(crate) fn load_file<C: Command>(store: &SharedStore, code_set_id: &str) -> Result<CodeSetFile, CommandError> {
     let loaded = store.command::<C, _>(|store| {
         let connection = store.connection();
         let header = connection

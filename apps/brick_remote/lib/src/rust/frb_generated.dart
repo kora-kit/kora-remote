@@ -67,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1669612980;
+  int get rustContentHash => -188764233;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -146,6 +146,10 @@ abstract class RustLibApi extends BaseApi {
     required String codeSetId,
   });
 
+  Future<Uint8List> crateApiEngineRemoteEngineExportData({
+    required RemoteEngine that,
+  });
+
   Future<void> crateApiEngineRemoteEngineForgetPairing({
     required RemoteEngine that,
     required String deviceId,
@@ -173,6 +177,11 @@ abstract class RustLibApi extends BaseApi {
     required RemoteEngine that,
     required List<int> bytes,
     List<RemoteCarrierRange>? emitter,
+  });
+
+  Future<RemoteDataImport> crateApiEngineRemoteEngineImportData({
+    required RemoteEngine that,
+    required List<int> bytes,
   });
 
   Future<String?> crateApiEngineRemoteEngineLastUsedDevice({
@@ -780,6 +789,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<Uint8List> crateApiEngineRemoteEngineExportData({
+    required RemoteEngine that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineExportDataConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineExportDataConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_export_data",
+        argNames: ["that"],
+      );
+
+  @override
   Future<void> crateApiEngineRemoteEngineForgetPairing({
     required RemoteEngine that,
     required String deviceId,
@@ -796,7 +841,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 14,
             port: port_,
           );
         },
@@ -841,7 +886,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 14,
+              funcId: 15,
               port: port_,
             );
           },
@@ -883,7 +928,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 16,
             port: port_,
           );
         },
@@ -921,7 +966,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 17,
             port: port_,
           );
         },
@@ -961,7 +1006,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 18,
             port: port_,
           );
         },
@@ -983,6 +1028,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<RemoteDataImport> crateApiEngineRemoteEngineImportData({
+    required RemoteEngine that,
+    required List<int> bytes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_list_prim_u_8_loose(bytes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_data_import,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineImportDataConstMeta,
+        argValues: [that, bytes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineImportDataConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_import_data",
+        argNames: ["that", "bytes"],
+      );
+
+  @override
   Future<String?> crateApiEngineRemoteEngineLastUsedDevice({
     required RemoteEngine that,
   }) {
@@ -997,7 +1080,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 20,
             port: port_,
           );
         },
@@ -1037,7 +1120,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1075,7 +1158,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1111,7 +1194,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1147,7 +1230,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1185,7 +1268,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1220,7 +1303,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1259,7 +1342,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1299,7 +1382,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1337,7 +1420,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1377,7 +1460,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1415,7 +1498,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1455,7 +1538,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1493,7 +1576,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1533,7 +1616,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1573,7 +1656,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1613,7 +1696,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1651,7 +1734,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1687,7 +1770,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1725,7 +1808,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 39,
             port: port_,
           );
         },
@@ -2018,6 +2101,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return RemoteConnection_Asleep(canWake: dco_decode_bool(raw[1]));
       case 4:
         return RemoteConnection_Unreachable(canWake: dco_decode_bool(raw[1]));
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  RemoteDataImport dco_decode_remote_data_import(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return RemoteDataImport_Imported(
+          devicesAdded: dco_decode_u_32(raw[1]),
+          devicesSkipped: dco_decode_u_32(raw[2]),
+          codeSetsAdded: dco_decode_u_32(raw[3]),
+        );
+      case 1:
+        return RemoteDataImport_TooLarge();
+      case 2:
+        return RemoteDataImport_NotReadable();
+      case 3:
+        return RemoteDataImport_NewerVersion(
+          version: dco_decode_u_64(raw[1]),
+          writer: dco_decode_String(raw[2]),
+        );
+      case 4:
+        return RemoteDataImport_Invalid(field: dco_decode_String(raw[1]));
       default:
         throw Exception("unreachable");
     }
@@ -2593,6 +2702,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 4:
         var var_canWake = sse_decode_bool(deserializer);
         return RemoteConnection_Unreachable(canWake: var_canWake);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  RemoteDataImport sse_decode_remote_data_import(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_devicesAdded = sse_decode_u_32(deserializer);
+        var var_devicesSkipped = sse_decode_u_32(deserializer);
+        var var_codeSetsAdded = sse_decode_u_32(deserializer);
+        return RemoteDataImport_Imported(
+          devicesAdded: var_devicesAdded,
+          devicesSkipped: var_devicesSkipped,
+          codeSetsAdded: var_codeSetsAdded,
+        );
+      case 1:
+        return RemoteDataImport_TooLarge();
+      case 2:
+        return RemoteDataImport_NotReadable();
+      case 3:
+        var var_version = sse_decode_u_64(deserializer);
+        var var_writer = sse_decode_String(deserializer);
+        return RemoteDataImport_NewerVersion(
+          version: var_version,
+          writer: var_writer,
+        );
+      case 4:
+        var var_field = sse_decode_String(deserializer);
+        return RemoteDataImport_Invalid(field: var_field);
       default:
         throw UnimplementedError('');
     }
@@ -3175,6 +3318,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_remote_data_import(
+    RemoteDataImport self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case RemoteDataImport_Imported(
+        devicesAdded: final devicesAdded,
+        devicesSkipped: final devicesSkipped,
+        codeSetsAdded: final codeSetsAdded,
+      ):
+        sse_encode_i_32(0, serializer);
+        sse_encode_u_32(devicesAdded, serializer);
+        sse_encode_u_32(devicesSkipped, serializer);
+        sse_encode_u_32(codeSetsAdded, serializer);
+      case RemoteDataImport_TooLarge():
+        sse_encode_i_32(1, serializer);
+      case RemoteDataImport_NotReadable():
+        sse_encode_i_32(2, serializer);
+      case RemoteDataImport_NewerVersion(
+        version: final version,
+        writer: final writer,
+      ):
+        sse_encode_i_32(3, serializer);
+        sse_encode_u_64(version, serializer);
+        sse_encode_String(writer, serializer);
+      case RemoteDataImport_Invalid(field: final field):
+        sse_encode_i_32(4, serializer);
+        sse_encode_String(field, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_remote_device(RemoteDevice self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
@@ -3446,6 +3622,9 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
         codeSetId: codeSetId,
       );
 
+  Future<Uint8List> exportData() =>
+      RustLib.instance.api.crateApiEngineRemoteEngineExportData(that: this);
+
   Future<void> forgetPairing({required String deviceId}) => RustLib.instance.api
       .crateApiEngineRemoteEngineForgetPairing(that: this, deviceId: deviceId);
 
@@ -3481,6 +3660,11 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
     bytes: bytes,
     emitter: emitter,
   );
+
+  Future<RemoteDataImport> importData({required List<int> bytes}) => RustLib
+      .instance
+      .api
+      .crateApiEngineRemoteEngineImportData(that: this, bytes: bytes);
 
   Future<String?> lastUsedDevice() =>
       RustLib.instance.api.crateApiEngineRemoteEngineLastUsedDevice(that: this);

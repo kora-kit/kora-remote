@@ -32,7 +32,7 @@ fn import(engine: &RemoteEngine, bytes: &[u8]) -> RemoteImport {
     engine.import_code_set(bytes.to_vec(), Some(EMITTER.to_vec())).unwrap()
 }
 
-fn imported(engine: &RemoteEngine) -> RemoteCodeSet {
+pub(crate) fn imported(engine: &RemoteEngine) -> RemoteCodeSet {
     match import(engine, SET.as_bytes()) {
         RemoteImport::Imported { code_set } => code_set,
         other => panic!("{other:?}"),

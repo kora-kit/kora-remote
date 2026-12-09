@@ -11,6 +11,7 @@ use crate::control::{
     self, BeginPairing, Challenge, CompletePairing, Connection, ForgetPairing, IdentifyDevice, LastUsedDevice,
     OpenConnection, PressKey,
 };
+use crate::data::{self, DataImport, ExportData, ImportData};
 use crate::devices::{self, AddNetworkDevice, Device, ListDevices, RemoveDevice, RenameDevice, Transport};
 use crate::discovery::{self, Candidate, DiscoveryEvent, StartDiscovery, StopDiscovery};
 use crate::hold::{self, CloseConnection, HoldKey, ReleaseKey};
@@ -340,6 +341,40 @@ impl From<Compatibility> for RemoteCompatibility {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RemoteDataImport {
+    Imported {
+        devices_added: u32,
+        devices_skipped: u32,
+        code_sets_added: u32,
+    },
+    TooLarge,
+    NotReadable,
+    NewerVersion {
+        version: u64,
+        writer: String,
+    },
+    Invalid {
+        field: String,
+    },
+}
+
+impl From<DataImport> for RemoteDataImport {
+    fn from(outcome: DataImport) -> Self {
+        match outcome {
+            DataImport::Imported(summary) => Self::Imported {
+                devices_added: summary.devices_added,
+                devices_skipped: summary.devices_skipped,
+                code_sets_added: summary.code_sets_added,
+            },
+            DataImport::TooLarge => Self::TooLarge,
+            DataImport::NotReadable => Self::NotReadable,
+            DataImport::NewerVersion { version, writer } => Self::NewerVersion { version, writer },
+            DataImport::Invalid { field } => Self::Invalid { field },
+        }
+    }
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
@@ -355,6 +390,7 @@ fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> 
         discovery::register(bus, store, ports)?;
         layouts::register(bus, store)?;
         compat::register(bus)?;
+        data::register(bus, store)?;
         infrared::register(bus, store, ports.hold_cap)
     }
 }
@@ -616,6 +652,14 @@ impl RemoteEngine {
 
     pub fn reset_layout(&self, device_id: String) -> Result<RemoteLayout, RemoteFailure> {
         Ok(self.engine.dispatch(ResetLayout { device_id })?.into())
+    }
+
+    pub fn export_data(&self) -> Result<Vec<u8>, RemoteFailure> {
+        Ok(self.engine.dispatch(ExportData)?)
+    }
+
+    pub fn import_data(&self, bytes: Vec<u8>) -> Result<RemoteDataImport, RemoteFailure> {
+        Ok(self.engine.dispatch(ImportData { bytes })?.into())
     }
 
     pub fn list_families(&self) -> Result<Vec<RemoteFamily>, RemoteFailure> {
