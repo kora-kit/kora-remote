@@ -42,10 +42,13 @@ Out: installing, uninstalling or changing anything on the device, file transfer,
 ### B1. Messages
 
 1. Every message is a 24-byte header of six unsigned 32-bit little-endian words, followed by a payload of the stated length: command, first argument, second argument, payload length, payload checksum, and a check word equal to the command with every bit inverted.
-2. The payload checksum is the CRC-32 of the payload. The app always sends a correct checksum. Newer devices may send zero in this field; the app checks incoming checksums only when the field is not zero.
+2. The checksum field is not a CRC, whatever the protocol document calls it: it is the sum of the payload's bytes, each taken as an unsigned value from 0 to 255, added into an unsigned 32-bit total (an empty payload gives 0). For allowed payload sizes the total cannot overflow.
+2a. Versions: 0x01000000 is the original version, in which every message carries the sum; 0x01000001 and later skip it, and the sender writes 0. Each side uses the lower of its own version and the version in the other side's connect message. Until the device's connect message arrives, the version in use is 0x01000000, so the app's connect and authentication messages always carry the sum.
+2b. The app announces 0x01000001. Once the device's connect message gives a version of 0x01000001 or higher, the app writes 0 in the field; if the device gives 0x01000000, the app keeps writing the sum.
+2c. The platform never verifies the field on receipt. The app MUST NOT close a connection because of it: it ignores the field on incoming messages, so a device that writes 0, or a sum, is accepted either way.
 3. The command words are the four ASCII letters of the command read as a little-endian word: connect `CNXN`, authenticate `AUTH`, open `OPEN`, ready `OKAY`, write `WRTE`, close `CLSE`, and start TLS `STLS`.
-4. A header with a wrong check word, a payload whose checksum or length is wrong, or an unknown command MUST close the connection and report "protocol error".
-5. A payload MUST NOT exceed the peer's maximum. Before the device's connect message arrives, the app's messages MUST NOT exceed 4096 bytes. The app announces version 0x01000000 and a maximum of 262144 bytes, and MUST refuse any incoming payload larger than its own announced maximum. A device MAY announce a higher version (for example 0x01000001); the app accepts any version from 0x01000000 to 0x01FFFFFF.
+4. A header with a wrong check word, a payload length above the maximum in use, or an unknown command MUST close the connection and report "protocol error".
+5. A payload MUST NOT exceed the peer's maximum. Before the device's connect message arrives, the app's messages MUST NOT exceed 4096 bytes. The app announces a maximum of 262144 bytes, and MUST refuse any incoming payload larger than its own announced maximum. The maximum in use is the lower of the two announced. The app accepts any device version from 0x01000000 to 0x01FFFFFF.
 
 ### B2. Connecting and authentication
 
@@ -58,7 +61,7 @@ Out: installing, uninstalling or changing anything on the device, file transfer,
 3d. The key record is little-endian with no padding: a 32-bit word count of the modulus (64); a 32-bit value n0inv, equal to the negative of the inverse of the modulus modulo 2^32; the modulus as 256 bytes, least significant byte first; R squared modulo the modulus, where R is 2^2048, as 256 bytes, least significant byte first; and the 32-bit public exponent.
 4. The app MUST answer at most one signature per challenge and send its public key at most once per connection attempt.
 5. The device's connect message carries its version, maximum payload and an identity string `<kind>:<serial>:<banner>`. A device version or maximum the app does not support closes the connection with "unsupported device". The serial is the device's stable identity (MVP B1.3); it MUST NOT be logged or exported.
-6. If the device answers with a start-TLS message (version 0x01000000), the app answers with its own start-TLS message and runs a TLS 1.3 handshake on the same connection, with no other TLS version. When the device asks for a client certificate and its accepted-issuer list names the SHA-256 fingerprint of the app's public key, the app presents a self-signed X.509 certificate made from its RSA key; otherwise it presents none. All later messages travel inside TLS. A device that closes the connection after TLS has not paired with this phone: "pair with a code first" (W3).
+6. If the device answers with a start-TLS message (version 0x01000000), the app answers with its own start-TLS message and runs a TLS 1.3 handshake on the same connection, with no other TLS version. When the device asks for a client certificate, its accepted-issuer list holds one name per key it trusts, each with organisation `AdbKey-0` and a common name of 64 hexadecimal digits: the SHA-256 of that key's DER SubjectPublicKeyInfo (the device writes upper case; the app accepts either case). The app compares each with the SHA-256 of its own key's DER SubjectPublicKeyInfo and, on a match, presents its certificate (B8.1a); otherwise it presents none. All later messages travel inside TLS. A device that closes the connection after TLS has not paired with this phone: "pair with a code first" (W3).
 7. The app accepts the device's TLS certificate without a chain, as the platform does, and SHOULD remember its fingerprint per device, warning the user if it changes.
 
 ### B3. Streams
@@ -125,13 +128,27 @@ Telling "debugging turned off" apart from "unreachable" needs a real device (sec
 
 ### B8. Pairing with a code
 
-1. The app opens a TCP connection to the pairing port and runs a TLS 1.3 handshake. Both sides present a self-signed certificate; the app presents one made from its RSA key and accepts the device's without a chain.
-2. Both sides export 64 bytes of keying material from the TLS session with the label `adb-label` and no context. The password is the six code digits as ASCII bytes followed by those 64 bytes.
-3. Both sides run SPAKE2 with that password: the app in the first role with the identity `adb pair client`, the device in the second with `adb pair server`, each identity including one trailing zero byte (16 bytes). The platform uses the SPAKE2 of the BoringSSL library, which works over the Edwards25519 group; the implementation MUST interoperate with it, which is checked against a real device.
-4. Messages inside TLS have a 6-byte header: version (1 byte, value 1), type (1 byte: 0 for the SPAKE2 message, 1 for peer information), and payload length (32-bit big-endian). A length of 0 or above 16384, or another version, fails with "protocol error".
-5. Each side sends its SPAKE2 message, then reads the other's. From the shared key both derive a 16-byte key with HKDF-SHA256, no salt, and the info text `adb pairing_auth aes-128-gcm key`.
-6. Each side then sends its peer information encrypted with AES-128-GCM under that key, with a 16-byte tag, no associated data, and a 12-byte nonce that is all zero apart from a per-direction counter in its first bytes, starting at 0 and increasing by one after each message. Peer information is 8192 bytes: a type byte (0 for an RSA public key, 1 for a device id) and 8191 data bytes. The app sends type 0 with its public-key text of B2.3c (without the trailing zero byte) followed by zero bytes. The device sends type 1 with its id.
-7. A failed decryption means the code was wrong: "the code was not accepted". The device id is not shown or exported.
+Steps in order. Every constant below is from the platform source read with the owner's leave.
+
+1. The app opens a TCP connection to the pairing address and port (connect timeout 10 seconds, small-packet delay off) and runs a TLS 1.3 handshake as the client; no other TLS version is allowed. The device is the server.
+1a. The app's certificate, used here and in B2.6: X.509 version 3, serial number 1, valid from now for 315,360,000 seconds (10 years), subject equal to issuer (self-signed) with names of our own, signed with SHA-256 and RSA by the app's key (B2.3a), with the extensions basic constraints (critical, CA true), key usage (critical: certificate signing, CRL signing, digital signature) and a subject key identifier made by hashing. It is made once per key and kept with it.
+1b. The app accepts any certificate from the device in this handshake; trust comes from the code, not from TLS.
+2. After the handshake, each side exports 64 bytes of keying material with the label `adb-label` given as 10 bytes, that is with its terminating zero byte, and no context. The SPAKE2 password is the code exactly as the user typed it, one byte per ASCII digit, followed by those 64 bytes (70 bytes for a six-digit code). The app accepts only six decimal digits.
+3. SPAKE2, as defined by draft-irtf-cfrg-spake2-02 and implemented by the BoringSSL library, with the app in the first role (alice) and the device in the second (bob). The app's own name is `adb pair client` and the device's is `adb pair server`, each passed as 16 bytes including the terminating zero byte. A SPAKE2 message is 32 bytes and the resulting key material is 64 bytes. The implementation MUST produce the same messages and key as BoringSSL's for the same inputs; this is checked with test vectors made by running BoringSSL in a test-only tool, and on a real device.
+4. Every message inside TLS has a 6-byte header followed by its payload: version (1 byte, value 1; any other value fails), type (1 byte: 0 for a SPAKE2 message, 1 for peer information; any other value fails), payload length (unsigned 32-bit, big-endian; 0 or more than 16,384 fails). Failures report "protocol error".
+5. Exchange 1: the app writes its SPAKE2 message (type 0, 32 bytes), then reads the device's. Neither side waits for the other before writing. A device message longer than 32 bytes fails.
+6. Key: HKDF with SHA-256 over the full 64 bytes of SPAKE2 key material, no salt, info `adb pairing_auth aes-128-gcm key` as 32 bytes without a terminating zero, output 16 bytes. That is the AES-128 key for both directions.
+7. Encryption: AES-128-GCM with a 16-byte tag appended after the ciphertext and no associated data. The 12-byte nonce is zero except for its first 8 bytes, which hold a 64-bit message counter in little-endian order. The app keeps one counter for sending and one for receiving, each starting at 0 and increased by one after each successful operation.
+8. Peer information is exactly 8,192 bytes before encryption (8,208 after): one type byte, then 8,191 data bytes. The app sends type 0 (its public key) with the public-key text of B2.3c (base64 record, space, comment) without the trailing zero byte, then zero bytes to fill. That text MUST be at most 8,190 bytes, so at least one zero byte follows it.
+9. Exchange 2: the app writes its encrypted peer information (type 1 header), then reads the device's. The device's must decrypt to exactly 8,192 bytes with type 1 (device id); its data is a zero-terminated text, the device id.
+10. A failed decryption, or a connection closed during exchange 2, means the code was wrong: "the code was not accepted".
+11. On success the app stores the device id with the device (as its stable identity, MVP B1.3). It is not shown or exported. The device stores the app's key, so later connections need no prompt.
+
+### B9. Finding a paired device
+
+1. Paired devices advertise `_adb-tls-connect._tcp`. The app connects to the instance whose name equals the stored device id, at the address and port that discovery gives, and runs B2 with the TLS start of B2.6.
+2. Instances named for an emulator (starting `adb-EMULATOR`) are ignored.
+3. If no instance matches, the device shows as unreachable with a hint to turn wireless debugging on. The app never connects to an unpaired instance by itself.
 
 ## 5. Commands
 
@@ -145,14 +162,17 @@ Proposal, human-locked: the MVP's `bridge_key` entity. The device row stores the
 
 Against a simulated device written by us from these documents, on the loopback address:
 
-1. Every message the app sends has a check word equal to its command inverted and a checksum equal to the CRC-32 of its payload.
+1. Every message the app sends has a check word equal to its command inverted. Its checksum field is the byte sum of its payload while the version in use is 0x01000000, and 0 once the device has announced 0x01000001 or higher.
 2. No message before the device's connect message is larger than 4096 bytes.
-3. A message with a wrong check word or checksum closes the connection and reports a protocol error.
+3. A message with a wrong check word closes the connection and reports a protocol error; a message whose checksum field is 0 or any other value is still accepted.
 4. The app never writes to a stream twice without a ready in between.
 5. A device that challenges twice receives exactly one signature and then exactly one public key.
 6. No command line sent contains a double quote, and every command line starts with one of the commands in B5.
 7. Text with a refused character sends nothing.
 8. No log line or export contains the private key, the serial or a pairing code.
+9. Against test vectors made with BoringSSL in a test-only tool, the app's SPAKE2 messages, shared key, derived AES key and first two encrypted peer-information messages match byte for byte.
+10. A pairing peer that sends a header with version 2, type 5 or length 0 makes pairing fail with a protocol error and stores nothing.
+11. Peer information from a simulated device that fails to decrypt reports "the code was not accepted" and stores nothing.
 
 ## 8. Open questions for the owner
 
@@ -161,8 +181,9 @@ Answered by the owner on 2026-12-09: the observer may read Apache-2.0 platform s
 Still to check on a real device in M8, none of which blocks building:
 
 1. Whether a device with debugging off refuses the connection or closes it, and whether the two can be told apart.
-2. That the SPAKE2 implementation chosen interoperates with the device (B8.3); the platform's group was inferred from the library it uses, not read in a pairing file. If no allowed-licence Rust crate interoperates, code pairing waits and legacy mode still works.
-3. The peer-information content of B8.6 was not stated in the files read; check that the device accepts it.
+2. That the SPAKE2 implementation chosen matches BoringSSL's (B8.3). BoringSSL is Apache-2.0, so a test-only tool may link it to make test vectors. If no allowed-licence Rust implementation matches, code pairing waits and legacy mode still works.
+3. That the device's connect-service instance name equals the device id it sent in pairing (B9.1); the platform's host code matches them exactly, but the device side was not read.
+4a. That the device does not check the names in the app's certificate (B8.1a); the platform accepts any peer certificate during pairing.
 4. The `KeyEvent` code values in B5 came from a summary of Android's reference page and MUST be checked against it.
 5. That the home-screen category of B6.1 lists Fire TV apps; if it does not, also query the general launcher category.
 
@@ -180,5 +201,7 @@ Still to check on a real device in M8, none of which blocks building:
 | Brick rival feature audit, decision 5 (approved by the owner) | https://claude.ai/artifact/SSta4n8AnKSvnkefDQsaYP | 2026-12-09 |
 | AOSP source, Apache-2.0, read with the owner's leave: public-key record | https://android.googlesource.com/platform/system/core/+/refs/heads/main/libcrypto_utils/android_pubkey.cpp | 2026-12-09 |
 | AOSP source: client authentication, key creation, constants | https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/auth.cpp, `crypto/rsa_2048_key.cpp`, `adb_auth.h`, `adb.h`, `adb.cpp` | 2026-12-09 |
+| BoringSSL, curve25519.h (Apache-2.0): SPAKE2 sizes | https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/curve25519.h | 2026-12-09 |
+| AOSP source: checksum, versions, discovery, certificate issuer list | `adb.h`, `adb.cpp`, `transport.h`, `transport.cpp`, `types.h`, `adb_mdns.h`, `client/transport_mdns.cpp`, `daemon/auth.cpp`, `tls/adb_ca_list.cpp`, `crypto/x509_generator.cpp`, `proto/pairing.proto`, `pairing_auth/include/adb/pairing/aes_128_gcm.h`, `pairing_connection/pairing_server.cpp`, `client/adb_wifi.cpp` under https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/ | 2026-12-09 |
 | AOSP source: code pairing and TLS | https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/pairing_auth/pairing_auth.cpp, `pairing_auth/aes_128_gcm.cpp`, `pairing_connection/pairing_connection.cpp`, `tls/tls_connection.cpp` | 2026-12-09 |
 | AOSP source: input and package shell commands | https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/input/InputShellCommand.java, `services/core/java/com/android/server/pm/PackageManagerShellCommand.java` | 2026-12-09 |
