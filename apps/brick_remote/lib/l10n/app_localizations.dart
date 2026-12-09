@@ -793,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @irChooseMessage.
   ///
   /// In en, this message translates to:
-  /// **'Infrared devices are set up from a code file you provide in the Brick Remote code format. The app doesn\'t come with codes.'**
+  /// **'Infrared devices are set up from a code file you provide in the Brick Remote code format, or from number codes you enter one key at a time. The app doesn\'t come with codes.'**
   String get irChooseMessage;
 
   /// No description provided for @irChooseFile.
@@ -1527,6 +1527,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The sleep timer couldn\'t turn the TV off: {reason}'**
   String sleepFailed(String reason);
+
+  /// No description provided for @irEnterCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter number codes'**
+  String get irEnterCodes;
+
+  /// No description provided for @irCodesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Number codes'**
+  String get irCodesTitle;
+
+  /// No description provided for @irCodesIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One code per key'**
+  String get irCodesIntroTitle;
+
+  /// No description provided for @irCodesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a number code written as groups of four hex digits, such as 0000 006D …. Each code is checked before it\'s added.'**
+  String get irCodesIntro;
+
+  /// No description provided for @irCodeKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key: {key}'**
+  String irCodeKey(String key);
+
+  /// No description provided for @irCodeKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a key'**
+  String get irCodeKeyTitle;
+
+  /// No description provided for @irCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Number code'**
+  String get irCodeLabel;
+
+  /// No description provided for @irCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0000 006D 0022 0002 …'**
+  String get irCodeHint;
+
+  /// No description provided for @irCodeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and add'**
+  String get irCodeAdd;
+
+  /// No description provided for @irCodeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get irCodeRemove;
+
+  /// No description provided for @irCodeSendable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be sent from this phone'**
+  String get irCodeSendable;
+
+  /// No description provided for @irCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {number} of this code isn\'t right. Nothing was added.'**
+  String irCodeInvalid(int number);
+
+  /// No description provided for @irCodeUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of number code isn\'t supported. Nothing was added.'**
+  String get irCodeUnsupported;
+
+  /// No description provided for @irCodesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No codes added yet.'**
+  String get irCodesEmpty;
+
+  /// No description provided for @irCodesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name for these codes'**
+  String get irCodesName;
+
+  /// No description provided for @irCodesDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'My codes'**
+  String get irCodesDefaultName;
+
+  /// No description provided for @irCodesSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source (optional)'**
+  String get irCodesSource;
+
+  /// No description provided for @irCodesSourceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by me'**
+  String get irCodesSourceHint;
+
+  /// No description provided for @irCodesLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence (optional)'**
+  String get irCodesLicence;
+
+  /// No description provided for @irCodesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save codes'**
+  String get irCodesSave;
+
+  /// No description provided for @irCodesInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {number} has a problem. Nothing was saved.'**
+  String irCodesInvalidKey(int number);
 }
 
 class _AppLocalizationsDelegate

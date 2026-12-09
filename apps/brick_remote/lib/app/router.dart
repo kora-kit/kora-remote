@@ -7,6 +7,7 @@ import 'package:brick_remote/features/devices/presentation/devices_screen.dart';
 import 'package:brick_remote/features/devices/presentation/layout_screen.dart';
 import 'package:brick_remote/features/devices/presentation/remote_screen.dart';
 import 'package:brick_remote/features/infrared/presentation/infrared_setup_screen.dart';
+import 'package:brick_remote/features/infrared/presentation/number_codes_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -17,6 +18,7 @@ abstract final class AppRoutes {
   static const _remote = '/remote/:id';
   static const _layout = 'layout';
   static const infraredSetup = '/infrared';
+  static const numberCodes = '/infrared/codes';
   static const settings = '/settings';
   static const privacy = '/settings/privacy';
 
@@ -70,5 +72,9 @@ final List<RouteBase> _routes = [
   GoRoute(
     path: AppRoutes.infraredSetup,
     builder: (context, state) => const InfraredSetupScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.numberCodes,
+    builder: (context, state) => const NumberCodesScreen(),
   ),
 ];

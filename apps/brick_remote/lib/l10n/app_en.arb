@@ -144,7 +144,7 @@
   "devicesAddInfrared": "Add infrared device",
   "irSetupTitle": "Infrared device",
   "irChooseTitle": "Choose a code file",
-  "irChooseMessage": "Infrared devices are set up from a code file you provide in the Brick Remote code format. The app doesn't come with codes.",
+  "irChooseMessage": "Infrared devices are set up from a code file you provide in the Brick Remote code format, or from number codes you enter one key at a time. The app doesn't come with codes.",
   "irChooseFile": "Choose file",
   "irChooseAnother": "Choose another file",
   "irFileTooLarge": "This file is larger than 1 MB, so it wasn't opened.",
@@ -380,6 +380,48 @@
     "placeholders": {
       "reason": {
         "type": "String"
+      }
+    }
+  },
+  "irEnterCodes": "Enter number codes",
+  "irCodesTitle": "Number codes",
+  "irCodesIntroTitle": "One code per key",
+  "irCodesIntro": "Paste a number code written as groups of four hex digits, such as 0000 006D …. Each code is checked before it's added.",
+  "irCodeKey": "Key: {key}",
+  "@irCodeKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "irCodeKeyTitle": "Choose a key",
+  "irCodeLabel": "Number code",
+  "irCodeHint": "0000 006D 0022 0002 …",
+  "irCodeAdd": "Check and add",
+  "irCodeRemove": "Remove",
+  "irCodeSendable": "Can be sent from this phone",
+  "irCodeInvalid": "Group {number} of this code isn't right. Nothing was added.",
+  "@irCodeInvalid": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "irCodeUnsupported": "This kind of number code isn't supported. Nothing was added.",
+  "irCodesEmpty": "No codes added yet.",
+  "irCodesName": "Name for these codes",
+  "irCodesDefaultName": "My codes",
+  "irCodesSource": "Source (optional)",
+  "irCodesSourceHint": "Entered by me",
+  "irCodesLicence": "Licence (optional)",
+  "irCodesSave": "Save codes",
+  "irCodesInvalidKey": "Code {number} has a problem. Nothing was saved.",
+  "@irCodesInvalidKey": {
+    "placeholders": {
+      "number": {
+        "type": "int"
       }
     }
   }

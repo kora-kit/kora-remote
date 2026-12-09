@@ -7,6 +7,7 @@ import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/features/infrared/domain/code_set.dart';
 import 'package:brick_remote/features/infrared/domain/infrared_repository.dart';
+import 'package:brick_remote/features/infrared/domain/number_code.dart';
 
 class MemoryInfraredRepository implements InfraredRepository {
   new(this.devices);
@@ -16,6 +17,8 @@ class MemoryInfraredRepository implements InfraredRepository {
   CodeSetImport outcome = const CodeSetNotReadable();
   final List<Uint8List> imported = [];
   final List<RemoteKey> tested = [];
+  final Map<String, NumberCodeCheck> checks = {};
+  final List<List<EnteredCode>> created = [];
 
   @override
   Future<bool> hasEmitter() async => emitter;
@@ -27,6 +30,40 @@ class MemoryInfraredRepository implements InfraredRepository {
     }
     imported.add(bytes);
     return Ok(outcome);
+  }
+
+  @override
+  Future<Result<NumberCodeCheck, DeviceFailure>> checkNumberCode(
+    String text,
+  ) async {
+    if (!emitter) {
+      return const Err(DeviceKnownFailure(DeviceFailureKind.noEmitter));
+    }
+    return Ok(checks[text.trim()] ?? const NumberCodeReady(carrierHz: 38000));
+  }
+
+  @override
+  Future<Result<CodeSetImport, DeviceFailure>> createCodeSet({
+    required String name,
+    required String source,
+    required String licence,
+    required List<EnteredCode> codes,
+  }) async {
+    created.add(codes);
+    return Ok(
+      CodeSetImported(
+        CodeSet(
+          id: 'entered-${created.length}',
+          name: name.trim(),
+          source: source.trim().isEmpty ? 'entered by the user' : source,
+          licence: licence,
+          codes: [
+            for (final code in codes)
+              IrCode(key: code.key, unsendable: code.unsendable),
+          ],
+        ),
+      ),
+    );
   }
 
   @override

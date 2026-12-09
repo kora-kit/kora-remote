@@ -10,6 +10,7 @@ import 'package:brick_remote/features/infrared/domain/code_set.dart';
 import 'package:brick_remote/features/sleep/data/memory_sleep_timer_repository.dart';
 import 'package:brick_remote/features/sleep/domain/sleep_timer.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
 
@@ -187,11 +188,42 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.devicesAddInfrared));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text(l10n.irChooseFile));
+        await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.irChooseFile));
         await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.keyMute));
         await tester.pumpAndSettle();
         expect(find.text(l10n.irTestYes), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+      });
+
+      testWidgets('entering number codes', (tester) async {
+        final devices = MemoryDevicesRepository();
+        await pumpApp(
+          tester,
+          devices,
+          infrared: MemoryInfraredRepository(devices),
+          look: look,
+        );
+        await tester.tap(find.text(l10n.devicesAddMenu));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.devicesAddInfrared));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text(l10n.irEnterCodes),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.irEnterCodes));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, '0000 006D');
+        await tester.ensureVisible(find.text(l10n.irCodeAdd));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.irCodeAdd));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.irCodeSendable), findsOneWidget);
         await _meetsGuidelines(tester, look);
       });
     });

@@ -13,6 +13,7 @@ import 'package:brick_remote/features/infrared/data/bridge_infrared_repository.d
 import 'package:brick_remote/features/infrared/data/infrared_control.dart';
 import 'package:brick_remote/features/infrared/domain/code_set.dart';
 import 'package:brick_remote/features/infrared/domain/infrared_emitter.dart';
+import 'package:brick_remote/features/infrared/domain/number_code.dart';
 import 'package:brick_remote/src/rust/api/engine.dart' show RemoteEngine;
 import 'package:brick_remote/src/rust/frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -210,5 +211,38 @@ void main() {
       Ok(value: DataFileNewer(:final version)) => version,
       _ => null,
     }, 5);
+  });
+
+  test('an entered number code is checked, saved as a code set and sends '
+      'its once part', () async {
+    final emitter = _RecordingEmitter();
+    final control = InfraredControl(emitter);
+    final shared = engine(1);
+    final infrared = BridgeInfraredRepository(() => shared, emitter, control);
+    const code = '0000 006D 0002 0001 0156 00AB 0015 0040 0156 0055';
+    final checked = await infrared.checkNumberCode(code);
+    expect(switch (checked) {
+      Ok(value: NumberCodeReady(:final carrierHz, unsendable: null)) =>
+        carrierHz,
+      _ => null,
+    }, 38029);
+    final broken = await infrared.checkNumberCode('0000 006D 00G1');
+    expect(switch (broken) {
+      Ok(value: NumberCodeInvalid(:final word)) => word,
+      _ => null,
+    }, 2);
+    final created = await infrared.createCodeSet(
+      name: 'Fan',
+      source: '',
+      licence: '',
+      codes: const [EnteredCode(key: RemoteKey.powerToggle, text: code)],
+    );
+    final codeSet = switch (created) {
+      Ok(value: CodeSetImported(:final codeSet)) => codeSet,
+      final other => fail('create failed: $other'),
+    };
+    expect(codeSet.source, 'entered by the user');
+    await infrared.testPress(codeSet.id, RemoteKey.powerToggle);
+    expect(emitter.sent.single.$2, hasLength(4));
   });
 }

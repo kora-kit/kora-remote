@@ -394,7 +394,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get irChooseMessage =>
-      'Infrared devices are set up from a code file you provide in the Brick Remote code format. The app doesn\'t come with codes.';
+      'Infrared devices are set up from a code file you provide in the Brick Remote code format, or from number codes you enter one key at a time. The app doesn\'t come with codes.';
 
   @override
   String get irChooseFile => 'Choose file';
@@ -846,5 +846,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sleepFailed(String reason) {
     return 'The sleep timer couldn\'t turn the TV off: $reason';
+  }
+
+  @override
+  String get irEnterCodes => 'Enter number codes';
+
+  @override
+  String get irCodesTitle => 'Number codes';
+
+  @override
+  String get irCodesIntroTitle => 'One code per key';
+
+  @override
+  String get irCodesIntro =>
+      'Paste a number code written as groups of four hex digits, such as 0000 006D …. Each code is checked before it\'s added.';
+
+  @override
+  String irCodeKey(String key) {
+    return 'Key: $key';
+  }
+
+  @override
+  String get irCodeKeyTitle => 'Choose a key';
+
+  @override
+  String get irCodeLabel => 'Number code';
+
+  @override
+  String get irCodeHint => '0000 006D 0022 0002 …';
+
+  @override
+  String get irCodeAdd => 'Check and add';
+
+  @override
+  String get irCodeRemove => 'Remove';
+
+  @override
+  String get irCodeSendable => 'Can be sent from this phone';
+
+  @override
+  String irCodeInvalid(int number) {
+    return 'Group $number of this code isn\'t right. Nothing was added.';
+  }
+
+  @override
+  String get irCodeUnsupported =>
+      'This kind of number code isn\'t supported. Nothing was added.';
+
+  @override
+  String get irCodesEmpty => 'No codes added yet.';
+
+  @override
+  String get irCodesName => 'Name for these codes';
+
+  @override
+  String get irCodesDefaultName => 'My codes';
+
+  @override
+  String get irCodesSource => 'Source (optional)';
+
+  @override
+  String get irCodesSourceHint => 'Entered by me';
+
+  @override
+  String get irCodesLicence => 'Licence (optional)';
+
+  @override
+  String get irCodesSave => 'Save codes';
+
+  @override
+  String irCodesInvalidKey(int number) {
+    return 'Code $number has a problem. Nothing was saved.';
   }
 }

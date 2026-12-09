@@ -73,6 +73,8 @@ class InfraredSetupController extends _$InfraredSetupController {
 
   void answer(TestAnswer answer) => state = state.copyWith(answer: answer);
 
+  void use(CodeSet codeSet) => state = InfraredSetupState(codeSet: codeSet);
+
   void chooseAnother() => state = const InfraredSetupState();
 
   Future<Result<SavedDevice, DeviceFailure>?> save(String name) async {

@@ -1,9 +1,11 @@
+import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/infrared/presentation/code_set_review.dart';
 import 'package:brick_remote/features/infrared/presentation/infrared_setup_controller.dart';
 import 'package:brick_remote/features/infrared/presentation/setup_problem_text.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class InfraredSetupScreen extends ConsumerWidget {
@@ -51,6 +53,16 @@ class _ChooseFile extends ConsumerWidget {
                 ? null
                 : ref.read(infraredSetupControllerProvider.notifier).choose,
           ),
+        ),
+        SizedBox(height: spacing.md),
+        BrickButton(
+          label: l10n.irEnterCodes,
+          icon: Icons.dialpad,
+          variant: BrickButtonVariant.secondary,
+          expand: true,
+          onPressed: state.busy
+              ? null
+              : () => context.push(AppRoutes.numberCodes),
         ),
       ],
     );

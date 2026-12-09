@@ -10,6 +10,7 @@ import 'package:brick_remote/features/infrared/data/infrared_control.dart';
 import 'package:brick_remote/features/infrared/domain/code_set.dart';
 import 'package:brick_remote/features/infrared/domain/infrared_emitter.dart';
 import 'package:brick_remote/features/infrared/domain/infrared_repository.dart';
+import 'package:brick_remote/features/infrared/domain/number_code.dart';
 import 'package:brick_remote/src/rust/api/engine.dart' as rust;
 
 class BridgeInfraredRepository implements InfraredRepository {
@@ -33,6 +34,41 @@ class BridgeInfraredRepository implements InfraredRepository {
           ),
         );
       });
+
+  @override
+  Future<Result<NumberCodeCheck, DeviceFailure>> checkNumberCode(String text) =>
+      _run((engine) async {
+        final ranges = await _emitter.ranges();
+        return toNumberCodeCheck(
+          await engine.parseNumberCode(
+            text: text,
+            emitter: ranges == null ? null : toRustRanges(ranges),
+          ),
+        );
+      });
+
+  @override
+  Future<Result<CodeSetImport, DeviceFailure>> createCodeSet({
+    required String name,
+    required String source,
+    required String licence,
+    required List<EnteredCode> codes,
+  }) => _run((engine) async {
+    final ranges = await _emitter.ranges();
+    return toImport(
+      await engine.createCodeSet(
+        name: name.trim(),
+        deviceKind: 'other',
+        source: source.trim(),
+        licence: licence.trim(),
+        codes: [
+          for (final code in codes)
+            rust.RemoteEnteredCode(key: code.key.id, text: code.text),
+        ],
+        emitter: ranges == null ? null : toRustRanges(ranges),
+      ),
+    );
+  });
 
   @override
   Future<Result<void, DeviceFailure>> testPress(

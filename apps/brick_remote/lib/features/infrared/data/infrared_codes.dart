@@ -3,6 +3,7 @@ import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/infrared/domain/code_set.dart';
 import 'package:brick_remote/features/infrared/domain/infrared_emitter.dart';
+import 'package:brick_remote/features/infrared/domain/number_code.dart';
 import 'package:brick_remote/src/rust/api/engine.dart' as rust;
 
 List<rust.RemoteCarrierRange> toRustRanges(List<CarrierRange> ranges) => [
@@ -47,4 +48,11 @@ CodeSetImport toImport(rust.RemoteImport outcome) => switch (outcome) {
     code: code,
     field: field,
   ),
+};
+
+NumberCodeCheck toNumberCodeCheck(rust.RemoteNumberCode code) => switch (code) {
+  rust.RemoteNumberCode_Parsed(:final carrierHz, :final unsendable) =>
+    NumberCodeReady(carrierHz: carrierHz, unsendable: _kind(unsendable)),
+  rust.RemoteNumberCode_Invalid(:final word) => NumberCodeInvalid(word),
+  rust.RemoteNumberCode_Unsupported() => const NumberCodeUnsupported(),
 };
