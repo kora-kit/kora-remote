@@ -5,6 +5,7 @@ mod control;
 mod devices;
 mod discovery;
 mod hold;
+mod infrared;
 #[allow(
     unsafe_code,
     clippy::unwrap_used,

@@ -9,12 +9,17 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'engine.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `listed`, `registrar`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
-// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `discover_with`, `open_with_ports`
+// These functions are ignored because they are not marked as `pub`: `listed`, `ranges`, `registrar`, `unsendable_code`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `discover_with`, `hold_infrared_with`, `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
 abstract class RemoteEngine implements RustOpaqueInterface {
+  Future<RemoteDevice> addInfraredDevice({
+    required String name,
+    required String codeSetId,
+  });
+
   Future<RemoteDevice> addNetworkDevice({
     required String name,
     required String family,
@@ -41,13 +46,32 @@ abstract class RemoteEngine implements RustOpaqueInterface {
 
   Stream<RemoteDiscoveryEvent> discover();
 
+  Future<RemoteIrFrame> encodeKey({
+    required String codeSetId,
+    required String key,
+    required List<RemoteCarrierRange> emitter,
+  });
+
   Future<RemoteEngineInfo> engineInfo();
 
+  Future<Uint8List> exportCodeSet({required String codeSetId});
+
   Future<void> forgetPairing({required String deviceId});
+
+  Stream<RemoteIrFrame> holdInfrared({
+    required String codeSetId,
+    required String key,
+    required List<RemoteCarrierRange> emitter,
+  });
 
   Future<void> holdKey({required String deviceId, required String key});
 
   Future<RemoteIdentification> identifyDevice({required String address});
+
+  Future<RemoteImport> importCodeSet({
+    required List<int> bytes,
+    List<RemoteCarrierRange>? emitter,
+  });
 
   Future<String?> lastUsedDevice();
 
@@ -74,6 +98,8 @@ abstract class RemoteEngine implements RustOpaqueInterface {
 
   Future<void> pressKey({required String deviceId, required String key});
 
+  Future<void> releaseInfrared({required String codeSetId});
+
   Future<void> releaseKey({required String deviceId, required String key});
 
   Future<void> removeDevice({required String id});
@@ -81,6 +107,11 @@ abstract class RemoteEngine implements RustOpaqueInterface {
   Future<RemoteDevice> renameDevice({required String id, required String name});
 
   Future<void> sendText({required String deviceId, required String text});
+
+  Future<RemoteCodeSet> showCodeSet({
+    required String codeSetId,
+    required List<RemoteCarrierRange> emitter,
+  });
 
   Future<void> stopDiscovery();
 
@@ -122,7 +153,60 @@ class RemoteCandidate {
           saved == other.saved;
 }
 
+class RemoteCarrierRange {
+  final int minHz;
+  final int maxHz;
+
+  const RemoteCarrierRange({required this.minHz, required this.maxHz});
+
+  @override
+  int get hashCode => minHz.hashCode ^ maxHz.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteCarrierRange &&
+          runtimeType == other.runtimeType &&
+          minHz == other.minHz &&
+          maxHz == other.maxHz;
+}
+
 enum RemoteChallenge { preSharedKey }
+
+class RemoteCodeSet {
+  final String id;
+  final String name;
+  final String source;
+  final String licence;
+  final List<RemoteIrCode> codes;
+
+  const RemoteCodeSet({
+    required this.id,
+    required this.name,
+    required this.source,
+    required this.licence,
+    required this.codes,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      source.hashCode ^
+      licence.hashCode ^
+      codes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteCodeSet &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          source == other.source &&
+          licence == other.licence &&
+          codes == other.codes;
+}
 
 @freezed
 sealed class RemoteConnection with _$RemoteConnection {
@@ -258,6 +342,58 @@ class RemoteIdentification {
           family == other.family &&
           address == other.address &&
           proposedName == other.proposedName;
+}
+
+@freezed
+sealed class RemoteImport with _$RemoteImport {
+  const RemoteImport._();
+
+  const factory RemoteImport.imported({required RemoteCodeSet codeSet}) =
+      RemoteImport_Imported;
+  const factory RemoteImport.alreadyPresent({required RemoteCodeSet codeSet}) =
+      RemoteImport_AlreadyPresent;
+  const factory RemoteImport.tooLarge() = RemoteImport_TooLarge;
+  const factory RemoteImport.notReadable() = RemoteImport_NotReadable;
+  const factory RemoteImport.newerVersion({required BigInt version}) =
+      RemoteImport_NewerVersion;
+  const factory RemoteImport.invalid({int? code, required String field}) =
+      RemoteImport_Invalid;
+}
+
+class RemoteIrCode {
+  final String key;
+  final String? unsendable;
+
+  const RemoteIrCode({required this.key, this.unsendable});
+
+  @override
+  int get hashCode => key.hashCode ^ unsendable.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteIrCode &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          unsendable == other.unsendable;
+}
+
+class RemoteIrFrame {
+  final int carrierHz;
+  final Uint32List pattern;
+
+  const RemoteIrFrame({required this.carrierHz, required this.pattern});
+
+  @override
+  int get hashCode => carrierHz.hashCode ^ pattern.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteIrFrame &&
+          runtimeType == other.runtimeType &&
+          carrierHz == other.carrierHz &&
+          pattern == other.pattern;
 }
 
 enum RemoteLaunch { launched, requested }

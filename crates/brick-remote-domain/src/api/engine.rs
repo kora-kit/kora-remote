@@ -13,10 +13,15 @@ use crate::control::{
 use crate::devices::{self, AddNetworkDevice, Device, ListDevices, RemoveDevice, RenameDevice, Transport};
 use crate::discovery::{self, Candidate, DiscoveryEvent, StartDiscovery, StopDiscovery};
 use crate::hold::{self, CloseConnection, HoldKey, ReleaseKey};
+use crate::infrared::{
+    self, AddInfraredDevice, CodeSetView, EncodeKey, ExportCodeSet, HoldInfrared, ImportCodeSet, ImportOutcome,
+    ReleaseInfrared, ShowCodeSet,
+};
 use crate::rejection::Rejection;
 use crate::schema::REMOTE_SCHEMA;
 pub use crate::sony::SonyPorts;
 use crate::wake::{self, Wake, WakeDevice};
+use brick_remote_codec::ir::{CarrierRange, Frame, Unsendable};
 
 #[derive(Debug, Clone)]
 pub struct RemoteFailure {
@@ -187,6 +192,108 @@ impl From<DiscoveryEvent> for RemoteDiscoveryEvent {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RemoteCarrierRange {
+    pub min_hz: u32,
+    pub max_hz: u32,
+}
+
+impl From<RemoteCarrierRange> for CarrierRange {
+    fn from(range: RemoteCarrierRange) -> Self {
+        Self {
+            min_hz: range.min_hz,
+            max_hz: range.max_hz,
+        }
+    }
+}
+
+fn ranges(emitter: Vec<RemoteCarrierRange>) -> Vec<CarrierRange> {
+    emitter.into_iter().map(CarrierRange::from).collect()
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteIrFrame {
+    pub carrier_hz: u32,
+    pub pattern: Vec<u32>,
+}
+
+impl From<Frame> for RemoteIrFrame {
+    fn from(frame: Frame) -> Self {
+        Self {
+            carrier_hz: frame.carrier_hz,
+            pattern: frame.pattern,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteIrCode {
+    pub key: String,
+    pub unsendable: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteCodeSet {
+    pub id: String,
+    pub name: String,
+    pub source: String,
+    pub licence: String,
+    pub codes: Vec<RemoteIrCode>,
+}
+
+fn unsendable_code(reason: Unsendable) -> String {
+    match reason {
+        Unsendable::CarrierOutOfRange => Rejection::CarrierOutOfRange,
+        Unsendable::PatternTooLong => Rejection::PatternTooLong,
+        Unsendable::NoEmitterRanges => Rejection::EmitterUnavailable,
+        _ => Rejection::UnsupportedProtocol,
+    }
+    .code()
+    .to_owned()
+}
+
+impl From<CodeSetView> for RemoteCodeSet {
+    fn from(view: CodeSetView) -> Self {
+        Self {
+            id: view.id,
+            name: view.name,
+            source: view.source,
+            licence: view.licence,
+            codes: view
+                .codes
+                .into_iter()
+                .map(|code| RemoteIrCode {
+                    key: code.key.id().to_owned(),
+                    unsendable: code.unsendable.map(unsendable_code),
+                })
+                .collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RemoteImport {
+    Imported { code_set: RemoteCodeSet },
+    AlreadyPresent { code_set: RemoteCodeSet },
+    TooLarge,
+    NotReadable,
+    NewerVersion { version: u64 },
+    Invalid { code: Option<u32>, field: String },
+}
+
+impl From<ImportOutcome> for RemoteImport {
+    fn from(outcome: ImportOutcome) -> Self {
+        match outcome {
+            ImportOutcome::Imported(view) => Self::Imported { code_set: view.into() },
+            ImportOutcome::AlreadyPresent(view) => Self::AlreadyPresent { code_set: view.into() },
+            ImportOutcome::TooLarge => Self::TooLarge,
+            ImportOutcome::NotReadable => Self::NotReadable,
+            ImportOutcome::NewerVersion(version) => Self::NewerVersion { version },
+            ImportOutcome::Invalid { code, field } => Self::Invalid { code, field },
+        }
+    }
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
@@ -199,7 +306,8 @@ fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> 
         hold::register(bus, store, ports)?;
         content::register(bus, store, ports)?;
         wake::register(bus, store, ports)?;
-        discovery::register(bus, store, ports)
+        discovery::register(bus, store, ports)?;
+        infrared::register(bus, store, ports.hold_cap)
     }
 }
 
@@ -358,6 +466,91 @@ impl RemoteEngine {
 
     pub fn stop_discovery(&self) -> Result<(), RemoteFailure> {
         Ok(self.engine.dispatch(StopDiscovery)?)
+    }
+
+    pub fn import_code_set(
+        &self,
+        bytes: Vec<u8>,
+        emitter: Option<Vec<RemoteCarrierRange>>,
+    ) -> Result<RemoteImport, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(ImportCodeSet {
+                bytes,
+                emitter: emitter.map(ranges),
+            })?
+            .into())
+    }
+
+    pub fn show_code_set(
+        &self,
+        code_set_id: String,
+        emitter: Vec<RemoteCarrierRange>,
+    ) -> Result<RemoteCodeSet, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(ShowCodeSet {
+                code_set_id,
+                emitter: ranges(emitter),
+            })?
+            .into())
+    }
+
+    pub fn export_code_set(&self, code_set_id: String) -> Result<Vec<u8>, RemoteFailure> {
+        Ok(self.engine.dispatch(ExportCodeSet { code_set_id })?)
+    }
+
+    pub fn encode_key(
+        &self,
+        code_set_id: String,
+        key: String,
+        emitter: Vec<RemoteCarrierRange>,
+    ) -> Result<RemoteIrFrame, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(EncodeKey {
+                code_set_id,
+                key,
+                emitter: ranges(emitter),
+            })?
+            .into())
+    }
+
+    pub fn hold_infrared(
+        &self,
+        code_set_id: String,
+        key: String,
+        emitter: Vec<RemoteCarrierRange>,
+        sink: StreamSink<RemoteIrFrame>,
+    ) -> Result<(), RemoteFailure> {
+        self.hold_infrared_with(code_set_id, key, emitter, move |frame| {
+            let _ = sink.add(frame);
+        })
+    }
+
+    #[frb(ignore)]
+    pub fn hold_infrared_with(
+        &self,
+        code_set_id: String,
+        key: String,
+        emitter: Vec<RemoteCarrierRange>,
+        on_frame: impl Fn(RemoteIrFrame) + Send + Sync + 'static,
+    ) -> Result<(), RemoteFailure> {
+        let sink: infrared::FrameSink = std::sync::Arc::new(move |frame: Frame| on_frame(frame.into()));
+        Ok(self.engine.dispatch(HoldInfrared {
+            code_set_id,
+            key,
+            emitter: ranges(emitter),
+            sink,
+        })?)
+    }
+
+    pub fn release_infrared(&self, code_set_id: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(ReleaseInfrared { code_set_id })?)
+    }
+
+    pub fn add_infrared_device(&self, name: String, code_set_id: String) -> Result<RemoteDevice, RemoteFailure> {
+        Ok(self.engine.dispatch(AddInfraredDevice { name, code_set_id })?.into())
     }
 
     pub fn last_used_device(&self) -> Result<Option<String>, RemoteFailure> {

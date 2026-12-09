@@ -304,115 +304,116 @@ pub enum FileProblem {
     TooLarge,
     NotJson,
     NewerVersion(u64),
-    Invalid(String),
+    Invalid { code: Option<usize>, field: String },
 }
 
-fn invalid(problem: impl Into<String>) -> FileProblem {
-    FileProblem::Invalid(problem.into())
+fn invalid(code: Option<usize>, field: &str) -> FileProblem {
+    FileProblem::Invalid {
+        code,
+        field: field.chars().take(40).collect(),
+    }
 }
 
-fn only_fields(object: &Map<String, Value>, allowed: &[&str], at: &str) -> Result<(), FileProblem> {
+fn only_fields(object: &Map<String, Value>, allowed: &[&str], at: Option<usize>) -> Result<(), FileProblem> {
     match object.keys().find(|key| !allowed.contains(&key.as_str())) {
-        Some(extra) => Err(invalid(format!("{at}: unexpected field {extra}"))),
+        Some(extra) => Err(invalid(at, extra)),
         None => Ok(()),
     }
 }
 
-fn text(object: &Map<String, Value>, field: &str, min: usize, max: usize, at: &str) -> Result<String, FileProblem> {
+fn text(object: &Map<String, Value>, field: &str, min: usize, max: usize) -> Result<String, FileProblem> {
     let value = object
         .get(field)
         .and_then(Value::as_str)
-        .ok_or_else(|| invalid(format!("{at}: {field} is missing or not text")))?;
+        .ok_or_else(|| invalid(None, field))?;
     let count = value.chars().count();
     if count < min || count > max || value.chars().any(|c| c.is_control() && c != '\n') {
-        return Err(invalid(format!("{at}: {field} must be {min} to {max} characters")));
+        return Err(invalid(None, field));
     }
     Ok(value.to_owned())
 }
 
-fn number(object: &Map<String, Value>, field: &str, max: u64, at: &str) -> Result<u64, FileProblem> {
+fn number(object: &Map<String, Value>, field: &str, max: u64, at: Option<usize>) -> Result<u64, FileProblem> {
     object
         .get(field)
         .and_then(Value::as_u64)
         .filter(|value| *value <= max)
-        .ok_or_else(|| invalid(format!("{at}: {field} must be a whole number from 0 to {max}")))
+        .ok_or_else(|| invalid(at, field))
 }
 
-fn narrow<T: TryFrom<u64>>(value: u64, field: &str, at: &str) -> Result<T, FileProblem> {
-    T::try_from(value).map_err(|_| invalid(format!("{at}: {field} is out of range")))
+fn narrow<T: TryFrom<u64>>(value: u64, field: &str, at: Option<usize>) -> Result<T, FileProblem> {
+    T::try_from(value).map_err(|_| invalid(at, field))
 }
 
 fn code(value: &Value, index: usize) -> Result<Code, FileProblem> {
-    let at = format!("codes[{index}]");
-    let object = value
-        .as_object()
-        .ok_or_else(|| invalid(format!("{at}: not an object")))?;
-    let key_name = object
+    let at = Some(index);
+    let object = value.as_object().ok_or_else(|| invalid(at, "codes"))?;
+    let key = object
         .get("key")
         .and_then(Value::as_str)
-        .ok_or_else(|| invalid(format!("{at}: key is missing")))?;
-    let key = Key::from_id(key_name).ok_or_else(|| invalid(format!("{at}: unknown key {key_name}")))?;
+        .and_then(Key::from_id)
+        .ok_or_else(|| invalid(at, "key"))?;
     let protocol_name = object
         .get("protocol")
         .and_then(Value::as_str)
-        .ok_or_else(|| invalid(format!("{at}: protocol is missing")))?;
+        .ok_or_else(|| invalid(at, "protocol"))?;
     let pair = |address_max: u64, command_max: u64| -> Result<(u64, u64), FileProblem> {
-        only_fields(object, &["key", "protocol", "address", "command"], &at)?;
+        only_fields(object, &["key", "protocol", "address", "command"], at)?;
         Ok((
-            number(object, "address", address_max, &at)?,
-            number(object, "command", command_max, &at)?,
+            number(object, "address", address_max, at)?,
+            number(object, "command", command_max, at)?,
         ))
     };
     let protocol = match protocol_name {
         "nec" => {
             let (address, command) = pair(255, 255)?;
             Protocol::Nec {
-                address: narrow(address, "address", &at)?,
-                command: narrow(command, "command", &at)?,
+                address: narrow(address, "address", at)?,
+                command: narrow(command, "command", at)?,
             }
         }
         "nec-extended" => {
             let (address, command) = pair(65_535, 255)?;
             Protocol::NecExtended {
-                address: narrow(address, "address", &at)?,
-                command: narrow(command, "command", &at)?,
+                address: narrow(address, "address", at)?,
+                command: narrow(command, "command", at)?,
             }
         }
         "rc5" => {
             let (address, command) = pair(31, 127)?;
             Protocol::Rc5 {
-                address: narrow(address, "address", &at)?,
-                command: narrow(command, "command", &at)?,
+                address: narrow(address, "address", at)?,
+                command: narrow(command, "command", at)?,
             }
         }
         "raw" => {
-            only_fields(object, &["key", "protocol", "carrier_hz", "pattern"], &at)?;
-            let carrier_hz = number(object, "carrier_hz", 60_000, &at)?;
+            only_fields(object, &["key", "protocol", "carrier_hz", "pattern"], at)?;
+            let carrier_hz = number(object, "carrier_hz", 60_000, at)?;
             if carrier_hz < 20_000 {
-                return Err(invalid(format!("{at}: carrier_hz must be from 20000 to 60000")));
+                return Err(invalid(at, "carrier_hz"));
             }
             let pattern = object
                 .get("pattern")
                 .and_then(Value::as_array)
                 .filter(|items| !items.is_empty() && items.len() <= MAX_RAW_DURATIONS)
-                .ok_or_else(|| invalid(format!("{at}: pattern must hold 1 to {MAX_RAW_DURATIONS} durations")))?
+                .ok_or_else(|| invalid(at, "pattern"))?
                 .iter()
                 .map(|item| {
                     item.as_u64()
                         .filter(|d| (1..=u64::from(MAX_RAW_DURATION_US)).contains(d))
                         .and_then(|d| u32::try_from(d).ok())
-                        .ok_or_else(|| invalid(format!("{at}: pattern durations must be 1 to {MAX_RAW_DURATION_US}")))
+                        .ok_or_else(|| invalid(at, "pattern"))
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             if pattern.iter().map(|&d| u64::from(d)).sum::<u64>() >= MAX_PATTERN_US {
-                return Err(invalid(format!("{at}: pattern must total less than 2 seconds")));
+                return Err(invalid(at, "pattern"));
             }
             Protocol::Raw {
-                carrier_hz: narrow(carrier_hz, "carrier_hz", &at)?,
+                carrier_hz: narrow(carrier_hz, "carrier_hz", at)?,
                 pattern,
             }
         }
-        other => return Err(invalid(format!("{at}: unknown protocol {other}"))),
+        _ => return Err(invalid(at, "protocol")),
     };
     Ok(Code { key, protocol })
 }
@@ -424,13 +425,13 @@ pub fn parse_code_set(bytes: &[u8]) -> Result<CodeSetFile, FileProblem> {
     let value: Value = serde_json::from_slice(bytes).map_err(|_| FileProblem::NotJson)?;
     let object = value.as_object().ok_or(FileProblem::NotJson)?;
     if object.get("format").and_then(Value::as_str) != Some(FILE_FORMAT) {
-        return Err(invalid(format!("format must be {FILE_FORMAT}")));
+        return Err(invalid(None, "format"));
     }
     let version = object
         .get("schema_version")
         .and_then(Value::as_u64)
         .filter(|version| *version >= 1)
-        .ok_or_else(|| invalid("schema_version must be a whole number from 1"))?;
+        .ok_or_else(|| invalid(None, "schema_version"))?;
     if version > u64::from(FILE_SCHEMA_VERSION) {
         return Err(FileProblem::NewerVersion(version));
     }
@@ -445,34 +446,31 @@ pub fn parse_code_set(bytes: &[u8]) -> Result<CodeSetFile, FileProblem> {
             "licence",
             "codes",
         ],
-        "file",
+        None,
     )?;
-    let device_kind = text(object, "device_kind", 1, 40, "file")?;
+    let device_kind = text(object, "device_kind", 1, 40)?;
     if !DEVICE_KINDS.contains(&device_kind.as_str()) {
-        return Err(invalid(format!("file: unknown device_kind {device_kind}")));
+        return Err(invalid(None, "device_kind"));
     }
     let entries = object
         .get("codes")
         .and_then(Value::as_array)
         .filter(|codes| !codes.is_empty() && codes.len() <= MAX_CODES)
-        .ok_or_else(|| invalid(format!("file: codes must hold 1 to {MAX_CODES} entries")))?;
+        .ok_or_else(|| invalid(None, "codes"))?;
     let mut codes: Vec<Code> = Vec::with_capacity(entries.len());
     for (index, entry) in entries.iter().enumerate() {
         let parsed = code(entry, index)?;
         if codes.iter().any(|known| known.key == parsed.key) {
-            return Err(invalid(format!(
-                "codes[{index}]: key {} appears twice",
-                parsed.key.id()
-            )));
+            return Err(invalid(Some(index), "key"));
         }
         codes.push(parsed);
     }
     Ok(CodeSetFile {
         schema_version: FILE_SCHEMA_VERSION,
-        name: text(object, "name", 1, 60, "file")?,
+        name: text(object, "name", 1, 60)?,
         device_kind,
-        source: text(object, "source", 0, 500, "file")?,
-        licence: text(object, "licence", 0, 200, "file")?,
+        source: text(object, "source", 0, 500)?,
+        licence: text(object, "licence", 0, 200)?,
         codes,
     })
 }

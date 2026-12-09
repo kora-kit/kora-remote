@@ -30,9 +30,15 @@ pub enum Rejection {
     NoLocalNetwork,
     LocalNetworkDenied,
     MulticastUnavailable,
+    NoEmitter,
+    NoSendableCodes,
+    CarrierOutOfRange,
+    PatternTooLong,
+    UnsupportedProtocol,
+    EmitterUnavailable,
 }
 
-const ALL: [Rejection; 28] = [
+const ALL: [Rejection; 34] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
@@ -61,6 +67,12 @@ const ALL: [Rejection; 28] = [
     Rejection::NoLocalNetwork,
     Rejection::LocalNetworkDenied,
     Rejection::MulticastUnavailable,
+    Rejection::NoEmitter,
+    Rejection::NoSendableCodes,
+    Rejection::CarrierOutOfRange,
+    Rejection::PatternTooLong,
+    Rejection::UnsupportedProtocol,
+    Rejection::EmitterUnavailable,
 ];
 
 impl Rejection {
@@ -94,6 +106,12 @@ impl Rejection {
             Self::NoLocalNetwork => "remote.no_local_network",
             Self::LocalNetworkDenied => "remote.local_network_denied",
             Self::MulticastUnavailable => "remote.multicast_unavailable",
+            Self::NoEmitter => "remote.no_emitter",
+            Self::NoSendableCodes => "remote.no_sendable_codes",
+            Self::CarrierOutOfRange => "remote.carrier_out_of_range",
+            Self::PatternTooLong => "remote.pattern_too_long",
+            Self::UnsupportedProtocol => "remote.unsupported_protocol",
+            Self::EmitterUnavailable => "remote.emitter_unavailable",
         }
     }
 

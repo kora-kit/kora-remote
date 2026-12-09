@@ -77,7 +77,7 @@ pub fn register(bus: &mut CommandBus, store: &SharedStore) -> Result<(), Command
     Ok(())
 }
 
-fn valid_name<C: Command>(name: &str) -> Result<String, CommandError> {
+pub(crate) fn valid_name<C: Command>(name: &str) -> Result<String, CommandError> {
     let name = name.trim();
     if name.is_empty() || name.chars().count() > MAX_DEVICE_NAME_CHARS {
         return Err(Rejection::InvalidName.error::<C>());

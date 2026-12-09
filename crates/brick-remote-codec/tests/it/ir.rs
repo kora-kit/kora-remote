@@ -134,7 +134,7 @@ fn a_code_set_survives_writing_and_reading_back() {
 fn one_bad_code_fails_the_whole_file_and_names_the_problem() {
     let bad = VALID.replace("\"command\": 16", "\"command\": 300");
     match parse_code_set(bad.as_bytes()) {
-        Err(FileProblem::Invalid(problem)) => assert!(problem.starts_with("codes[1]"), "{problem}"),
+        Err(FileProblem::Invalid { code, field }) => assert_eq!((code, field.as_str()), (Some(1), "command")),
         other => panic!("{other:?}"),
     }
     for broken in [
@@ -146,7 +146,7 @@ fn one_bad_code_fails_the_whole_file_and_names_the_problem() {
     ] {
         assert!(matches!(
             parse_code_set(broken.as_bytes()),
-            Err(FileProblem::Invalid(_))
+            Err(FileProblem::Invalid { .. })
         ));
     }
 }

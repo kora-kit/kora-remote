@@ -768,4 +768,526 @@ as bool,
 
 }
 
+/// @nodoc
+mixin _$RemoteImport {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteImport);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteImport()';
+}
+
+
+}
+
+/// @nodoc
+class $RemoteImportCopyWith<$Res>  {
+$RemoteImportCopyWith(RemoteImport _, $Res Function(RemoteImport) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RemoteImport].
+extension RemoteImportPatterns on RemoteImport {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RemoteImport_Imported value)?  imported,TResult Function( RemoteImport_AlreadyPresent value)?  alreadyPresent,TResult Function( RemoteImport_TooLarge value)?  tooLarge,TResult Function( RemoteImport_NotReadable value)?  notReadable,TResult Function( RemoteImport_NewerVersion value)?  newerVersion,TResult Function( RemoteImport_Invalid value)?  invalid,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RemoteImport_Imported() when imported != null:
+return imported(_that);case RemoteImport_AlreadyPresent() when alreadyPresent != null:
+return alreadyPresent(_that);case RemoteImport_TooLarge() when tooLarge != null:
+return tooLarge(_that);case RemoteImport_NotReadable() when notReadable != null:
+return notReadable(_that);case RemoteImport_NewerVersion() when newerVersion != null:
+return newerVersion(_that);case RemoteImport_Invalid() when invalid != null:
+return invalid(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RemoteImport_Imported value)  imported,required TResult Function( RemoteImport_AlreadyPresent value)  alreadyPresent,required TResult Function( RemoteImport_TooLarge value)  tooLarge,required TResult Function( RemoteImport_NotReadable value)  notReadable,required TResult Function( RemoteImport_NewerVersion value)  newerVersion,required TResult Function( RemoteImport_Invalid value)  invalid,}){
+final _that = this;
+switch (_that) {
+case RemoteImport_Imported():
+return imported(_that);case RemoteImport_AlreadyPresent():
+return alreadyPresent(_that);case RemoteImport_TooLarge():
+return tooLarge(_that);case RemoteImport_NotReadable():
+return notReadable(_that);case RemoteImport_NewerVersion():
+return newerVersion(_that);case RemoteImport_Invalid():
+return invalid(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RemoteImport_Imported value)?  imported,TResult? Function( RemoteImport_AlreadyPresent value)?  alreadyPresent,TResult? Function( RemoteImport_TooLarge value)?  tooLarge,TResult? Function( RemoteImport_NotReadable value)?  notReadable,TResult? Function( RemoteImport_NewerVersion value)?  newerVersion,TResult? Function( RemoteImport_Invalid value)?  invalid,}){
+final _that = this;
+switch (_that) {
+case RemoteImport_Imported() when imported != null:
+return imported(_that);case RemoteImport_AlreadyPresent() when alreadyPresent != null:
+return alreadyPresent(_that);case RemoteImport_TooLarge() when tooLarge != null:
+return tooLarge(_that);case RemoteImport_NotReadable() when notReadable != null:
+return notReadable(_that);case RemoteImport_NewerVersion() when newerVersion != null:
+return newerVersion(_that);case RemoteImport_Invalid() when invalid != null:
+return invalid(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( RemoteCodeSet codeSet)?  imported,TResult Function( RemoteCodeSet codeSet)?  alreadyPresent,TResult Function()?  tooLarge,TResult Function()?  notReadable,TResult Function( BigInt version)?  newerVersion,TResult Function( int? code,  String field)?  invalid,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RemoteImport_Imported() when imported != null:
+return imported(_that.codeSet);case RemoteImport_AlreadyPresent() when alreadyPresent != null:
+return alreadyPresent(_that.codeSet);case RemoteImport_TooLarge() when tooLarge != null:
+return tooLarge();case RemoteImport_NotReadable() when notReadable != null:
+return notReadable();case RemoteImport_NewerVersion() when newerVersion != null:
+return newerVersion(_that.version);case RemoteImport_Invalid() when invalid != null:
+return invalid(_that.code,_that.field);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( RemoteCodeSet codeSet)  imported,required TResult Function( RemoteCodeSet codeSet)  alreadyPresent,required TResult Function()  tooLarge,required TResult Function()  notReadable,required TResult Function( BigInt version)  newerVersion,required TResult Function( int? code,  String field)  invalid,}) {final _that = this;
+switch (_that) {
+case RemoteImport_Imported():
+return imported(_that.codeSet);case RemoteImport_AlreadyPresent():
+return alreadyPresent(_that.codeSet);case RemoteImport_TooLarge():
+return tooLarge();case RemoteImport_NotReadable():
+return notReadable();case RemoteImport_NewerVersion():
+return newerVersion(_that.version);case RemoteImport_Invalid():
+return invalid(_that.code,_that.field);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( RemoteCodeSet codeSet)?  imported,TResult? Function( RemoteCodeSet codeSet)?  alreadyPresent,TResult? Function()?  tooLarge,TResult? Function()?  notReadable,TResult? Function( BigInt version)?  newerVersion,TResult? Function( int? code,  String field)?  invalid,}) {final _that = this;
+switch (_that) {
+case RemoteImport_Imported() when imported != null:
+return imported(_that.codeSet);case RemoteImport_AlreadyPresent() when alreadyPresent != null:
+return alreadyPresent(_that.codeSet);case RemoteImport_TooLarge() when tooLarge != null:
+return tooLarge();case RemoteImport_NotReadable() when notReadable != null:
+return notReadable();case RemoteImport_NewerVersion() when newerVersion != null:
+return newerVersion(_that.version);case RemoteImport_Invalid() when invalid != null:
+return invalid(_that.code,_that.field);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RemoteImport_Imported extends RemoteImport {
+  const RemoteImport_Imported({required this.codeSet}): super._();
+  
+
+ final  RemoteCodeSet codeSet;
+
+/// Create a copy of RemoteImport
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteImport_ImportedCopyWith<RemoteImport_Imported> get copyWith => _$RemoteImport_ImportedCopyWithImpl<RemoteImport_Imported>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteImport_Imported&&(identical(other.codeSet, codeSet) || other.codeSet == codeSet));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,codeSet);
+}
+
+@override
+String toString() {
+    return 'RemoteImport.imported(codeSet: $codeSet)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteImport_ImportedCopyWith<$Res> implements $RemoteImportCopyWith<$Res> {
+  factory $RemoteImport_ImportedCopyWith(RemoteImport_Imported value, $Res Function(RemoteImport_Imported) _then) = _$RemoteImport_ImportedCopyWithImpl;
+@useResult
+$Res call({
+ RemoteCodeSet codeSet
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteImport_ImportedCopyWithImpl<$Res>
+    implements $RemoteImport_ImportedCopyWith<$Res> {
+  _$RemoteImport_ImportedCopyWithImpl(this._self, this._then);
+
+  final RemoteImport_Imported _self;
+  final $Res Function(RemoteImport_Imported) _then;
+
+/// Create a copy of RemoteImport
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? codeSet = null,}) {
+  return _then(RemoteImport_Imported(
+codeSet: null == codeSet ? _self.codeSet : codeSet // ignore: cast_nullable_to_non_nullable
+as RemoteCodeSet,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteImport_AlreadyPresent extends RemoteImport {
+  const RemoteImport_AlreadyPresent({required this.codeSet}): super._();
+  
+
+ final  RemoteCodeSet codeSet;
+
+/// Create a copy of RemoteImport
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteImport_AlreadyPresentCopyWith<RemoteImport_AlreadyPresent> get copyWith => _$RemoteImport_AlreadyPresentCopyWithImpl<RemoteImport_AlreadyPresent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteImport_AlreadyPresent&&(identical(other.codeSet, codeSet) || other.codeSet == codeSet));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,codeSet);
+}
+
+@override
+String toString() {
+    return 'RemoteImport.alreadyPresent(codeSet: $codeSet)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteImport_AlreadyPresentCopyWith<$Res> implements $RemoteImportCopyWith<$Res> {
+  factory $RemoteImport_AlreadyPresentCopyWith(RemoteImport_AlreadyPresent value, $Res Function(RemoteImport_AlreadyPresent) _then) = _$RemoteImport_AlreadyPresentCopyWithImpl;
+@useResult
+$Res call({
+ RemoteCodeSet codeSet
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteImport_AlreadyPresentCopyWithImpl<$Res>
+    implements $RemoteImport_AlreadyPresentCopyWith<$Res> {
+  _$RemoteImport_AlreadyPresentCopyWithImpl(this._self, this._then);
+
+  final RemoteImport_AlreadyPresent _self;
+  final $Res Function(RemoteImport_AlreadyPresent) _then;
+
+/// Create a copy of RemoteImport
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? codeSet = null,}) {
+  return _then(RemoteImport_AlreadyPresent(
+codeSet: null == codeSet ? _self.codeSet : codeSet // ignore: cast_nullable_to_non_nullable
+as RemoteCodeSet,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteImport_TooLarge extends RemoteImport {
+  const RemoteImport_TooLarge(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteImport_TooLarge);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteImport.tooLarge()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteImport_NotReadable extends RemoteImport {
+  const RemoteImport_NotReadable(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteImport_NotReadable);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteImport.notReadable()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteImport_NewerVersion extends RemoteImport {
+  const RemoteImport_NewerVersion({required this.version}): super._();
+  
+
+ final  BigInt version;
+
+/// Create a copy of RemoteImport
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteImport_NewerVersionCopyWith<RemoteImport_NewerVersion> get copyWith => _$RemoteImport_NewerVersionCopyWithImpl<RemoteImport_NewerVersion>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteImport_NewerVersion&&(identical(other.version, version) || other.version == version));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,version);
+}
+
+@override
+String toString() {
+    return 'RemoteImport.newerVersion(version: $version)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteImport_NewerVersionCopyWith<$Res> implements $RemoteImportCopyWith<$Res> {
+  factory $RemoteImport_NewerVersionCopyWith(RemoteImport_NewerVersion value, $Res Function(RemoteImport_NewerVersion) _then) = _$RemoteImport_NewerVersionCopyWithImpl;
+@useResult
+$Res call({
+ BigInt version
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteImport_NewerVersionCopyWithImpl<$Res>
+    implements $RemoteImport_NewerVersionCopyWith<$Res> {
+  _$RemoteImport_NewerVersionCopyWithImpl(this._self, this._then);
+
+  final RemoteImport_NewerVersion _self;
+  final $Res Function(RemoteImport_NewerVersion) _then;
+
+/// Create a copy of RemoteImport
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? version = null,}) {
+  return _then(RemoteImport_NewerVersion(
+version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as BigInt,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteImport_Invalid extends RemoteImport {
+  const RemoteImport_Invalid({this.code, required this.field}): super._();
+  
+
+ final  int? code;
+ final  String field;
+
+/// Create a copy of RemoteImport
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteImport_InvalidCopyWith<RemoteImport_Invalid> get copyWith => _$RemoteImport_InvalidCopyWithImpl<RemoteImport_Invalid>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteImport_Invalid&&(identical(other.code, code) || other.code == code)&&(identical(other.field, field) || other.field == field));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code,field);
+}
+
+@override
+String toString() {
+    return 'RemoteImport.invalid(code: $code, field: $field)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteImport_InvalidCopyWith<$Res> implements $RemoteImportCopyWith<$Res> {
+  factory $RemoteImport_InvalidCopyWith(RemoteImport_Invalid value, $Res Function(RemoteImport_Invalid) _then) = _$RemoteImport_InvalidCopyWithImpl;
+@useResult
+$Res call({
+ int? code, String field
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteImport_InvalidCopyWithImpl<$Res>
+    implements $RemoteImport_InvalidCopyWith<$Res> {
+  _$RemoteImport_InvalidCopyWithImpl(this._self, this._then);
+
+  final RemoteImport_Invalid _self;
+  final $Res Function(RemoteImport_Invalid) _then;
+
+/// Create a copy of RemoteImport
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? code = freezed,Object? field = null,}) {
+  return _then(RemoteImport_Invalid(
+code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as int?,field: null == field ? _self.field : field // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
 // dart format on
