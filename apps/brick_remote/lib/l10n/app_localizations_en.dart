@@ -520,4 +520,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remoteTouchpadHint =>
       'Swipe to move. Tap to select. Swipe and hold to keep moving.';
+
+  @override
+  String get failureInvalidLayout =>
+      'This arrangement could not be saved. Try resetting it.';
+
+  @override
+  String get layoutTitle => 'Arrange keys';
+
+  @override
+  String get layoutEdit => 'Arrange keys';
+
+  @override
+  String get layoutBaseFull => 'Full';
+
+  @override
+  String get layoutBaseCompact => 'Compact';
+
+  @override
+  String get layoutBaseMedia => 'Media';
+
+  @override
+  String get layoutShown => 'Shown keys';
+
+  @override
+  String get layoutShownHint => 'Tap to move or hide';
+
+  @override
+  String get layoutHidden => 'Hidden keys';
+
+  @override
+  String get layoutHiddenHint => 'Tap to show';
+
+  @override
+  String get layoutMoveUp => 'Move earlier';
+
+  @override
+  String get layoutMoveDown => 'Move later';
+
+  @override
+  String get layoutHide => 'Hide';
+
+  @override
+  String get layoutReset => 'Reset';
 }

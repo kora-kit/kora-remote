@@ -42,5 +42,6 @@ extension DeviceFailureText on AppLocalizations {
     DeviceFailureKind.unsupportedProtocol => failureUnsupportedProtocol,
     DeviceFailureKind.emitterUnavailable => failureEmitterUnavailable,
     DeviceFailureKind.transmitFailed => failureTransmitFailed,
+    DeviceFailureKind.invalidLayout => failureInvalidLayout,
   };
 }

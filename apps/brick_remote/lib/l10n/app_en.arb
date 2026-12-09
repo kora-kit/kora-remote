@@ -219,5 +219,19 @@
   "remoteModeButtons": "Buttons",
   "remoteModeTouchpad": "Touchpad",
   "remoteTouchpadLabel": "Touchpad. Swipe to move, tap to select.",
-  "remoteTouchpadHint": "Swipe to move. Tap to select. Swipe and hold to keep moving."
+  "remoteTouchpadHint": "Swipe to move. Tap to select. Swipe and hold to keep moving.",
+  "failureInvalidLayout": "This arrangement could not be saved. Try resetting it.",
+  "layoutTitle": "Arrange keys",
+  "layoutEdit": "Arrange keys",
+  "layoutBaseFull": "Full",
+  "layoutBaseCompact": "Compact",
+  "layoutBaseMedia": "Media",
+  "layoutShown": "Shown keys",
+  "layoutShownHint": "Tap to move or hide",
+  "layoutHidden": "Hidden keys",
+  "layoutHiddenHint": "Tap to show",
+  "layoutMoveUp": "Move earlier",
+  "layoutMoveDown": "Move later",
+  "layoutHide": "Hide",
+  "layoutReset": "Reset"
 }

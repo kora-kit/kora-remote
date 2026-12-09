@@ -5,6 +5,7 @@ import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/touchpad.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
 import 'package:brick_remote/features/devices/presentation/key_blocks.dart';
+import 'package:brick_remote/features/devices/presentation/layout_controller.dart';
 import 'package:brick_remote/features/devices/presentation/remote_controller.dart';
 import 'package:brick_remote/features/devices/presentation/remote_extras.dart';
 import 'package:brick_remote/features/devices/presentation/remote_key_text.dart';
@@ -56,7 +57,10 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
         message: l10n.remoteNoKeysMessage,
       );
     }
-    final blocks = keyBlocks(const KeyLayout().arrange(keys));
+    final layout =
+        ref.watch(layoutControllerProvider(widget.deviceId)).value ??
+        const KeyLayout();
+    final blocks = keyBlocks(layout.arrange(keys));
     final actions = _KeyActions(press: _press, hold: _hold, release: _release);
     return ListView(
       children: [

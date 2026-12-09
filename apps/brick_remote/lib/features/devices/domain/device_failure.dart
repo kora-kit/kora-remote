@@ -32,6 +32,7 @@ enum DeviceFailureKind {
   unsupportedProtocol,
   emitterUnavailable,
   transmitFailed,
+  invalidLayout,
 }
 
 sealed class DeviceFailure {

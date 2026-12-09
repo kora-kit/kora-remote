@@ -72,6 +72,16 @@ void main() {
         await _meetsGuidelines(tester, look);
       });
 
+      testWidgets('arranging keys', (tester) async {
+        await pumpApp(tester, _withLounge(), look: look);
+        await tester.tap(find.text('Lounge'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.layoutEdit));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.layoutShown), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+      });
+
       testWidgets('a sleeping TV', (tester) async {
         final repository = _withLounge()
           ..connection = const ConnectionAsleep(canWake: true);

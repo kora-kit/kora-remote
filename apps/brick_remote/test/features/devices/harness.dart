@@ -1,6 +1,7 @@
 import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/data/memory_devices_repository.dart';
+import 'package:brick_remote/features/devices/data/memory_layout_repository.dart';
 import 'package:brick_remote/features/devices/data/memory_local_network.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/features/infrared/data/infrared_providers.dart';
@@ -51,6 +52,7 @@ Future<void> pumpApp(
   MemoryInfraredRepository? infrared,
   CodeFileSource? files,
   MemoryLocalNetwork? network,
+  MemoryLayoutRepository? layouts,
   Look look = const Look(),
 }) async {
   await tester.pumpWidget(
@@ -62,6 +64,9 @@ Future<void> pumpApp(
         ),
         codeFileSourceProvider.overrideWithValue(files ?? FixedCodeFile()),
         localNetworkProvider.overrideWithValue(network ?? MemoryLocalNetwork()),
+        layoutRepositoryProvider.overrideWithValue(
+          layouts ?? MemoryLayoutRepository(),
+        ),
       ],
       child: Consumer(
         builder: (context, ref, _) => MaterialApp.router(

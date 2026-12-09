@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/presentation/devices_screen.dart';
+import 'package:brick_remote/features/devices/presentation/layout_screen.dart';
 import 'package:brick_remote/features/devices/presentation/remote_screen.dart';
 import 'package:brick_remote/features/infrared/presentation/infrared_setup_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -12,9 +13,12 @@ part 'router.g.dart';
 abstract final class AppRoutes {
   static const home = '/';
   static const _remote = '/remote/:id';
+  static const _layout = 'layout';
   static const infraredSetup = '/infrared';
 
   static String remote(String id) => '/remote/${Uri.encodeComponent(id)}';
+
+  static String layout(String id) => '${remote(id)}/$_layout';
 }
 
 @Riverpod(keepAlive: true)
@@ -43,6 +47,13 @@ final List<RouteBase> _routes = [
     path: AppRoutes._remote,
     builder: (context, state) =>
         RemoteScreen(deviceId: state.pathParameters['id'] ?? ''),
+    routes: [
+      GoRoute(
+        path: AppRoutes._layout,
+        builder: (context, state) =>
+            LayoutScreen(deviceId: state.pathParameters['id'] ?? ''),
+      ),
+    ],
   ),
   GoRoute(
     path: AppRoutes.infraredSetup,

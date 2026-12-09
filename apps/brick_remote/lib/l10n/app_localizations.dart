@@ -999,6 +999,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swipe to move. Tap to select. Swipe and hold to keep moving.'**
   String get remoteTouchpadHint;
+
+  /// No description provided for @failureInvalidLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'This arrangement could not be saved. Try resetting it.'**
+  String get failureInvalidLayout;
+
+  /// No description provided for @layoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange keys'**
+  String get layoutTitle;
+
+  /// No description provided for @layoutEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange keys'**
+  String get layoutEdit;
+
+  /// No description provided for @layoutBaseFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get layoutBaseFull;
+
+  /// No description provided for @layoutBaseCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get layoutBaseCompact;
+
+  /// No description provided for @layoutBaseMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get layoutBaseMedia;
+
+  /// No description provided for @layoutShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown keys'**
+  String get layoutShown;
+
+  /// No description provided for @layoutShownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to move or hide'**
+  String get layoutShownHint;
+
+  /// No description provided for @layoutHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden keys'**
+  String get layoutHidden;
+
+  /// No description provided for @layoutHiddenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to show'**
+  String get layoutHiddenHint;
+
+  /// No description provided for @layoutMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get layoutMoveUp;
+
+  /// No description provided for @layoutMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get layoutMoveDown;
+
+  /// No description provided for @layoutHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get layoutHide;
+
+  /// No description provided for @layoutReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get layoutReset;
 }
 
 class _AppLocalizationsDelegate

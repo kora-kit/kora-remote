@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/data/bridge_devices_repository.dart';
+import 'package:brick_remote/features/devices/data/bridge_layout_repository.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
+import 'package:brick_remote/features/devices/domain/key_layout.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/infrared/data/bridge_infrared_repository.dart';
 import 'package:brick_remote/features/infrared/data/infrared_control.dart';
@@ -129,5 +131,39 @@ void main() {
       DeviceFailureKind.carrierOutOfRange,
     );
     expect(emitter.sent, hasLength(1));
+  });
+
+  test('a layout saved through the bridge reads back with its key order '
+      'and hidden keys', () async {
+    final emitter = _RecordingEmitter();
+    final control = InfraredControl(emitter);
+    final shared = engine(1);
+    final infrared = BridgeInfraredRepository(() => shared, emitter, control);
+    final imported = await infrared.import(
+      Uint8List.fromList(_codeFile.codeUnits),
+    );
+    final codeSet = switch (imported) {
+      Ok(value: CodeSetImported(:final codeSet)) => codeSet,
+      _ => fail('import failed: $imported'),
+    };
+    final id = switch (await infrared.addDevice(
+      name: 'Fan',
+      codeSetId: codeSet.id,
+    )) {
+      Ok(:final value) => value.id,
+      Err() => fail('save failed'),
+    };
+    final layouts = BridgeLayoutRepository(() => shared);
+    const layout = KeyLayout(
+      base: LayoutBase.media,
+      keys: [RemoteKey.mute, RemoteKey.select],
+      hidden: {RemoteKey.powerToggle},
+    );
+    await layouts.save(id, layout);
+    expect(switch (await layouts.show(id)) {
+      Ok(:final value) => value,
+      Err() => null,
+    }, layout);
+    expect(_kindOf(await layouts.show('missing')), DeviceFailureKind.notFound);
   });
 }

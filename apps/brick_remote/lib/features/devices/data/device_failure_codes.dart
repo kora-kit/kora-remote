@@ -24,6 +24,7 @@ DeviceFailure toDeviceFailure(String code) {
     'remote.invalid_text' => DeviceFailureKind.invalidText,
     'remote.launch_failed' => DeviceFailureKind.launchFailed,
     'remote.not_listed' => DeviceFailureKind.notListed,
+    'remote.invalid_layout' => DeviceFailureKind.invalidLayout,
     'remote.not_held' => DeviceFailureKind.notHeld,
     'remote.no_hardware_address' => DeviceFailureKind.noHardwareAddress,
     'remote.no_local_network' => DeviceFailureKind.noLocalNetwork,

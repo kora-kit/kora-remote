@@ -96,3 +96,49 @@ final class LocalNetworkProvider
 }
 
 String _$localNetworkHash() => r'c4d9133a01336d2efc4c1ec813b689b1f54ed4f8';
+
+@ProviderFor(layoutRepository)
+final layoutRepositoryProvider = LayoutRepositoryProvider._();
+
+final class LayoutRepositoryProvider
+    extends
+        $FunctionalProvider<
+          LayoutRepository,
+          LayoutRepository,
+          LayoutRepository
+        >
+    with $Provider<LayoutRepository> {
+  LayoutRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'layoutRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$layoutRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<LayoutRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LayoutRepository create(Ref ref) {
+    return layoutRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LayoutRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LayoutRepository>(value),
+    );
+  }
+}
+
+String _$layoutRepositoryHash() => r'd12ae9becbd876504bec99bca2c71871519754e7';
