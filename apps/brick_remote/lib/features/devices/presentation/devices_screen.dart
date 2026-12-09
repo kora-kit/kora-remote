@@ -1,11 +1,10 @@
 import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
-import 'package:brick_remote/features/devices/presentation/add_device_sheet.dart';
+import 'package:brick_remote/features/devices/presentation/add_choice_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
 import 'package:brick_remote/features/devices/presentation/devices_controller.dart';
 import 'package:brick_remote/features/devices/presentation/discovery_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/load_state.dart';
-import 'package:brick_remote/features/infrared/data/infrared_providers.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,18 +22,11 @@ class DevicesScreen extends ConsumerWidget {
       title: l10n.devicesTitle,
       actions: [
         BrickButton(
-          label: l10n.devicesAdd,
+          label: l10n.devicesAddMenu,
           icon: Icons.add,
           variant: BrickButtonVariant.quiet,
-          onPressed: () => AddDeviceSheet.show(context),
+          onPressed: () => AddChoiceSheet.show(context),
         ),
-        if (ref.watch(hasInfraredEmitterProvider).value ?? false)
-          BrickButton(
-            label: l10n.devicesAddInfrared,
-            icon: Icons.settings_remote_outlined,
-            variant: BrickButtonVariant.quiet,
-            onPressed: () => context.push(AppRoutes.infraredSetup),
-          ),
       ],
       primaryAction: BrickButton(
         label: l10n.devicesFind,

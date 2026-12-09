@@ -486,4 +486,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get failureTransmitFailed =>
       'The phone couldn\'t send the infrared signal.';
+
+  @override
+  String get devicesAddMenu => 'Add device';
+
+  @override
+  String get devicesAddAddressHint =>
+      'For a TV on this Wi-Fi network, by its IP address or name';
+
+  @override
+  String get devicesAddInfraredHint =>
+      'For a device with an infrared remote, from a code file';
 }

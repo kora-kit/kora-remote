@@ -22,36 +22,48 @@ class TestPressBanner extends ConsumerWidget {
       TestAnswer.responded => l10n.irTestResponded,
       TestAnswer.nothing => l10n.irTestNothing,
     };
+    final buttons = switch (answer) {
+      null => [
+        BrickButton(
+          label: l10n.irTestYes,
+          variant: BrickButtonVariant.secondary,
+          onPressed: () => controller.answer(TestAnswer.responded),
+        ),
+        BrickButton(
+          label: l10n.irTestNo,
+          variant: BrickButtonVariant.quiet,
+          onPressed: () => controller.answer(TestAnswer.nothing),
+        ),
+      ],
+      TestAnswer.nothing => [
+        BrickButton(
+          label: l10n.irChooseAnother,
+          variant: BrickButtonVariant.quiet,
+          onPressed: controller.chooseAnother,
+        ),
+      ],
+      TestAnswer.responded => <Widget>[],
+    };
     return Padding(
       padding: EdgeInsets.only(bottom: spacing.md),
-      child: BrickStatusBanner(
-        message: message,
-        tone: answer == TestAnswer.nothing
-            ? BrickTone.warning
-            : BrickTone.neutral,
-        action: switch (answer) {
-          null => Wrap(
-            spacing: spacing.sm,
-            children: [
-              BrickButton(
-                label: l10n.irTestYes,
-                variant: BrickButtonVariant.secondary,
-                onPressed: () => controller.answer(TestAnswer.responded),
-              ),
-              BrickButton(
-                label: l10n.irTestNo,
-                variant: BrickButtonVariant.quiet,
-                onPressed: () => controller.answer(TestAnswer.nothing),
-              ),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BrickStatusBanner(
+            message: message,
+            tone: answer == TestAnswer.nothing
+                ? BrickTone.warning
+                : BrickTone.neutral,
           ),
-          TestAnswer.nothing => BrickButton(
-            label: l10n.irChooseAnother,
-            variant: BrickButtonVariant.quiet,
-            onPressed: controller.chooseAnother,
-          ),
-          TestAnswer.responded => null,
-        },
+          if (buttons.isNotEmpty) ...[
+            SizedBox(height: spacing.sm),
+            Wrap(
+              spacing: spacing.sm,
+              runSpacing: spacing.sm,
+              children: buttons,
+            ),
+          ],
+        ],
       ),
     );
   }

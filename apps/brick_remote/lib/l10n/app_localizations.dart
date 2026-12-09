@@ -939,6 +939,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The phone couldn\'t send the infrared signal.'**
   String get failureTransmitFailed;
+
+  /// No description provided for @devicesAddMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Add device'**
+  String get devicesAddMenu;
+
+  /// No description provided for @devicesAddAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For a TV on this Wi-Fi network, by its IP address or name'**
+  String get devicesAddAddressHint;
+
+  /// No description provided for @devicesAddInfraredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For a device with an infrared remote, from a code file'**
+  String get devicesAddInfraredHint;
 }
 
 class _AppLocalizationsDelegate

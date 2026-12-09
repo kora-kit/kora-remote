@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'harness.dart';
 
 Future<void> _addTv(WidgetTester tester, String address) async {
+  await tester.tap(find.text(l10n.devicesAddMenu));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(l10n.devicesAdd));
   await tester.pumpAndSettle();
   await tester.enterText(

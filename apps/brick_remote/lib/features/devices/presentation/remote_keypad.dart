@@ -190,17 +190,19 @@ class _KeyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onLongPressStart: (_) => actions.hold(remoteKey),
-      onLongPressEnd: (_) => actions.release(remoteKey),
-      onLongPressCancel: () => actions.release(remoteKey),
-      child: BrickButton(
-        label: AppLocalizations.of(context).remoteKey(remoteKey),
-        icon: remoteKeyIcon(remoteKey),
-        variant: remoteKey == RemoteKey.select
-            ? BrickButtonVariant.primary
-            : BrickButtonVariant.secondary,
-        onPressed: () => actions.press(remoteKey),
+    return MergeSemantics(
+      child: GestureDetector(
+        onLongPressStart: (_) => actions.hold(remoteKey),
+        onLongPressEnd: (_) => actions.release(remoteKey),
+        onLongPressCancel: () => actions.release(remoteKey),
+        child: BrickButton(
+          label: AppLocalizations.of(context).remoteKey(remoteKey),
+          icon: remoteKeyIcon(remoteKey),
+          variant: remoteKey == RemoteKey.select
+              ? BrickButtonVariant.primary
+              : BrickButtonVariant.secondary,
+          onPressed: () => actions.press(remoteKey),
+        ),
       ),
     );
   }

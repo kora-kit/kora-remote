@@ -44,6 +44,8 @@ Future<MemoryInfraredRepository> _openSetup(
     infrared: infrared,
     files: FixedCodeFile(picked ?? _file),
   );
+  await tester.tap(find.text(l10n.devicesAddMenu));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(l10n.devicesAddInfrared));
   await tester.pumpAndSettle();
   await tester.tap(find.text(l10n.irChooseFile));
@@ -56,6 +58,9 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, MemoryDevicesRepository());
+    await tester.tap(find.text(l10n.devicesAddMenu));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.devicesAdd), findsOneWidget);
     expect(find.text(l10n.devicesAddInfrared), findsNothing);
   });
 

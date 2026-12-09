@@ -209,5 +209,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "devicesAddMenu": "Add device",
+  "devicesAddAddressHint": "For a TV on this Wi-Fi network, by its IP address or name",
+  "devicesAddInfraredHint": "For a device with an infrared remote, from a code file"
 }
