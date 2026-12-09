@@ -10,6 +10,7 @@ publish.workspace = true
 
 [dependencies]
 brick-remote-codec.workspace = true
+if-addrs.workspace = true
 ureq.workspace = true
 
 [lints]

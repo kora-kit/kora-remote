@@ -27,9 +27,13 @@ final class ConnectionControlDisabled extends DeviceConnection {
 }
 
 final class ConnectionAsleep extends DeviceConnection {
-  const new();
+  const new({this.canWake = false});
+
+  final bool canWake;
 }
 
 final class ConnectionUnreachable extends DeviceConnection {
-  const new();
+  const new({this.canWake = false});
+
+  final bool canWake;
 }

@@ -10,7 +10,7 @@ import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'engine.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `listed`, `registrar`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
@@ -79,6 +79,8 @@ abstract class RemoteEngine implements RustOpaqueInterface {
   Future<RemoteDevice> renameDevice({required String id, required String name});
 
   Future<void> sendText({required String deviceId, required String text});
+
+  Future<RemoteWake> wakeDevice({required String deviceId});
 }
 
 enum RemoteChallenge { preSharedKey }
@@ -96,8 +98,10 @@ sealed class RemoteConnection with _$RemoteConnection {
   const factory RemoteConnection.needsPairing() = RemoteConnection_NeedsPairing;
   const factory RemoteConnection.controlDisabled() =
       RemoteConnection_ControlDisabled;
-  const factory RemoteConnection.asleep() = RemoteConnection_Asleep;
-  const factory RemoteConnection.unreachable() = RemoteConnection_Unreachable;
+  const factory RemoteConnection.asleep({required bool canWake}) =
+      RemoteConnection_Asleep;
+  const factory RemoteConnection.unreachable({required bool canWake}) =
+      RemoteConnection_Unreachable;
 }
 
 class RemoteDevice {
@@ -223,3 +227,5 @@ class RemoteListed {
           name == other.name &&
           reference == other.reference;
 }
+
+enum RemoteWake { ready, gaveUp }

@@ -2,6 +2,7 @@ import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
+import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -49,6 +50,12 @@ class RemoteController extends _$RemoteController {
     return _failure(
       await ref.read(devicesRepositoryProvider).sendText(deviceId, text),
     );
+  }
+
+  Future<Result<WakeOutcome, DeviceFailure>> wake() async {
+    final result = await ref.read(devicesRepositoryProvider).wake(deviceId);
+    if (result case Ok(value: WakeOutcome.ready)) await reconnect();
+    return result;
   }
 
   Future<void> reconnect() async {

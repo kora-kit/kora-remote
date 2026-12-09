@@ -29,6 +29,8 @@ abstract interface class DevicesRepository {
 
   Future<Result<void, DeviceFailure>> close(String id);
 
+  Future<Result<WakeOutcome, DeviceFailure>> wake(String id);
+
   Future<Result<void, DeviceFailure>> sendText(String id, String text);
 
   Future<Result<List<ListedItem>, DeviceFailure>> listApps(String id);

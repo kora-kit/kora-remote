@@ -3,6 +3,7 @@
 mod controls;
 mod devices;
 mod sony;
+mod wake;
 
 use brick_remote_domain::REMOTE_SCHEMA;
 use brick_remote_domain::api::engine::RemoteEngine;

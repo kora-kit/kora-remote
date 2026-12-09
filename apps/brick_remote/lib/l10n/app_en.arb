@@ -114,5 +114,9 @@
   "appsSheetTitle": "Apps on the TV",
   "inputsSheetTitle": "Inputs",
   "listedEmpty": "The TV didn't list anything.",
-  "appRequested": "The TV is opening the app."
+  "appRequested": "The TV is opening the app.",
+  "remoteWake": "Wake TV",
+  "remoteWaking": "Waking the TV",
+  "remoteWakeGaveUp": "The TV didn't wake up. Check that waking over the network is turned on in the TV's settings.",
+  "failureNoHardwareAddress": "This TV can't be woken from the app. Turn it on with its own remote."
 }

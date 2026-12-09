@@ -67,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -709221888;
+  int get rustContentHash => 591534043;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -195,6 +195,11 @@ abstract class RustLibApi extends BaseApi {
     required RemoteEngine that,
     required String deviceId,
     required String text,
+  });
+
+  Future<RemoteWake> crateApiEngineRemoteEngineWakeDevice({
+    required RemoteEngine that,
+    required String deviceId,
   });
 
   RustArcIncrementStrongCountFnType
@@ -1073,6 +1078,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         argNames: ["that", "deviceId", "text"],
       );
 
+  @override
+  Future<RemoteWake> crateApiEngineRemoteEngineWakeDevice({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_wake,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineWakeDeviceConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineWakeDeviceConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_wake_device",
+        argNames: ["that", "deviceId"],
+      );
+
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_RemoteEngine => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine;
@@ -1202,9 +1245,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 2:
         return RemoteConnection_ControlDisabled();
       case 3:
-        return RemoteConnection_Asleep();
+        return RemoteConnection_Asleep(canWake: dco_decode_bool(raw[1]));
       case 4:
-        return RemoteConnection_Unreachable();
+        return RemoteConnection_Unreachable(canWake: dco_decode_bool(raw[1]));
       default:
         throw Exception("unreachable");
     }
@@ -1280,6 +1323,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       name: dco_decode_String(arr[0]),
       reference: dco_decode_String(arr[1]),
     );
+  }
+
+  @protected
+  RemoteWake dco_decode_remote_wake(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RemoteWake.values[raw as int];
   }
 
   @protected
@@ -1478,9 +1527,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 2:
         return RemoteConnection_ControlDisabled();
       case 3:
-        return RemoteConnection_Asleep();
+        var var_canWake = sse_decode_bool(deserializer);
+        return RemoteConnection_Asleep(canWake: var_canWake);
       case 4:
-        return RemoteConnection_Unreachable();
+        var var_canWake = sse_decode_bool(deserializer);
+        return RemoteConnection_Unreachable(canWake: var_canWake);
       default:
         throw UnimplementedError('');
     }
@@ -1554,6 +1605,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_name = sse_decode_String(deserializer);
     var var_reference = sse_decode_String(deserializer);
     return RemoteListed(name: var_name, reference: var_reference);
+  }
+
+  @protected
+  RemoteWake sse_decode_remote_wake(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return RemoteWake.values[inner];
   }
 
   @protected
@@ -1760,10 +1818,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(1, serializer);
       case RemoteConnection_ControlDisabled():
         sse_encode_i_32(2, serializer);
-      case RemoteConnection_Asleep():
+      case RemoteConnection_Asleep(canWake: final canWake):
         sse_encode_i_32(3, serializer);
-      case RemoteConnection_Unreachable():
+        sse_encode_bool(canWake, serializer);
+      case RemoteConnection_Unreachable(canWake: final canWake):
         sse_encode_i_32(4, serializer);
+        sse_encode_bool(canWake, serializer);
     }
   }
 
@@ -1818,6 +1878,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
     sse_encode_String(self.reference, serializer);
+  }
+
+  @protected
+  void sse_encode_remote_wake(RemoteWake self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -1991,4 +2057,9 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
         deviceId: deviceId,
         text: text,
       );
+
+  Future<RemoteWake> wakeDevice({required String deviceId}) => RustLib
+      .instance
+      .api
+      .crateApiEngineRemoteEngineWakeDevice(that: this, deviceId: deviceId);
 }

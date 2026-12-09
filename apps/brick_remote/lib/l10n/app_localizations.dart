@@ -657,6 +657,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The TV is opening the app.'**
   String get appRequested;
+
+  /// No description provided for @remoteWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake TV'**
+  String get remoteWake;
+
+  /// No description provided for @remoteWaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Waking the TV'**
+  String get remoteWaking;
+
+  /// No description provided for @remoteWakeGaveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV didn\'t wake up. Check that waking over the network is turned on in the TV\'s settings.'**
+  String get remoteWakeGaveUp;
+
+  /// No description provided for @failureNoHardwareAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This TV can\'t be woken from the app. Turn it on with its own remote.'**
+  String get failureNoHardwareAddress;
 }
 
 class _AppLocalizationsDelegate

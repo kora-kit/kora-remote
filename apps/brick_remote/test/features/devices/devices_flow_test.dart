@@ -1,6 +1,7 @@
 import 'package:brick_remote/features/devices/data/memory_devices_repository.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
+import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,5 +126,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.devices, isEmpty);
     expect(find.text(l10n.devicesEmptyTitle), findsOneWidget);
+  });
+
+  testWidgets('a sleeping TV that can be woken is woken from the remote', (
+    tester,
+  ) async {
+    final repository = MemoryDevicesRepository()
+      ..devices.add(lounge)
+      ..paired.add('lounge')
+      ..connection = const ConnectionUnreachable(canWake: true);
+    await pumpApp(tester, repository);
+    await tester.tap(find.text('Lounge'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.remoteWake));
+    await tester.pumpAndSettle();
+    expect(repository.events, contains('wake'));
+    expect(find.text(l10n.keySelect), findsOneWidget);
+  });
+
+  testWidgets('a TV that does not wake says how to fix it', (tester) async {
+    final repository = MemoryDevicesRepository()
+      ..devices.add(lounge)
+      ..paired.add('lounge')
+      ..connection = const ConnectionAsleep(canWake: true)
+      ..wakeOutcome = WakeOutcome.gaveUp;
+    await pumpApp(tester, repository);
+    await tester.tap(find.text('Lounge'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.remoteWake));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.remoteWakeGaveUp), findsOneWidget);
+  });
+
+  testWidgets('a TV that cannot be woken offers only retry', (tester) async {
+    final repository = MemoryDevicesRepository()
+      ..devices.add(lounge)
+      ..connection = const ConnectionAsleep();
+    await pumpApp(tester, repository);
+    await tester.tap(find.text('Lounge'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.remoteWake), findsNothing);
+    expect(find.text(l10n.remoteRetry), findsOneWidget);
   });
 }

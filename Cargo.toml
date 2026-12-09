@@ -22,6 +22,7 @@ uuid = { version = "1", features = ["v7"] }
 brick-remote-codec = { path = "crates/brick-remote-codec" }
 brick-remote-net = { path = "crates/brick-remote-net" }
 brick-remote-sim = { path = "crates/brick-remote-sim" }
+if-addrs = "0.16"
 roxmltree = "0.21"
 serde_json = "1"
 ureq = { version = "3", default-features = false }

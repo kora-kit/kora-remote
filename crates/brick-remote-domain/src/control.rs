@@ -82,8 +82,8 @@ pub enum Connection {
     Ready { keys: Vec<Key>, extras: Extras },
     NeedsPairing,
     ControlDisabled,
-    Asleep,
-    Unreachable,
+    Asleep { can_wake: bool },
+    Unreachable { can_wake: bool },
 }
 
 pub struct OpenConnection {
@@ -116,6 +116,7 @@ pub(crate) struct Target {
     pub(crate) address: String,
     pub(crate) capabilities: Capabilities,
     pub(crate) secret: Option<String>,
+    pub(crate) hardware_address: Option<String>,
 }
 
 pub fn register(bus: &mut CommandBus, store: &SharedStore, ports: SonyPorts) -> Result<(), CommandError> {
@@ -164,7 +165,7 @@ pub(crate) fn load<C: Command>(store: &SharedStore, device_id: &str) -> Result<T
         Ok(store
             .connection()
             .query_row(
-                "SELECT d.address, d.capabilities, p.secret FROM remote_devices d \
+                "SELECT d.address, d.capabilities, p.secret, d.hardware_address FROM remote_devices d \
                  LEFT JOIN remote_pairings p ON p.device_id = d.id WHERE d.id = ?1 AND d.transport = 'network';",
                 params![device_id],
                 |row| {
@@ -172,6 +173,7 @@ pub(crate) fn load<C: Command>(store: &SharedStore, device_id: &str) -> Result<T
                         address: row.get(0)?,
                         capabilities: Capabilities::from_json(&row.get::<_, String>(1)?),
                         secret: row.get(2)?,
+                        hardware_address: row.get(3)?,
                     })
                 },
             )
@@ -235,11 +237,12 @@ fn open_connection(store: &SharedStore, device_id: &str, ports: SonyPorts) -> Re
         )?;
         Ok(())
     })?;
+    let can_wake = target.hardware_address.is_some() && target.secret.is_some();
     let open = SonyClient::new(&target.address, ports, None, Stage::Paired);
     match open.is_active() {
         Ok(true) => {}
-        Ok(false) | Err(Failure::Asleep) => return Ok(Connection::Asleep),
-        Err(Failure::Unreachable | Failure::Timeout) => return Ok(Connection::Unreachable),
+        Ok(false) | Err(Failure::Asleep) => return Ok(Connection::Asleep { can_wake }),
+        Err(Failure::Unreachable | Failure::Timeout) => return Ok(Connection::Unreachable { can_wake }),
         Err(Failure::ControlDisabled) => return Ok(Connection::ControlDisabled),
         Err(failure) => return Err(rejection(failure).error::<C>()),
     }
@@ -250,7 +253,7 @@ fn open_connection(store: &SharedStore, device_id: &str, ports: SonyPorts) -> Re
     match client.verify_secret() {
         Ok(_) => {}
         Err(Failure::ControlDisabled) => return Ok(Connection::ControlDisabled),
-        Err(Failure::Unreachable | Failure::Timeout) => return Ok(Connection::Unreachable),
+        Err(Failure::Unreachable | Failure::Timeout) => return Ok(Connection::Unreachable { can_wake }),
         Err(failure) => return Err(rejection(failure).error::<C>()),
     }
     let mut capabilities = client.capabilities();

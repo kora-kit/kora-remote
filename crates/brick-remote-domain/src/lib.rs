@@ -19,6 +19,7 @@ mod frb_generated;
 mod rejection;
 mod schema;
 mod sony;
+mod wake;
 
 pub use devices::{MAX_DEVICE_NAME_CHARS, NETWORK_FAMILIES};
 pub use schema::REMOTE_SCHEMA;

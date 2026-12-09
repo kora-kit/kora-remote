@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, ToSocketAddrs};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::thread;
 use std::time::Duration;
@@ -24,6 +24,11 @@ pub struct SonyPorts {
     pub search_wait: Duration,
     pub hold_interval: Duration,
     pub hold_cap: Duration,
+    pub wake_ports: [u16; 2],
+    pub wake_broadcast: Option<Ipv4Addr>,
+    pub wake_gap: Duration,
+    pub wake_poll: Duration,
+    pub wake_timeout: Duration,
 }
 
 impl Default for SonyPorts {
@@ -34,6 +39,11 @@ impl Default for SonyPorts {
             search_wait: Duration::from_millis(1500),
             hold_interval: Duration::from_millis(200),
             hold_cap: Duration::from_secs(15),
+            wake_ports: [9, 7],
+            wake_broadcast: None,
+            wake_gap: Duration::from_millis(300),
+            wake_poll: Duration::from_secs(1),
+            wake_timeout: Duration::from_secs(20),
         }
     }
 }

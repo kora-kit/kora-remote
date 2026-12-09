@@ -92,3 +92,31 @@ pub fn unicast_search(target: SocketAddr, payload: &[u8], wait: Duration, limit:
         }
     }
 }
+
+pub fn broadcast_for(device: Ipv4Addr) -> Option<Ipv4Addr> {
+    if_addrs::get_if_addrs()
+        .ok()?
+        .into_iter()
+        .find_map(|interface| match interface.addr {
+            if_addrs::IfAddr::V4(v4) if !v4.ip.is_loopback() => {
+                let mask = u32::from(v4.netmask);
+                let same_network = u32::from(v4.ip) & mask == u32::from(device) & mask;
+                same_network.then(|| v4.broadcast.unwrap_or_else(|| Ipv4Addr::from(u32::from(v4.ip) | !mask)))
+            }
+            _ => None,
+        })
+}
+
+pub fn send_broadcast(target: Ipv4Addr, ports: &[u16], payload: &[u8]) -> bool {
+    let Ok(socket) = UdpSocket::bind(SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0))) else {
+        return false;
+    };
+    if socket.set_broadcast(true).is_err() {
+        return false;
+    }
+    let mut sent = false;
+    for port in ports {
+        sent |= socket.send_to(payload, SocketAddr::from((target, *port))).is_ok();
+    }
+    sent
+}

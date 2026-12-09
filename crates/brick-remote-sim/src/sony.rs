@@ -38,6 +38,8 @@ pub struct SonyDisplayConfig {
     pub text_received: Vec<String>,
     pub launched: Vec<String>,
     pub chosen_input: Option<String>,
+    pub answers_when_off: bool,
+    pub wake_packets: Vec<Vec<u8>>,
 }
 
 impl Default for SonyDisplayConfig {
@@ -89,6 +91,8 @@ impl Default for SonyDisplayConfig {
             text_received: Vec::new(),
             launched: Vec::new(),
             chosen_input: None,
+            answers_when_off: true,
+            wake_packets: Vec::new(),
         }
     }
 }
@@ -109,6 +113,7 @@ struct State {
 pub struct SonyDisplay {
     http_port: u16,
     search_port: u16,
+    wake_port: u16,
     state: Arc<Mutex<State>>,
     stop: Arc<AtomicBool>,
     threads: Vec<JoinHandle<()>>,
@@ -127,6 +132,9 @@ impl SonyDisplay {
         listener.set_nonblocking(true)?;
         let udp = UdpSocket::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))?;
         udp.set_read_timeout(Some(Duration::from_millis(50)))?;
+        let wake = UdpSocket::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))?;
+        wake.set_read_timeout(Some(Duration::from_millis(50)))?;
+        let wake_port = wake.local_addr()?.port();
         let http_port = listener.local_addr()?.port();
         let search_port = udp.local_addr()?.port();
         let state = Arc::new(Mutex::new(State {
@@ -144,17 +152,27 @@ impl SonyDisplay {
             let stop = stop.clone();
             thread::spawn(move || serve_search(&udp, http_port, &state, &stop))
         };
+        let waker = {
+            let state = state.clone();
+            let stop = stop.clone();
+            thread::spawn(move || serve_wake(&wake, &state, &stop))
+        };
         Ok(Self {
             http_port,
             search_port,
+            wake_port,
             state,
             stop,
-            threads: vec![http, search],
+            threads: vec![http, search, waker],
         })
     }
 
     pub fn http_port(&self) -> u16 {
         self.http_port
+    }
+
+    pub fn wake_port(&self) -> u16 {
+        self.wake_port
     }
 
     pub fn search_port(&self) -> u16 {
@@ -188,6 +206,13 @@ fn serve_http(listener: &TcpListener, state: &Mutex<State>, stop: &AtomicBool) {
         match listener.accept() {
             Ok((stream, _)) => {
                 let _ = stream.set_nonblocking(false);
+                let silent = {
+                    let config = &lock(state).config;
+                    !config.active && !config.answers_when_off
+                };
+                if silent {
+                    continue;
+                }
                 if let Some(request) = read_request(&stream) {
                     let (status, content_type, body) = handle(&request, state);
                     respond(&stream, status, content_type, &body);
@@ -213,6 +238,31 @@ fn serve_search(socket: &UdpSocket, http_port: u16, state: &Mutex<State>, stop: 
             "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nEXT:\r\nLOCATION: http://127.0.0.1:{http_port}{DESCRIPTION_PATH}\r\nST: {IRCC_TYPE}\r\nUSN: uuid:sim-display::{IRCC_TYPE}\r\n\r\n"
         );
         let _ = socket.send_to(answer.as_bytes(), from);
+    }
+}
+
+fn serve_wake(socket: &UdpSocket, state: &Mutex<State>, stop: &AtomicBool) {
+    let mut buffer = [0u8; 512];
+    while !stop.load(Ordering::SeqCst) {
+        let Ok((size, _)) = socket.recv_from(&mut buffer) else {
+            continue;
+        };
+        let packet = buffer[..size].to_vec();
+        let mut state = lock(state);
+        let mac: Vec<u8> = state
+            .config
+            .mac
+            .split(':')
+            .filter_map(|part| u8::from_str_radix(part, 16).ok())
+            .collect();
+        let mut expected = vec![0xFF; 6];
+        for _ in 0..16 {
+            expected.extend_from_slice(&mac);
+        }
+        if packet == expected {
+            state.config.active = true;
+        }
+        state.config.wake_packets.push(packet);
     }
 }
 

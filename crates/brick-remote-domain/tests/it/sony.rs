@@ -21,13 +21,24 @@ fn ports(display: &SonyDisplay) -> SonyPorts {
         search_wait: Duration::from_millis(300),
         hold_interval: Duration::from_millis(50),
         hold_cap: Duration::from_millis(600),
+        wake_ports: [display.wake_port(), display.wake_port()],
+        wake_broadcast: Some(std::net::Ipv4Addr::LOCALHOST),
+        wake_gap: Duration::from_millis(20),
+        wake_poll: Duration::from_millis(50),
+        wake_timeout: Duration::from_millis(800),
     }
 }
 
 pub(crate) fn rig(config: SonyDisplayConfig) -> Rig {
+    rig_with(config, |_| {})
+}
+
+pub(crate) fn rig_with(config: SonyDisplayConfig, tweak: impl FnOnce(&mut SonyPorts)) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let display = SonyDisplay::start(config).unwrap();
-    let engine = RemoteEngine::open_with_ports(&path(&dir), &[1; 32], ports(&display)).unwrap();
+    let mut ports = ports(&display);
+    tweak(&mut ports);
+    let engine = RemoteEngine::open_with_ports(&path(&dir), &[1; 32], ports).unwrap();
     Rig {
         _dir: dir,
         display,
@@ -276,7 +287,10 @@ fn a_display_with_control_turned_off_says_so() {
 fn a_sleeping_display_is_reported_as_asleep() {
     let (rig, id) = paired(SonyDisplayConfig::default());
     rig.display.update(|config| config.active = false);
-    assert_eq!(rig.engine.open_connection(id).unwrap(), RemoteConnection::Asleep);
+    assert_eq!(
+        rig.engine.open_connection(id).unwrap(),
+        RemoteConnection::Asleep { can_wake: true }
+    );
 }
 
 #[test]
@@ -297,7 +311,10 @@ fn a_closed_port_is_unreachable() {
         .add_network_device("Gone".into(), "sony-bravia".into(), LOCAL.into(), None, None)
         .unwrap()
         .id;
-    assert_eq!(engine.open_connection(id).unwrap(), RemoteConnection::Unreachable);
+    assert_eq!(
+        engine.open_connection(id).unwrap(),
+        RemoteConnection::Unreachable { can_wake: false }
+    );
 }
 
 #[test]

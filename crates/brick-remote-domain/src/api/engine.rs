@@ -13,6 +13,7 @@ use crate::hold::{self, CloseConnection, HoldKey, ReleaseKey};
 use crate::rejection::Rejection;
 use crate::schema::REMOTE_SCHEMA;
 pub use crate::sony::SonyPorts;
+use crate::wake::{self, Wake, WakeDevice};
 
 #[derive(Debug, Clone)]
 pub struct RemoteFailure {
@@ -92,8 +93,12 @@ pub enum RemoteConnection {
     },
     NeedsPairing,
     ControlDisabled,
-    Asleep,
-    Unreachable,
+    Asleep {
+        can_wake: bool,
+    },
+    Unreachable {
+        can_wake: bool,
+    },
 }
 
 impl From<Connection> for RemoteConnection {
@@ -107,8 +112,8 @@ impl From<Connection> for RemoteConnection {
             },
             Connection::NeedsPairing => Self::NeedsPairing,
             Connection::ControlDisabled => Self::ControlDisabled,
-            Connection::Asleep => Self::Asleep,
-            Connection::Unreachable => Self::Unreachable,
+            Connection::Asleep { can_wake } => Self::Asleep { can_wake },
+            Connection::Unreachable { can_wake } => Self::Unreachable { can_wake },
         }
     }
 }
@@ -135,6 +140,12 @@ fn listed(entries: Vec<brick_remote_codec::sony::Listed>) -> Vec<RemoteListed> {
         .collect()
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemoteWake {
+    Ready,
+    GaveUp,
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
@@ -145,7 +156,8 @@ fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> 
         devices::register(bus, store)?;
         control::register(bus, store, ports)?;
         hold::register(bus, store, ports)?;
-        content::register(bus, store, ports)
+        content::register(bus, store, ports)?;
+        wake::register(bus, store, ports)
     }
 }
 
@@ -278,6 +290,13 @@ impl RemoteEngine {
 
     pub fn choose_input(&self, device_id: String, reference: String) -> Result<(), RemoteFailure> {
         Ok(self.engine.dispatch(ChooseInput { device_id, reference })?)
+    }
+
+    pub fn wake_device(&self, device_id: String) -> Result<RemoteWake, RemoteFailure> {
+        Ok(match self.engine.dispatch(WakeDevice { device_id })? {
+            Wake::Ready => RemoteWake::Ready,
+            Wake::GaveUp => RemoteWake::GaveUp,
+        })
     }
 
     pub fn last_used_device(&self) -> Result<Option<String>, RemoteFailure> {

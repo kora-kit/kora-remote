@@ -54,7 +54,7 @@ final class ListedControllerProvider
   }
 }
 
-String _$listedControllerHash() => r'0aeeda23f642863204b983f17552776ccd175e51';
+String _$listedControllerHash() => r'ef9151b1fdac19dd2b011b01a6a4bb7bc499f8c9';
 
 final class ListedControllerFamily extends $Family
     with

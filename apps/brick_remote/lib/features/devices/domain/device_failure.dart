@@ -21,6 +21,7 @@ enum DeviceFailureKind {
   launchFailed,
   notListed,
   notHeld,
+  noHardwareAddress,
 }
 
 sealed class DeviceFailure {

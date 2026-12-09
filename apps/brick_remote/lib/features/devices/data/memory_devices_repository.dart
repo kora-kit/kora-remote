@@ -26,6 +26,7 @@ class MemoryDevicesRepository implements DevicesRepository {
     ListedItem(name: 'Console', reference: 'input:1'),
   ];
   LaunchOutcome launchOutcome = LaunchOutcome.launched;
+  WakeOutcome wakeOutcome = WakeOutcome.ready;
   DeviceFailure? failure;
   DeviceConnection? connection;
   int _next = 0;
@@ -93,6 +94,13 @@ class MemoryDevicesRepository implements DevicesRepository {
   @override
   Future<Result<void, DeviceFailure>> close(String id) async =>
       _or(() => events.add('close'));
+
+  @override
+  Future<Result<WakeOutcome, DeviceFailure>> wake(String id) async => _or(() {
+    events.add('wake');
+    if (wakeOutcome == WakeOutcome.ready) connection = null;
+    return wakeOutcome;
+  });
 
   @override
   Future<Result<void, DeviceFailure>> sendText(String id, String text) async =>

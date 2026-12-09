@@ -310,4 +310,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appRequested => 'The TV is opening the app.';
+
+  @override
+  String get remoteWake => 'Wake TV';
+
+  @override
+  String get remoteWaking => 'Waking the TV';
+
+  @override
+  String get remoteWakeGaveUp =>
+      'The TV didn\'t wake up. Check that waking over the network is turned on in the TV\'s settings.';
+
+  @override
+  String get failureNoHardwareAddress =>
+      'This TV can\'t be woken from the app. Turn it on with its own remote.';
 }

@@ -57,8 +57,11 @@ class BridgeDevicesRepository implements DevicesRepository {
       rust.RemoteConnection_NeedsPairing() => const ConnectionNeedsPairing(),
       rust.RemoteConnection_ControlDisabled() =>
         const ConnectionControlDisabled(),
-      rust.RemoteConnection_Asleep() => const ConnectionAsleep(),
-      rust.RemoteConnection_Unreachable() => const ConnectionUnreachable(),
+      rust.RemoteConnection_Asleep(:final canWake) => ConnectionAsleep(
+        canWake: canWake,
+      ),
+      rust.RemoteConnection_Unreachable(:final canWake) =>
+        ConnectionUnreachable(canWake: canWake),
     },
   );
 
@@ -85,6 +88,14 @@ class BridgeDevicesRepository implements DevicesRepository {
   @override
   Future<Result<void, DeviceFailure>> close(String id) =>
       _run((engine) => engine.closeConnection(deviceId: id));
+
+  @override
+  Future<Result<WakeOutcome, DeviceFailure>> wake(String id) => _run(
+    (engine) async => switch (await engine.wakeDevice(deviceId: id)) {
+      rust.RemoteWake.ready => WakeOutcome.ready,
+      rust.RemoteWake.gaveUp => WakeOutcome.gaveUp,
+    },
+  );
 
   @override
   Future<Result<void, DeviceFailure>> sendText(String id, String text) =>
@@ -163,6 +174,7 @@ DeviceFailure toDeviceFailure(String code) {
     'remote.launch_failed' => DeviceFailureKind.launchFailed,
     'remote.not_listed' => DeviceFailureKind.notListed,
     'remote.not_held' => DeviceFailureKind.notHeld,
+    'remote.no_hardware_address' => DeviceFailureKind.noHardwareAddress,
     _ => null,
   };
   return kind == null ? DeviceUnexpected(code) : DeviceKnownFailure(kind);

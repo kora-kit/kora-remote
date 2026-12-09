@@ -129,14 +129,14 @@ return unreachable(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult Function()?  needsPairing,TResult Function()?  controlDisabled,TResult Function()?  asleep,TResult Function()?  unreachable,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult Function()?  needsPairing,TResult Function()?  controlDisabled,TResult Function( bool canWake)?  asleep,TResult Function( bool canWake)?  unreachable,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready() when ready != null:
 return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing() when needsPairing != null:
 return needsPairing();case RemoteConnection_ControlDisabled() when controlDisabled != null:
 return controlDisabled();case RemoteConnection_Asleep() when asleep != null:
-return asleep();case RemoteConnection_Unreachable() when unreachable != null:
-return unreachable();case _:
+return asleep(_that.canWake);case RemoteConnection_Unreachable() when unreachable != null:
+return unreachable(_that.canWake);case _:
   return orElse();
 
 }
@@ -154,14 +154,14 @@ return unreachable();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)  ready,required TResult Function()  needsPairing,required TResult Function()  controlDisabled,required TResult Function()  asleep,required TResult Function()  unreachable,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)  ready,required TResult Function()  needsPairing,required TResult Function()  controlDisabled,required TResult Function( bool canWake)  asleep,required TResult Function( bool canWake)  unreachable,}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready():
 return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing():
 return needsPairing();case RemoteConnection_ControlDisabled():
 return controlDisabled();case RemoteConnection_Asleep():
-return asleep();case RemoteConnection_Unreachable():
-return unreachable();}
+return asleep(_that.canWake);case RemoteConnection_Unreachable():
+return unreachable(_that.canWake);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -175,14 +175,14 @@ return unreachable();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult? Function()?  needsPairing,TResult? Function()?  controlDisabled,TResult? Function()?  asleep,TResult? Function()?  unreachable,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult? Function()?  needsPairing,TResult? Function()?  controlDisabled,TResult? Function( bool canWake)?  asleep,TResult? Function( bool canWake)?  unreachable,}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready() when ready != null:
 return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing() when needsPairing != null:
 return needsPairing();case RemoteConnection_ControlDisabled() when controlDisabled != null:
 return controlDisabled();case RemoteConnection_Asleep() when asleep != null:
-return asleep();case RemoteConnection_Unreachable() when unreachable != null:
-return unreachable();case _:
+return asleep(_that.canWake);case RemoteConnection_Unreachable() when unreachable != null:
+return unreachable(_that.canWake);case _:
   return null;
 
 }
@@ -338,64 +338,136 @@ String toString() {
 
 
 class RemoteConnection_Asleep extends RemoteConnection {
-  const RemoteConnection_Asleep(): super._();
+  const RemoteConnection_Asleep({required this.canWake}): super._();
   
 
+ final  bool canWake;
 
-
+/// Create a copy of RemoteConnection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteConnection_AsleepCopyWith<RemoteConnection_Asleep> get copyWith => _$RemoteConnection_AsleepCopyWithImpl<RemoteConnection_Asleep>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Asleep);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Asleep&&(identical(other.canWake, canWake) || other.canWake == canWake));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,canWake);
+}
 
 @override
 String toString() {
-    return 'RemoteConnection.asleep()';
+    return 'RemoteConnection.asleep(canWake: $canWake)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $RemoteConnection_AsleepCopyWith<$Res> implements $RemoteConnectionCopyWith<$Res> {
+  factory $RemoteConnection_AsleepCopyWith(RemoteConnection_Asleep value, $Res Function(RemoteConnection_Asleep) _then) = _$RemoteConnection_AsleepCopyWithImpl;
+@useResult
+$Res call({
+ bool canWake
+});
 
 
+
+
+}
+/// @nodoc
+class _$RemoteConnection_AsleepCopyWithImpl<$Res>
+    implements $RemoteConnection_AsleepCopyWith<$Res> {
+  _$RemoteConnection_AsleepCopyWithImpl(this._self, this._then);
+
+  final RemoteConnection_Asleep _self;
+  final $Res Function(RemoteConnection_Asleep) _then;
+
+/// Create a copy of RemoteConnection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? canWake = null,}) {
+  return _then(RemoteConnection_Asleep(
+canWake: null == canWake ? _self.canWake : canWake // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
 class RemoteConnection_Unreachable extends RemoteConnection {
-  const RemoteConnection_Unreachable(): super._();
+  const RemoteConnection_Unreachable({required this.canWake}): super._();
   
 
+ final  bool canWake;
 
-
+/// Create a copy of RemoteConnection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteConnection_UnreachableCopyWith<RemoteConnection_Unreachable> get copyWith => _$RemoteConnection_UnreachableCopyWithImpl<RemoteConnection_Unreachable>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Unreachable);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Unreachable&&(identical(other.canWake, canWake) || other.canWake == canWake));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,canWake);
+}
 
 @override
 String toString() {
-    return 'RemoteConnection.unreachable()';
+    return 'RemoteConnection.unreachable(canWake: $canWake)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $RemoteConnection_UnreachableCopyWith<$Res> implements $RemoteConnectionCopyWith<$Res> {
+  factory $RemoteConnection_UnreachableCopyWith(RemoteConnection_Unreachable value, $Res Function(RemoteConnection_Unreachable) _then) = _$RemoteConnection_UnreachableCopyWithImpl;
+@useResult
+$Res call({
+ bool canWake
+});
 
 
+
+
+}
+/// @nodoc
+class _$RemoteConnection_UnreachableCopyWithImpl<$Res>
+    implements $RemoteConnection_UnreachableCopyWith<$Res> {
+  _$RemoteConnection_UnreachableCopyWithImpl(this._self, this._then);
+
+  final RemoteConnection_Unreachable _self;
+  final $Res Function(RemoteConnection_Unreachable) _then;
+
+/// Create a copy of RemoteConnection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? canWake = null,}) {
+  return _then(RemoteConnection_Unreachable(
+canWake: null == canWake ? _self.canWake : canWake // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 // dart format on

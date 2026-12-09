@@ -6,6 +6,7 @@ import 'package:brick_remote/features/devices/presentation/load_state.dart';
 import 'package:brick_remote/features/devices/presentation/pairing_form.dart';
 import 'package:brick_remote/features/devices/presentation/remote_controller.dart';
 import 'package:brick_remote/features/devices/presentation/remote_keypad.dart';
+import 'package:brick_remote/features/devices/presentation/unavailable_view.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,27 +45,29 @@ class RemoteScreen extends ConsumerWidget {
             connection: ready,
           ),
           ConnectionNeedsPairing() => PairingForm(deviceId: deviceId),
-          ConnectionControlDisabled() => _Unavailable(
+          ConnectionControlDisabled() => UnavailableView(
             deviceId: deviceId,
             icon: Icons.block,
             title: l10n.remoteControlDisabledTitle,
             message: l10n.remoteControlDisabledMessage,
           ),
-          ConnectionAsleep() => _Unavailable(
+          ConnectionAsleep(:final canWake) => UnavailableView(
             deviceId: deviceId,
             icon: Icons.bedtime_outlined,
             title: l10n.remoteAsleepTitle,
             message: l10n.remoteAsleepMessage,
+            canWake: canWake,
           ),
-          ConnectionUnreachable() => _Unavailable(
+          ConnectionUnreachable(:final canWake) => UnavailableView(
             deviceId: deviceId,
             icon: Icons.wifi_off,
             title: l10n.remoteUnreachableTitle,
             message: l10n.remoteUnreachableMessage,
+            canWake: canWake,
           ),
         },
         empty: (_) => const SizedBox.shrink(),
-        error: (_, failure) => _Unavailable(
+        error: (_, failure) => UnavailableView(
           deviceId: deviceId,
           icon: Icons.error_outline,
           title: l10n.deviceFailure(failure),
@@ -81,34 +84,5 @@ class RemoteScreen extends ConsumerWidget {
       }
     }
     return null;
-  }
-}
-
-class _Unavailable extends ConsumerWidget {
-  const new({
-    required this.deviceId,
-    required this.icon,
-    required this.title,
-    this.message,
-  });
-
-  final String deviceId;
-  final IconData icon;
-  final String title;
-  final String? message;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return BrickEmptyState(
-      icon: icon,
-      title: title,
-      message: message,
-      action: BrickButton(
-        label: AppLocalizations.of(context).remoteRetry,
-        variant: BrickButtonVariant.secondary,
-        onPressed: () =>
-            ref.read(remoteControllerProvider(deviceId).notifier).reconnect(),
-      ),
-    );
   }
 }

@@ -26,9 +26,10 @@ pub enum Rejection {
     LaunchFailed,
     NotHeld,
     NotListed,
+    NoHardwareAddress,
 }
 
-const ALL: [Rejection; 24] = [
+const ALL: [Rejection; 25] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
@@ -53,6 +54,7 @@ const ALL: [Rejection; 24] = [
     Rejection::LaunchFailed,
     Rejection::NotHeld,
     Rejection::NotListed,
+    Rejection::NoHardwareAddress,
 ];
 
 impl Rejection {
@@ -82,6 +84,7 @@ impl Rejection {
             Self::LaunchFailed => "remote.launch_failed",
             Self::NotHeld => "remote.not_held",
             Self::NotListed => "remote.not_listed",
+            Self::NoHardwareAddress => "remote.no_hardware_address",
         }
     }
 

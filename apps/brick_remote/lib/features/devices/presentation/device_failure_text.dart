@@ -31,5 +31,6 @@ extension DeviceFailureText on AppLocalizations {
     DeviceFailureKind.launchFailed => failureLaunchFailed,
     DeviceFailureKind.notListed => failureNotListed,
     DeviceFailureKind.notHeld => failureNotHeld,
+    DeviceFailureKind.noHardwareAddress => failureNoHardwareAddress,
   };
 }

@@ -303,6 +303,27 @@ pub fn inputs(result: &[Value]) -> Vec<Listed> {
     })
 }
 
+pub const MAGIC_PACKET_BYTES: usize = 102;
+
+pub fn magic_packet(hardware_address: &str) -> Option<[u8; MAGIC_PACKET_BYTES]> {
+    let parts: Vec<&str> = hardware_address.split([':', '-']).collect();
+    if parts.len() != 6 {
+        return None;
+    }
+    let mut mac = [0u8; 6];
+    for (byte, part) in mac.iter_mut().zip(&parts) {
+        if part.len() != 2 {
+            return None;
+        }
+        *byte = u8::from_str_radix(part, 16).ok()?;
+    }
+    let mut packet = [0xFFu8; MAGIC_PACKET_BYTES];
+    for chunk in packet[6..].as_chunks_mut::<6>().0 {
+        *chunk = mac;
+    }
+    Some(packet)
+}
+
 pub fn button_codes(result: &[Value]) -> BTreeMap<String, String> {
     let mut codes = BTreeMap::new();
     let Some(buttons) = result.get(1).and_then(Value::as_array) else {
