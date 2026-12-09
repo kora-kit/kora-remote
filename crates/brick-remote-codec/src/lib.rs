@@ -2,6 +2,7 @@
 
 pub mod ir;
 pub mod key;
+pub mod pronto;
 pub mod sony;
 pub mod upnp;
 mod url;

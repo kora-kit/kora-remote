@@ -3,6 +3,7 @@ use std::time::Duration;
 use serde_json::{Map, Value};
 
 use crate::key::Key;
+use crate::pronto::{self, Parsed, ProntoRaw};
 
 pub const FILE_FORMAT: &str = "brick-remote-ircodes";
 pub const FILE_SCHEMA_VERSION: u32 = 1;
@@ -11,6 +12,8 @@ pub const MAX_CODES: usize = 256;
 pub const MAX_RAW_DURATIONS: usize = 512;
 pub const MAX_RAW_DURATION_US: u32 = 100_000;
 pub const MAX_PATTERN_US: u64 = 2_000_000;
+pub const MIN_RAW_CARRIER_HZ: u32 = 20_000;
+pub const MAX_RAW_CARRIER_HZ: u32 = 60_000;
 pub const RAW_GAP: Duration = Duration::from_millis(40);
 pub const DEVICE_KINDS: [&str; 6] = ["tv", "projector", "sound", "set-top", "media-player", "other"];
 
@@ -33,6 +36,7 @@ pub enum Protocol {
     NecExtended { address: u16, command: u8 },
     Rc5 { address: u8, command: u8 },
     Raw { carrier_hz: u32, pattern: Vec<u32> },
+    Pronto(ProntoRaw),
 }
 
 impl Protocol {
@@ -42,6 +46,7 @@ impl Protocol {
             Self::NecExtended { .. } => "nec-extended",
             Self::Rc5 { .. } => "rc5",
             Self::Raw { .. } => "raw",
+            Self::Pronto(_) => "pronto",
         }
     }
 
@@ -50,6 +55,7 @@ impl Protocol {
             Self::Nec { .. } | Self::NecExtended { .. } => NEC_CARRIER,
             Self::Rc5 { .. } => RC5_CARRIER,
             Self::Raw { carrier_hz, .. } => *carrier_hz,
+            Self::Pronto(code) => code.carrier_hz(),
         }
     }
 }
@@ -85,6 +91,7 @@ pub struct CarrierRange {
 pub struct Transmission {
     pub first: Frame,
     pub repeat: Frame,
+    pub after_first: Duration,
     pub interval: Duration,
 }
 
@@ -138,6 +145,7 @@ pub fn transmission(protocol: &Protocol, toggle: bool) -> Result<Transmission, U
         Protocol::Nec { address, command } => Transmission {
             first: frame(nec_bits([*address, !address, *command, !command])),
             repeat: frame(NEC_REPEAT.to_vec()),
+            after_first: NEC_INTERVAL,
             interval: NEC_INTERVAL,
         },
         Protocol::NecExtended { address, command } => {
@@ -145,6 +153,7 @@ pub fn transmission(protocol: &Protocol, toggle: bool) -> Result<Transmission, U
             Transmission {
                 first: frame(nec_bits([low, high, *command, !command])),
                 repeat: frame(NEC_REPEAT.to_vec()),
+                after_first: NEC_INTERVAL,
                 interval: NEC_INTERVAL,
             }
         }
@@ -156,22 +165,61 @@ pub fn transmission(protocol: &Protocol, toggle: bool) -> Result<Transmission, U
             Transmission {
                 first: frame(pattern.clone()),
                 repeat: frame(pattern),
+                after_first: RC5_INTERVAL,
                 interval: RC5_INTERVAL,
             }
         }
-        Protocol::Raw { pattern, .. } => {
-            let total = Duration::from_micros(pattern.iter().map(|&d| u64::from(d)).sum());
-            Transmission {
-                first: frame(pattern.clone()),
-                repeat: frame(pattern.clone()),
-                interval: total + RAW_GAP,
-            }
-        }
+        Protocol::Raw { pattern, .. } => raw_transmission(frame(pattern.clone())),
+        Protocol::Pronto(code) => pronto_transmission(code)?,
     };
     if result.first.total_us() >= MAX_PATTERN_US || result.repeat.total_us() >= MAX_PATTERN_US {
         return Err(Unsendable::PatternTooLong);
     }
     Ok(result)
+}
+
+fn raw_transmission(frame: Frame) -> Transmission {
+    let gap = Duration::from_micros(frame.total_us()) + RAW_GAP;
+    Transmission {
+        first: frame.clone(),
+        repeat: frame,
+        after_first: gap,
+        interval: gap,
+    }
+}
+
+fn pronto_transmission(code: &ProntoRaw) -> Result<Transmission, Unsendable> {
+    let carrier_hz = code.carrier_hz();
+    if !(MIN_RAW_CARRIER_HZ..=MAX_RAW_CARRIER_HZ).contains(&carrier_hz) {
+        return Err(Unsendable::CarrierOutOfRange);
+    }
+    let (once, repeat) = (code.once(), code.repeat());
+    if once.len() > MAX_RAW_DURATIONS || repeat.len() > MAX_RAW_DURATIONS {
+        return Err(Unsendable::PatternTooLong);
+    }
+    let frame = |pattern| Frame { carrier_hz, pattern };
+    Ok(match (once.is_empty(), repeat.is_empty()) {
+        (_, true) => raw_transmission(frame(once)),
+        (true, false) => {
+            let repeat = frame(repeat);
+            let length = Duration::from_micros(repeat.total_us());
+            Transmission {
+                first: repeat.clone(),
+                repeat,
+                after_first: length,
+                interval: length,
+            }
+        }
+        (false, false) => {
+            let (once, repeat) = (frame(once), frame(repeat));
+            Transmission {
+                after_first: Duration::from_micros(once.total_us()),
+                interval: Duration::from_micros(repeat.total_us()),
+                first: once,
+                repeat,
+            }
+        }
+    })
 }
 
 pub fn check(protocol: &Protocol, ranges: &[CarrierRange]) -> Result<(), Unsendable> {
@@ -413,6 +461,20 @@ fn code(value: &Value, index: usize) -> Result<Code, FileProblem> {
                 pattern,
             }
         }
+        "pronto" => {
+            only_fields(object, &["key", "protocol", "pronto"], at)?;
+            let text = object
+                .get("pronto")
+                .and_then(Value::as_str)
+                .ok_or_else(|| invalid(at, "pronto"))?;
+            match pronto::parse(text).map_err(|_| invalid(at, "pronto"))? {
+                Parsed::Raw(code) => {
+                    pronto_transmission(&code).map_err(|_| invalid(at, "pronto"))?;
+                    Protocol::Pronto(code)
+                }
+                Parsed::Rc5 { address, command } => Protocol::Rc5 { address, command },
+            }
+        }
         _ => return Err(invalid(at, "protocol")),
     };
     Ok(Code { key, protocol })
@@ -491,6 +553,9 @@ fn code_json(code: &Code) -> Value {
         Protocol::Raw { carrier_hz, pattern } => {
             object.insert("carrier_hz".into(), (*carrier_hz).into());
             object.insert("pattern".into(), pattern.clone().into());
+        }
+        Protocol::Pronto(code) => {
+            object.insert("pronto".into(), code.text().into());
         }
     }
     Value::Object(object)

@@ -8,6 +8,7 @@ use brick_remote_codec::upnp::{
 };
 
 mod ir;
+mod pronto;
 
 const IRCC: &str = "urn:schemas-sony-com:service:IRCC:1";
 
