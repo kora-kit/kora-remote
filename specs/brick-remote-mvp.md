@@ -35,10 +35,10 @@ Plan milestones with the additions approved on 2026-12-09. A feature ships in it
 | M0 | Decisions, entitlement request, specs | Specs for the debugging bridge, waking over the network and number-code import; the licence checks in section 9 |
 | M1 | Repository, codec and simulator | None |
 | M2 | Devices, manual add, remote screen | Number pad and channel keys (W8), input switching (W4.3), touchpad (W7), automatic reconnection (B11), custom layouts (B12) |
-| M3 | Discovery with permissions | None |
+| M3 | Discovery with permissions | Compatibility check before setup (W11, B15) |
 | M4 | Sony pairing, text, app launch | Waking over the network for Sony and any family whose spec describes it (B9) |
 | M5 | Infrared | Number-code import; the code finder, once the bundled subset passes its licence check (`infrared.md`) |
-| M6 | Export, privacy screen, unlock, end-to-end tests | Home-screen, lock-screen and quick-settings controls (W9) |
+| M6 | Export, privacy screen, unlock, end-to-end tests | Home-screen, lock-screen and quick-settings controls (W9), sleep timer (W12, B16) |
 | M7 | LG webOS | None |
 | M8 (new) | Fire TV, Android TV and Google TV through the debugging bridge (W10, B13) | New milestone |
 | Later | After 1.0 | Voice search on the phone, sending the phone's own media to UPnP renderers; both need the unlock (B8) |
@@ -65,6 +65,8 @@ Plan milestones with the additions approved on 2026-12-09. A feature ships in it
 - J8. When I only want to pause or change the volume, I want to do it without opening the app.
 - J9. When my TV runs a streaming platform with no other public control route, I want to control it anyway, knowing exactly what I had to turn on for that.
 - J10. When I don't have a code file for my TV, I want the app to find codes that work with it.
+- J11. Before I spend time on setup, I want to know whether and how my TV will work with this phone.
+- J12. When I fall asleep watching, I want the TV to turn itself off after a time I choose.
 
 ## 4. Workflows
 
@@ -143,6 +145,23 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 4. The app connects and the device shows its own prompt. The user accepts it on the TV. Accepted: the device becomes ready. Refused or not answered within 60 seconds: the app says so and offers to try again. Debugging turned off: its own state, distinct from unreachable.
 5. The device's settings page in the app always shows how to turn network debugging off, and forgetting pairing deletes the phone's stored key for that device (B13).
 
+### W11. Compatibility check (M3)
+
+1. From Add device, and from the empty device list, the user can open a compatibility check before any setup.
+2. The user picks a device family from a list of families named only as "works with" text, or picks "not listed".
+3. The app answers with what will work on this phone, in plain words: which route (network, debugging bridge, infrared), which features that route gives (keys, text, apps, inputs, wake), what the user must do on the device first, and what will not work. The answer comes from the same capability tables the protocol specs define, never from a separate list.
+4. For a family with no supported route, the app says so plainly. If the phone has an infrared emitter it offers infrared; otherwise it says the app cannot control that device.
+5. Candidates found by discovery (W1) show the same answer for their family.
+6. The check contacts nothing. It is a lookup on the phone.
+
+### W12. Sleep timer (M6)
+
+1. On a ready device's remote screen, the user can set a sleep timer: 15, 30, 45, 60 or 90 minutes, or a custom time from 1 to 240 minutes.
+2. When the time is up, the app sends power off, or power toggle when the device has no separate power off and its state shows it is on. It sends nothing if the device's state shows it is already off.
+3. The timer shows the time left on the remote screen and can be cancelled or changed at any time.
+4. A timer belongs to one device. Removing the device cancels it. Setting a new one replaces the old one.
+5. Whether each platform lets the app send the command while it is in the background or the phone is locked is an M0 check (section 9). Where it cannot be guaranteed, setting the timer says so and the result is reported honestly: sent, failed, or not sent because the app could not run.
+
 ## 5. Behaviours
 
 ### B1. Devices
@@ -204,7 +223,7 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 
 Owner-approved on 2026-12-09, replacing the earlier proposal.
 
-1. Free, with no limit on use and no limit on the number of saved devices: every key including volume and power, text entry, app launch, input switching, the touchpad, the number pad, automatic reconnection, custom layouts, waking, infrared with imported codes, number-code import, the bundled code subset and the code finder, controls outside the app, the debugging-bridge route, and export and import.
+1. Free, with no limit on use and no limit on the number of saved devices: every key including volume and power, text entry, app launch, input switching, the touchpad, the number pad, automatic reconnection, custom layouts, waking, infrared with imported codes, number-code import, the bundled code subset and the code finder, controls outside the app, the debugging-bridge route, the compatibility check, the sleep timer, and export and import.
 2. Unlock, later and each with its own spec: voice search recognised on the phone, and sending the phone's own photos and videos to UPnP renderers.
 3. There are no ads, no account, no subscription and no time-limited trial. Volume keys and text entry MUST NOT be locked.
 4. Export and removing the user's own devices are never locked.
@@ -251,6 +270,19 @@ Owner-approved on 2026-12-09, replacing the earlier proposal.
 3. Holding after a swipe repeats that direction as a hold (B3.4) until the finger lifts.
 4. Short movements below the distance send nothing.
 
+### B15. Compatibility check
+
+1. The answer for a family MUST match what the app actually supports in the installed version: a feature the check lists works for that family, and a feature it does not list is unsupported.
+2. Families whose route waits on a ruling or spec (for example Roku) are listed as not supported yet, never as supported.
+3. Infrared is offered only on phones that report an emitter.
+
+### B16. Sleep timer
+
+1. At most one timer per device. Timers are not exported.
+2. A timer does not survive the app being closed by the user or the phone restarting; the next launch shows that it ended without sending.
+3. The power command at the end is a normal press (B3) with its normal failures. A failure is shown when the app is next opened, and as a notice where the user allowed notifications.
+4. The timer never wakes or turns on a device.
+
 ## 6. Commands
 
 | Command | Input | Output | Failures |
@@ -285,6 +317,9 @@ Owner-approved on 2026-12-09, replacing the earlier proposal.
 | `remote.control.list` | none | controls outside the app (device id, kind) | none |
 | `remote.control.set` | kind, device id | control | not found, unsupported on this platform |
 | `remote.ircodeset.candidates` | device kind | bundled code sets to try, in order | no emitter, none for this kind |
+| `remote.compat.check` | device family | route, features, steps on the device, what will not work | unknown family |
+| `remote.sleep.set` | device id, minutes | timer with end time | not found, not connected, invalid time, unsupported key |
+| `remote.sleep.cancel` | device id | none | not found, no timer |
 | `remote.data.export` | none | file bytes | none |
 | `remote.data.import` | file bytes | summary of what was added | invalid file, newer version |
 
@@ -297,6 +332,7 @@ Proposal, human-locked. Only the owner writes migrations and schema locks.
 - layout: device id, chosen base layout, ordered list of keys shown, hidden keys, version.
 - outside_control: kind (home screen, lock screen, quick settings), device id, show name on lock screen.
 - bridge_key: the phone's debugging-bridge key pair, created time. A pairing secret; never exported or logged.
+- sleep_timer: device id, end time (UTC integer). At most one per device; deleted when it ends, is cancelled or its device is removed; never exported.
 - ir_code_set: id, name, device kind, source text, licence text, imported time, file schema version, and for a bundled set its bundled id and version (bundled sets themselves ship with the app and are not stored as rows).
 - ir_code: id, code set id, key, protocol, address, command, carrier in hertz, raw pattern when the protocol is raw.
 
@@ -326,6 +362,8 @@ Run against a simulated device per protocol, written by us from the public docum
 18. A hidden key in a layout is still supported by the device, and showing it again restores it.
 19. A control outside the app for a removed device sends nothing.
 20. The debugging-bridge route sends nothing to a simulated device until the user has confirmed the risk explanation, and no export or log contains its private key.
+21. For every family, each feature the compatibility check lists is supported by that family's capabilities, and the check makes no network traffic.
+22. A sleep timer that ends sends exactly one power command; a cancelled timer, or one whose device was removed, sends nothing.
 
 ## 9. Open questions for the owner
 
@@ -335,7 +373,9 @@ Run against a simulated device per protocol, written by us from the public docum
 4. M0 check: a public, non-copyleft description of the number-code (Pronto hex) format, see `infrared.md` section 8.
 5. M0 check: whether Android and iOS let a home-screen, lock-screen or quick-settings control send a command without opening the app (W9.6), from the platforms' public documentation.
 6. With the split in B8, nothing in 1.0 needs the unlock: the unlock sells only the later voice search and media sending. Confirm that M6 still ships the purchase flow, or that it waits for those features.
-7. The audit also ranked a compatibility checker (tells the user what will work before setup) and a sleep timer that sends power off. Neither was in the approved milestone list, so neither is specced. Add them?
+7. M0 check: whether Android and iOS let the app send the sleep timer's power command while in the background or locked (W12.5), from the platforms' public documentation.
+
+Answered on 2026-12-09: the compatibility check (W11) and the sleep timer (W12) are added, as the owner asked for all features and the top-ranked new ideas.
 
 Answered by the owner on 2026-12-08: wake from sleep is in the MVP (B9); IPv6 is later; the last-used device opens at launch (B10). The free and paid proposal of that date was replaced by the owner on 2026-12-09 (B8).
 
