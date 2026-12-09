@@ -378,8 +378,8 @@ Run against a simulated device per protocol, written by us from the public docum
 ## 9. Open questions for the owner
 
 1. The first schema (section 7) is not yet approved. The new entities (outside_control, bridge_key, and the layout fields) are proposals too.
-2. Debugging bridge: the AOSP adb pages are Apache-2.0 and were read on 2026-12-09; `protocol-adb.md` is written. Three facts the pages do not give (the signature scheme and key encoding, code pairing, and the key and text commands) need the owner's leave to read Apache-2.0 platform source; see `protocol-adb.md` section 8.
-3. Bundled infrared subset: no library passed the CC0 check on 2026-12-09. The owner is asked to approve building our own CC0 set from makers' published codes; see `infrared.md` section 8 item 2.
+2. Debugging bridge: answered on 2026-12-09. The owner allowed reading Apache-2.0 platform source, and `protocol-adb.md` is complete; only real-device checks remain (its section 8).
+3. Bundled infrared subset: answered on 2026-12-09. No library passed the CC0 check, so we build our own CC0 sets from makers' published codes (`infrared.md` B7.4 to B7a); the first set is in.
 
 Answered on 2026-12-09: number-code import is unblocked (`infrared.md` B8); the platform checks for controls outside the app (W9.6) and the sleep timer (W12.5) are done. The compatibility check (W11) and the sleep timer (W12) are added, as the owner asked for all features and the top-ranked new ideas. Everything is free for now and M6 ships no purchase flow (B8).
 

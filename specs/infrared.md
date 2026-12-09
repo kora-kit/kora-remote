@@ -131,6 +131,32 @@ All durations are in microseconds. Each encoder MUST produce a pattern whose dec
 1. Every bundled file is listed in `ATTRIBUTION.md` with path, author, source, version and licence in the commit that adds it, and every licence is CC0 (rules 13 and 66).
 2. Bundled sets are read-only. The user can copy one into their own set and edit the copy.
 3. Bundled sets carry a bundled id and a version. A newer app version may update a bundled set; a device keeps using it unless the new version drops a key the device's layout shows, in which case the device keeps the older copy.
+4. Our own sets (owner decision, 2026-12-09). The bundled subset is written by us and released as CC0 under the project's name. A code enters it only when a device maker states its protocol, address and command in a document the maker hosts itself; community databases, other apps and remote-control forums are never used. Each code records the maker document's title, URL and the date it was read.
+5. A set whose codes have not yet worked on a real device is marked unverified. The code finder (W3) offers verified sets first. A set is marked verified only after a test press on a real device of that maker, recorded in the commit that changes the mark.
+6. The source documents' prose is never copied; only the code values and key meanings are restated.
+
+### B7a. First bundled sets
+
+Codes as the makers' documents state them, read on 2026-12-09. Device kind and protocol use B2's names. All are unverified.
+
+**Set `projector-set-1`, projector, `nec`, address 0x32.** Source: Optoma W501 user manual, IR code section, hosted by the maker (Sources). The document gives the customer code as `32CD`, read here as address 0x32 followed by its inverse, and lists each key's code as one byte, used here as the NEC command.
+
+| Key | Command | Key | Command |
+| --- | --- | --- | --- |
+| power toggle | 0x81 | volume up | 0x8C |
+| power on | 0x80 | volume down | 0x8F |
+| power off | 0x82 | menu | 0x88 |
+| up | 0xC6 | input | 0xC3 |
+| down | 0xC7 | digits 1 to 9 | 0x87, 0x88, 0x89, 0x86, 0x8B, 0x8A, 0x83, 0x8E, 0x8D |
+| left | 0xC8 | | |
+| right | 0xC9 | | |
+| select | 0xC5 | | |
+
+The document marks part of the table as meant for a user-defined remote; which rows that covers is unclear, so the whole set stays unverified until tested. Digit keys share codes with other functions on the maker's remote, so digits are offered only when the user asks for them.
+
+**Pending, not bundled: an LG display set.** The maker's signage manual (Sources) lists key commands, including power on 0xC4, power off 0xC5, input 0x0B, digits 0 to 9 as 0x10 to 0x19, mute 0x09, menu 0x43, up 0x40, down 0x41, right 0x06, left 0x07, select 0x44, back 0x28, home 0x7C, red 0x72, green 0x71, yellow 0x63 and blue 0x61, but states neither protocol nor address. It is bundled only once a maker-hosted document gives both.
+
+Device makers' names appear here only to identify the source document; the set's id and the user-visible name use our own words ("projector set 1"), with the maker shown only as "works with" text.
 
 ### B8. Number codes
 
@@ -186,7 +212,7 @@ Run against a simulated emitter that records each call and reports ranges set by
 ## 8. Open questions for the owner
 
 1. The NEC and RC-5 figures in B4 still need checking against the Vishay document, which this session could not open.
-2. Bundled subset, checked on 2026-12-09: no public code library passes a file-by-file CC0 check, so W3 and B7 stay blocked. The largest library that states CC0 covers only contributions after a certain commit, does not say where codes came from, and stores codes in a format whose only public description lives in a GPL-3.0 project, so a file's CC0 status cannot be proven. The most widely used other library has its own licence with notice, permission and free-copy conditions, which is not on the allowlist. Others found state no licence. Proposal for the owner: build our own small set from codes that device makers publish in their own manuals and service documents (protocol, address and command are facts), release it as CC0 under our name with each code's source recorded, and unblock W3 with that set. Approve?
+2. Bundled subset, checked on 2026-12-09: no public code library passes a file-by-file CC0 check. The largest library that states CC0 covers only contributions after a certain commit, does not say where codes came from, and stores codes in a format whose only public description lives in a GPL-3.0 project, so a file's CC0 status cannot be proven. The most widely used other library has its own licence with notice, permission and free-copy conditions, which is not on the allowlist. Others found state no licence. Answered by the owner on 2026-12-09: we build our own CC0 sets from makers' published codes (B7.4 to B7.6). W3 and B7 are unblocked with the first set in B7a. Few maker documents state protocol and address together, so the set will grow slowly; each new maker document is a spec change.
 3. Number codes, checked on 2026-12-09: two public descriptions were found and read (Sources). One page states no licence; the other is "all rights reserved". Both are prose descriptions, not code, and B8 restates the format in our own words, so the owner's condition (a public, non-copyleft description) is met. B8 and W4 are unblocked. Kinds other than those in B8.3 stay unsupported.
 
 Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's infrared format and RC-6 wait for a public first-party source, with raw codes until then; no archived or unofficial sources. Changed by the owner on 2026-12-09: number-code (Pronto hex) import is allowed now, from a public non-copyleft description (B8), and a vetted CC0 subset may be bundled after its licence check.
@@ -202,4 +228,6 @@ Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's in
 | Brick rival feature audit, decision 8 (approved by the owner) | https://claude.ai/artifact/SSta4n8AnKSvnkefDQsaYP | 2026-12-09 |
 | JP1 Remotes wiki, Pronto IR Formats (no licence stated) | https://hifi-remote.com/wiki/index.php/Pronto_IR_Formats | 2026-12-09 |
 | Barry Gordon, Pronto IR format, Remote Central (all rights reserved; facts only restated) | https://www.remotecentral.com/features/irdisp1.htm | 2026-12-09 |
+| Optoma, W501 user manual, IR code section (maker-hosted) | https://www.optoma.co.uk/uploads/manuals/W501-M-en-GB.pdf | 2026-12-09 |
+| LG, digital signage owner's manual, IR codes section (maker-hosted) | https://www.lg.com/us/support/products/documents/English(US).pdf | 2026-12-09 |
 | Licence pages checked for the bundled subset, not used for codes | https://github.com/UberGuidoZ/Flipper-IRDB and https://github.com/probonopd/irdb | 2026-12-09 |
