@@ -95,6 +95,24 @@ void main() {
     expect(find.text(l10n.keySelect), findsOneWidget);
   });
 
+  testWidgets('the remote says it is connected only once the TV answers', (
+    tester,
+  ) async {
+    final connected = find.text(l10n.remoteConnected.toUpperCase());
+    final repository = MemoryDevicesRepository()
+      ..devices.add(lounge)
+      ..paired.add('lounge')
+      ..connection = const ConnectionUnreachable();
+    await pumpApp(tester, repository);
+    await tester.tap(find.text('Lounge'));
+    await tester.pumpAndSettle();
+    expect(connected, findsNothing);
+    repository.connection = null;
+    await tester.tap(find.text(l10n.remoteRetry));
+    await tester.pumpAndSettle();
+    expect(connected, findsOneWidget);
+  });
+
   testWidgets('an unreachable TV says so and retry reconnects', (tester) async {
     final repository = MemoryDevicesRepository()
       ..devices.add(lounge)

@@ -1093,4 +1093,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get controlKeyMissing =>
       'This device has no such key. Open the app to check.';
+
+  @override
+  String get remoteConnected => 'Connected';
 }

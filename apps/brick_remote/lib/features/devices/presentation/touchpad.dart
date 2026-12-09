@@ -75,25 +75,37 @@ class _TouchpadState extends State<Touchpad> {
           aspectRatio: 4 / 3,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  tokens.colors.surfaceRaised,
-                  tokens.colors.primaryContainer,
-                ],
-              ),
+              color: tokens.colors.surfaceRaised,
               border: Border.all(color: tokens.colors.outline),
               borderRadius: tokens.radius.large,
             ),
-            child: Center(
-              child: Padding(
-                padding: EdgeInsets.all(tokens.spacing.md),
-                child: Text(
-                  l10n.remoteTouchpadHint,
-                  textAlign: TextAlign.center,
-                  style: tokens.typography.label.copyWith(
-                    color: tokens.colors.onSurface,
+            child: CustomPaint(
+              painter: _DotGrid(
+                color: tokens.colors.outline,
+                gap: tokens.spacing.md + tokens.spacing.xs,
+                radius: tokens.spacing.xxs,
+              ),
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(tokens.spacing.md),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tokens.colors.surfaceContainerHigh,
+                      borderRadius: tokens.radius.pill,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: tokens.spacing.md,
+                        vertical: tokens.spacing.sm,
+                      ),
+                      child: Text(
+                        l10n.remoteTouchpadHint,
+                        textAlign: TextAlign.center,
+                        style: tokens.typography.mono.copyWith(
+                          color: tokens.colors.onSurface,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -103,6 +115,28 @@ class _TouchpadState extends State<Touchpad> {
       ),
     );
   }
+}
+
+class _DotGrid extends CustomPainter {
+  const new({required this.color, required this.gap, required this.radius});
+
+  final Color color;
+  final double gap;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var y = gap; y < size.height; y += gap) {
+      for (var x = gap; x < size.width; x += gap) {
+        canvas.drawCircle(Offset(x, y), radius, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotGrid old) =>
+      old.color != color || old.gap != gap || old.radius != radius;
 }
 
 class _Stroke extends Drag {

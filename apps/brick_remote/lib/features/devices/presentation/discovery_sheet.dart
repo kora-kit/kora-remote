@@ -89,10 +89,14 @@ class _DiscoverySheetState extends ConsumerState<DiscoverySheet> {
         for (final candidate in state.candidates)
           BrickListItem(
             title: candidate.name,
-            subtitle: candidate.saved
-                ? l10n.discoveryAlreadySaved
-                : candidate.address,
+            below: Text(
+              candidate.saved ? l10n.discoveryAlreadySaved : candidate.address,
+              style: context.brick.typography.mono.copyWith(
+                color: context.brick.colors.muted,
+              ),
+            ),
             icon: Icons.tv,
+            hue: candidate.saved ? BrickHue.lagoon : BrickHue.accent,
             onTap: candidate.saved || _adding != null
                 ? null
                 : () => _add(candidate),

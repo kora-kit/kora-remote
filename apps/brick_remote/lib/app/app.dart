@@ -1,3 +1,4 @@
+import 'package:brick_remote/app/accent.dart';
 import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -11,8 +12,8 @@ class BrickRemoteApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: BrickTheme.light(accent: BrickAccent.violet),
-      darkTheme: BrickTheme.dark(accent: BrickAccent.violet),
+      theme: BrickTheme.light(accent: remoteAccent),
+      darkTheme: BrickTheme.dark(accent: remoteAccent),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),

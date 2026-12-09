@@ -462,10 +462,25 @@
   "irNoMatchTitle": "No code set matched",
   "irNoMatchMessage": "None of the app's code sets suits this device. Use a code file or enter number codes instead.",
   "irCandidateOf": "Code set {number} of {count}.",
-  "@irCandidateOf": {"placeholders": {"number": {"type": "int"}, "count": {"type": "int"}}},
+  "@irCandidateOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "irCandidateUnverified": "Not yet confirmed on a real device.",
   "irCandidateTry": "Try {key} first.",
-  "@irCandidateTry": {"placeholders": {"key": {"type": "String"}}},
+  "@irCandidateTry": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "irNextSet": "Try the next set",
   "irTestNothingSet": "Point the phone straight at the device and try again, or move on to the next code set.",
   "failureNoBundledSets": "The app has no code sets for this kind of device yet.",
@@ -475,5 +490,6 @@
   "kindSetTop": "Set-top box",
   "kindMediaPlayer": "Media player",
   "controlNoDevice": "Open Brick Remote and use a device",
-  "controlKeyMissing": "This device has no such key. Open the app to check."
+  "controlKeyMissing": "This device has no such key. Open the app to check.",
+  "remoteConnected": "Connected"
 }

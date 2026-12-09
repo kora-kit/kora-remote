@@ -1947,6 +1947,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device has no such key. Open the app to check.'**
   String get controlKeyMissing;
+
+  /// No description provided for @remoteConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get remoteConnected;
 }
 
 class _AppLocalizationsDelegate

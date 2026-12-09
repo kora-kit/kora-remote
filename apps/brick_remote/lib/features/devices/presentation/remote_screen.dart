@@ -1,3 +1,4 @@
+import 'package:brick_remote/app/accent.dart';
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
@@ -30,66 +31,76 @@ class RemoteScreen extends ConsumerWidget {
       AsyncData(value: Ok()) => true,
       _ => false,
     };
-    return BrickScaffold(
-      title: _name(ref),
-      immersive: true,
-      actions: [
-        if (_device(ref)?.bridge ?? false)
-          BrickButton(
-            label: l10n.remoteDebuggingHelp,
-            variant: BrickButtonVariant.quiet,
-            onPressed: () => DebuggingHelpSheet.show(context),
-          ),
-        if (paired)
-          BrickButton(
-            label: l10n.remoteForget,
-            variant: BrickButtonVariant.quiet,
-            onPressed: () => ref.read(provider.notifier).forget(),
-          ),
-      ],
-      body: BrickAsyncView<DeviceConnection>(
-        state: loadState(connection),
-        data: (_, connection) => switch (connection) {
-          final ConnectionReady ready => RemoteKeypad(
+    return BrickDarkZone(
+      accent: remoteAccent,
+      child: BrickScaffold(
+        title: _name(ref),
+        immersive: true,
+        actions: [
+          if (connection case AsyncData(value: Ok(value: ConnectionReady())))
+            Center(
+              child: BrickStatusChip(
+                label: l10n.remoteConnected,
+                tone: BrickTone.success,
+              ),
+            ),
+          if (_device(ref)?.bridge ?? false)
+            BrickButton(
+              label: l10n.remoteDebuggingHelp,
+              variant: BrickButtonVariant.quiet,
+              onPressed: () => DebuggingHelpSheet.show(context),
+            ),
+          if (paired)
+            BrickButton(
+              label: l10n.remoteForget,
+              variant: BrickButtonVariant.quiet,
+              onPressed: () => ref.read(provider.notifier).forget(),
+            ),
+        ],
+        body: BrickAsyncView<DeviceConnection>(
+          state: loadState(connection),
+          data: (_, connection) => switch (connection) {
+            final ConnectionReady ready => RemoteKeypad(
+              deviceId: deviceId,
+              connection: ready,
+            ),
+            ConnectionNeedsPairing(:final onDevice) => PairingForm(
+              deviceId: deviceId,
+              onDevice: onDevice,
+            ),
+            ConnectionControlDisabled() => UnavailableView(
+              deviceId: deviceId,
+              icon: Icons.block,
+              title: l10n.remoteControlDisabledTitle,
+              message: l10n.remoteControlDisabledMessage,
+            ),
+            ConnectionDebuggingOff() => UnavailableView(
+              deviceId: deviceId,
+              icon: Icons.developer_mode_outlined,
+              title: l10n.remoteDebuggingOffTitle,
+              message: l10n.remoteDebuggingOffMessage,
+            ),
+            ConnectionAsleep(:final canWake) => UnavailableView(
+              deviceId: deviceId,
+              icon: Icons.bedtime_outlined,
+              title: l10n.remoteAsleepTitle,
+              message: l10n.remoteAsleepMessage,
+              canWake: canWake,
+            ),
+            ConnectionUnreachable(:final canWake) => UnavailableView(
+              deviceId: deviceId,
+              icon: Icons.wifi_off,
+              title: l10n.remoteUnreachableTitle,
+              message: l10n.remoteUnreachableMessage,
+              canWake: canWake,
+            ),
+          },
+          empty: (_) => const SizedBox.shrink(),
+          error: (_, failure) => UnavailableView(
             deviceId: deviceId,
-            connection: ready,
+            icon: Icons.error_outline,
+            title: l10n.deviceFailure(failure),
           ),
-          ConnectionNeedsPairing(:final onDevice) => PairingForm(
-            deviceId: deviceId,
-            onDevice: onDevice,
-          ),
-          ConnectionControlDisabled() => UnavailableView(
-            deviceId: deviceId,
-            icon: Icons.block,
-            title: l10n.remoteControlDisabledTitle,
-            message: l10n.remoteControlDisabledMessage,
-          ),
-          ConnectionDebuggingOff() => UnavailableView(
-            deviceId: deviceId,
-            icon: Icons.developer_mode_outlined,
-            title: l10n.remoteDebuggingOffTitle,
-            message: l10n.remoteDebuggingOffMessage,
-          ),
-          ConnectionAsleep(:final canWake) => UnavailableView(
-            deviceId: deviceId,
-            icon: Icons.bedtime_outlined,
-            title: l10n.remoteAsleepTitle,
-            message: l10n.remoteAsleepMessage,
-            canWake: canWake,
-          ),
-          ConnectionUnreachable(:final canWake) => UnavailableView(
-            deviceId: deviceId,
-            icon: Icons.wifi_off,
-            title: l10n.remoteUnreachableTitle,
-            message: l10n.remoteUnreachableMessage,
-            canWake: canWake,
-          ),
-        },
-        empty: (_) => const SizedBox.shrink(),
-        error: (_, failure) => UnavailableView(
-          deviceId: deviceId,
-          icon: Icons.error_outline,
-          title: l10n.deviceFailure(failure),
         ),
       ),
     );
