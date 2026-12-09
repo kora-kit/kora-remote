@@ -4,11 +4,12 @@ import 'package:brick_remote/features/devices/domain/key_layout.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/touchpad.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
+import 'package:brick_remote/features/devices/presentation/direction_pad.dart';
 import 'package:brick_remote/features/devices/presentation/key_blocks.dart';
 import 'package:brick_remote/features/devices/presentation/layout_controller.dart';
 import 'package:brick_remote/features/devices/presentation/remote_controller.dart';
 import 'package:brick_remote/features/devices/presentation/remote_extras.dart';
-import 'package:brick_remote/features/devices/presentation/remote_key_text.dart';
+import 'package:brick_remote/features/devices/presentation/remote_key_button.dart';
 import 'package:brick_remote/features/devices/presentation/touchpad.dart';
 import 'package:brick_remote/features/sleep/presentation/sleep_banner.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
@@ -89,10 +90,11 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
               keys: keys,
               actions: actions,
             ),
-            DirectionBlock(:final keys) => _KeyGrid(
-              grid: directionGrid,
+            DirectionBlock(:final keys) => DirectionPad(
               keys: keys,
-              actions: actions,
+              press: _press,
+              hold: _hold,
+              release: _release,
             ),
             NumberBlock(:final keys) => _KeyGrid(
               grid: numberGrid,
@@ -182,8 +184,8 @@ class _KeyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = context.brick.spacing;
     return Wrap(
-      spacing: spacing.xs,
-      runSpacing: spacing.xs,
+      spacing: spacing.sm,
+      runSpacing: spacing.sm,
       alignment: WrapAlignment.center,
       children: [
         for (final key in keys) _KeyButton(remoteKey: key, actions: actions),
@@ -208,20 +210,11 @@ class _KeyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MergeSemantics(
-      child: GestureDetector(
-        onLongPressStart: (_) => actions.hold(remoteKey),
-        onLongPressEnd: (_) => actions.release(remoteKey),
-        onLongPressCancel: () => actions.release(remoteKey),
-        child: BrickButton(
-          label: AppLocalizations.of(context).remoteKey(remoteKey),
-          icon: remoteKeyIcon(remoteKey),
-          variant: remoteKey == RemoteKey.select
-              ? BrickButtonVariant.primary
-              : BrickButtonVariant.secondary,
-          onPressed: () => actions.press(remoteKey),
-        ),
-      ),
+    return RemoteKeyButton(
+      remoteKey: remoteKey,
+      onPress: () => actions.press(remoteKey),
+      onHold: () => actions.hold(remoteKey),
+      onRelease: () => actions.release(remoteKey),
     );
   }
 }

@@ -11,8 +11,8 @@ class BrickRemoteApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: BrickTheme.light(),
-      darkTheme: BrickTheme.dark(),
+      theme: BrickTheme.light(accent: BrickAccent.violet),
+      darkTheme: BrickTheme.dark(accent: BrickAccent.violet),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),

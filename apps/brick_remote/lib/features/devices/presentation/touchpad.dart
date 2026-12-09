@@ -75,9 +75,16 @@ class _TouchpadState extends State<Touchpad> {
           aspectRatio: 4 / 3,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: tokens.colors.surfaceRaised,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  tokens.colors.surfaceRaised,
+                  tokens.colors.primaryContainer,
+                ],
+              ),
               border: Border.all(color: tokens.colors.outline),
-              borderRadius: tokens.radius.card,
+              borderRadius: tokens.radius.large,
             ),
             child: Center(
               child: Padding(

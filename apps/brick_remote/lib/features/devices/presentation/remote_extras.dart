@@ -23,44 +23,38 @@ class RemoteExtras extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: spacing.md),
       child: Wrap(
-        spacing: spacing.xs,
-        runSpacing: spacing.xs,
+        spacing: spacing.sm,
+        runSpacing: spacing.sm,
         alignment: WrapAlignment.center,
         children: [
-          BrickButton(
+          BrickChip(
             label: l10n.layoutEdit,
             icon: Icons.dashboard_customize_outlined,
-            variant: BrickButtonVariant.quiet,
-            onPressed: () => context.push(AppRoutes.layout(deviceId)),
+            onTap: () => context.push(AppRoutes.layout(deviceId)),
           ),
           if (connection.keys.contains(RemoteKey.powerOff))
-            BrickButton(
+            BrickChip(
               label: l10n.sleepOpen,
               icon: Icons.bedtime_outlined,
-              variant: BrickButtonVariant.quiet,
-              onPressed: () => SleepSheet.show(context, deviceId),
+              onTap: () => SleepSheet.show(context, deviceId),
             ),
           if (connection.text)
-            BrickButton(
+            BrickChip(
               label: l10n.remoteText,
               icon: Icons.keyboard_outlined,
-              variant: BrickButtonVariant.quiet,
-              onPressed: () => TextSheet.show(context, deviceId),
+              onTap: () => TextSheet.show(context, deviceId),
             ),
           if (connection.apps)
-            BrickButton(
+            BrickChip(
               label: l10n.remoteApps,
               icon: Icons.apps,
-              variant: BrickButtonVariant.quiet,
-              onPressed: () =>
-                  ListedSheet.show(context, deviceId, ListedKind.apps),
+              onTap: () => ListedSheet.show(context, deviceId, ListedKind.apps),
             ),
           if (connection.inputs)
-            BrickButton(
+            BrickChip(
               label: l10n.remoteInputs,
               icon: Icons.input,
-              variant: BrickButtonVariant.quiet,
-              onPressed: () =>
+              onTap: () =>
                   ListedSheet.show(context, deviceId, ListedKind.inputs),
             ),
         ],

@@ -32,6 +32,7 @@ class RemoteScreen extends ConsumerWidget {
     };
     return BrickScaffold(
       title: _name(ref),
+      immersive: true,
       actions: [
         if (_device(ref)?.bridge ?? false)
           BrickButton(

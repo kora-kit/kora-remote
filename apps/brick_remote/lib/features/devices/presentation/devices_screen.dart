@@ -21,6 +21,7 @@ class DevicesScreen extends ConsumerWidget {
     final devices = ref.watch(devicesControllerProvider);
     return BrickScaffold(
       title: l10n.devicesTitle,
+      largeTitle: true,
       actions: [
         BrickButton(
           label: l10n.devicesAddMenu,
@@ -70,6 +71,14 @@ class DevicesScreen extends ConsumerWidget {
   }
 }
 
+const _hues = <BrickHue>[
+  BrickHue.violet,
+  BrickHue.lagoon,
+  BrickHue.ember,
+  BrickHue.cobalt,
+  BrickHue.rose,
+];
+
 class _DeviceList extends ConsumerWidget {
   const new({required this.devices});
 
@@ -78,13 +87,18 @@ class _DeviceList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final spacing = context.brick.spacing;
     return ListView(
+      padding: EdgeInsets.symmetric(vertical: spacing.sm),
       children: [
-        for (final device in devices)
-          BrickListItem(
+        for (final (index, device) in devices.indexed) ...[
+          BrickCardItem(
             title: device.name,
             subtitle: device.address ?? l10n.devicesInfrared,
-            icon: Icons.tv,
+            icon: device.address == null
+                ? Icons.settings_remote_rounded
+                : Icons.tv_rounded,
+            hue: _hues[index % _hues.length],
             onTap: () => context.push(AppRoutes.remote(device.id)),
             trailing: BrickButton(
               label: l10n.devicesRemove,
@@ -92,6 +106,8 @@ class _DeviceList extends ConsumerWidget {
               onPressed: () => _remove(context, ref, device),
             ),
           ),
+          SizedBox(height: spacing.sm),
+        ],
       ],
     );
   }
