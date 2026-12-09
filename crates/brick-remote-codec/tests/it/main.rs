@@ -7,6 +7,8 @@ use brick_remote_codec::upnp::{
     DescriptionError, find_service, parse_search_answer, single_in_argument, valid_argument_name,
 };
 
+mod ir;
+
 const IRCC: &str = "urn:schemas-sony-com:service:IRCC:1";
 
 fn description(service: &str) -> String {

@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod ir;
 pub mod key;
 pub mod sony;
 pub mod upnp;
