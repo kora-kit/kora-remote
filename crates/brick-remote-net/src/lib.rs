@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+pub mod adb;
+
 use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
 use std::time::{Duration, Instant};
 

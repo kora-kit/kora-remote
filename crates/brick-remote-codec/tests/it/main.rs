@@ -7,6 +7,7 @@ use brick_remote_codec::upnp::{
     DescriptionError, find_service, parse_search_answer, single_in_argument, valid_argument_name,
 };
 
+mod adb;
 mod ir;
 mod pronto;
 

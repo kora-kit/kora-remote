@@ -23,6 +23,11 @@ pub const REMOTE_SCHEMA: SchemaSet = SchemaSet {
             name: "number_codes",
             sql: include_str!("../migrations/remote/0004_number_codes.sql"),
         },
+        Migration {
+            version: 5,
+            name: "debugging_bridge",
+            sql: include_str!("../migrations/remote/0005_debugging_bridge.sql"),
+        },
     ],
     lock: include_str!("../migrations/remote/schema.lock"),
 };

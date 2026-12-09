@@ -15,6 +15,13 @@ part 'engine.freezed.dart';
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
 abstract class RemoteEngine implements RustOpaqueInterface {
+  Future<RemoteDevice> addBridgeDevice({
+    required String name,
+    required String family,
+    required String address,
+    required int port,
+  });
+
   Future<RemoteDevice> addInfraredDevice({
     required String name,
     required String codeSetId,
@@ -221,7 +228,7 @@ class RemoteCarrierRange {
           maxHz == other.maxHz;
 }
 
-enum RemoteChallenge { preSharedKey }
+enum RemoteChallenge { preSharedKey, acceptOnDevice }
 
 class RemoteCodeSet {
   final String id;

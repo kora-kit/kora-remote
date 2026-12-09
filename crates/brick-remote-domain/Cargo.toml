@@ -18,6 +18,9 @@ brick-remote-net.workspace = true
 serde_json.workspace = true
 flutter_rust_bridge.workspace = true
 uuid.workspace = true
+getrandom.workspace = true
+rsa.workspace = true
+sha1.workspace = true
 
 [dev-dependencies]
 brick-remote-sim.workspace = true

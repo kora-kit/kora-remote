@@ -72,3 +72,27 @@ fn an_unknown_family_is_refused() {
     let failure = engine.check_compatibility("toaster".into(), true).unwrap_err();
     assert_eq!(failure.code, "remote.unknown_family");
 }
+
+#[test]
+fn bridge_families_offer_keys_text_and_apps_over_the_network_with_or_without_an_emitter() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    for family in ["fire-tv", "android-tv", "google-tv"] {
+        for emitter in [false, true] {
+            let answer = check(&engine, family, emitter);
+            assert_eq!(answer.route, "network");
+            assert_eq!(answer.features, ["keys", "text", "apps"]);
+            assert!(answer.steps.contains(&"accept_on_device".to_owned()));
+        }
+    }
+    assert!(
+        !check(&engine, "fire-tv", false)
+            .gaps
+            .contains(&"older_android_needs_computer".to_owned())
+    );
+    assert!(
+        check(&engine, "google-tv", false)
+            .gaps
+            .contains(&"older_android_needs_computer".to_owned())
+    );
+}

@@ -7,6 +7,7 @@ use brick_engine::{Command, CommandBus, CommandError, SharedStore};
 use brick_remote_codec::key::Key;
 use brick_remote_codec::sony::{self, Stage};
 
+use crate::bridge::{self, Bridge};
 use crate::control::load;
 use crate::rejection::Rejection;
 use crate::sony::{SonyClient, SonyPorts, rejection};
@@ -103,10 +104,27 @@ impl Holds {
     }
 }
 
-pub fn register(bus: &mut CommandBus, store: &SharedStore, ports: SonyPorts) -> Result<(), CommandError> {
+pub fn register(
+    bus: &mut CommandBus,
+    store: &SharedStore,
+    ports: SonyPorts,
+    bridge: &Bridge,
+) -> Result<(), CommandError> {
     let holds = Holds::default();
-    let (s, h) = (store.clone(), holds.clone());
-    bus.register(move |command: HoldKey| hold(&s, &h, &command, ports))?;
+    let (s, h, b) = (store.clone(), holds.clone(), bridge.clone());
+    bus.register(move |command: HoldKey| {
+        type C = HoldKey;
+        if let Some(target) = bridge::target::<C>(&s, &command.device_id)? {
+            let key = Key::from_id(&command.key).ok_or_else(|| Rejection::UnknownKey.error::<C>())?;
+            h.release(&command.device_id, None);
+            let gate = h.start(&command.device_id, key);
+            let timing = (ports.hold_interval, ports.hold_cap);
+            return b
+                .hold::<C>(&s, &command.device_id, &target, key, timing, gate.clone())
+                .inspect_err(|_| h.finish(&command.device_id, &gate));
+        }
+        hold(&s, &h, &command, ports)
+    })?;
     let h = holds.clone();
     bus.register(move |command: ReleaseKey| {
         let key = Key::from_id(&command.key).ok_or_else(|| Rejection::UnknownKey.error::<ReleaseKey>())?;
@@ -116,8 +134,10 @@ pub fn register(bus: &mut CommandBus, store: &SharedStore, ports: SonyPorts) -> 
             Err(Rejection::NotHeld.error::<ReleaseKey>())
         }
     })?;
+    let b = bridge.clone();
     bus.register(move |command: CloseConnection| {
         holds.release(&command.device_id, None);
+        b.close(&command.device_id);
         Ok(())
     })?;
     Ok(())

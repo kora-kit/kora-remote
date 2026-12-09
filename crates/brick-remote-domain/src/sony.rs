@@ -33,6 +33,8 @@ pub struct SonyPorts {
     pub search_gap: Duration,
     pub search_window: Duration,
     pub sleep_minute: Duration,
+    pub bridge_approval: Duration,
+    pub bridge_port: Option<u16>,
 }
 
 impl Default for SonyPorts {
@@ -52,6 +54,8 @@ impl Default for SonyPorts {
             search_gap: Duration::from_millis(500),
             search_window: Duration::from_secs(6),
             sleep_minute: Duration::from_secs(60),
+            bridge_approval: Duration::from_secs(60),
+            bridge_port: None,
         }
     }
 }

@@ -6,6 +6,7 @@ use brick_remote_codec::key::Key;
 use brick_remote_codec::sony::{self, Failure, Rpc, Stage};
 
 use crate::address::{AddressRejection, normalize_hardware_address, normalize_local_address};
+use crate::bridge::{self, Bridge};
 use crate::rejection::Rejection;
 use crate::sony::{Capabilities, SonyClient, SonyPorts, rejection};
 
@@ -30,6 +31,7 @@ impl Command for IdentifyDevice {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Challenge {
     PreSharedKey,
+    AcceptOnDevice,
 }
 
 pub struct BeginPairing {
@@ -119,20 +121,52 @@ pub(crate) struct Target {
     pub(crate) hardware_address: Option<String>,
 }
 
-pub fn register(bus: &mut CommandBus, store: &SharedStore, ports: SonyPorts) -> Result<(), CommandError> {
+pub fn register(
+    bus: &mut CommandBus,
+    store: &SharedStore,
+    ports: SonyPorts,
+    bridge: &Bridge,
+) -> Result<(), CommandError> {
     bus.register(move |command: IdentifyDevice| identify(&command, ports))?;
     let s = store.clone();
     bus.register(move |command: BeginPairing| {
-        load::<BeginPairing>(&s, &command.device_id).map(|_| Challenge::PreSharedKey)
+        type C = BeginPairing;
+        if bridge::target::<C>(&s, &command.device_id)?.is_some() {
+            return Ok(Challenge::AcceptOnDevice);
+        }
+        load::<C>(&s, &command.device_id).map(|_| Challenge::PreSharedKey)
     })?;
-    let s = store.clone();
-    bus.register(move |command: CompletePairing| complete_pairing(&s, command, ports))?;
-    let s = store.clone();
-    bus.register(move |command: ForgetPairing| forget_pairing(&s, &command.device_id))?;
-    let s = store.clone();
-    bus.register(move |command: OpenConnection| open_connection(&s, &command.device_id, ports))?;
-    let s = store.clone();
-    bus.register(move |command: PressKey| press_key(&s, &command, ports))?;
+    let (s, b) = (store.clone(), bridge.clone());
+    bus.register(move |command: CompletePairing| {
+        if let Some(target) = bridge::target::<CompletePairing>(&s, &command.device_id)? {
+            return b.pair::<CompletePairing>(&s, &command.device_id, &target);
+        }
+        complete_pairing(&s, command, ports)
+    })?;
+    let (s, b) = (store.clone(), bridge.clone());
+    bus.register(move |command: ForgetPairing| {
+        if bridge::target::<ForgetPairing>(&s, &command.device_id)?.is_some() {
+            return b.forget::<ForgetPairing>(&s, &command.device_id);
+        }
+        forget_pairing(&s, &command.device_id)
+    })?;
+    let (s, b) = (store.clone(), bridge.clone());
+    bus.register(move |command: OpenConnection| {
+        if let Some(target) = bridge::target::<OpenConnection>(&s, &command.device_id)? {
+            mark_opened::<OpenConnection>(&s, &command.device_id)?;
+            return b.open::<OpenConnection>(&s, &command.device_id, &target);
+        }
+        open_connection(&s, &command.device_id, ports)
+    })?;
+    let (s, b) = (store.clone(), bridge.clone());
+    bus.register(move |command: PressKey| {
+        type C = PressKey;
+        if let Some(target) = bridge::target::<C>(&s, &command.device_id)? {
+            let key = Key::from_id(&command.key).ok_or_else(|| Rejection::UnknownKey.error::<C>())?;
+            return b.press::<C>(&s, &command.device_id, &target, key);
+        }
+        press_key(&s, &command, ports)
+    })?;
     let s = store.clone();
     bus.register(move |_: LastUsedDevice| last_used(&s))?;
     Ok(())
@@ -230,13 +264,7 @@ fn forget_pairing(store: &SharedStore, device_id: &str) -> Result<(), CommandErr
 fn open_connection(store: &SharedStore, device_id: &str, ports: SonyPorts) -> Result<Connection, CommandError> {
     type C = OpenConnection;
     let target = load::<C>(store, device_id)?;
-    store.command::<C, _>(|store| {
-        store.connection().execute(
-            "UPDATE remote_devices SET last_opened_at = ?2 WHERE id = ?1;",
-            params![device_id, now()],
-        )?;
-        Ok(())
-    })?;
+    mark_opened::<C>(store, device_id)?;
     let can_wake = target.hardware_address.is_some() && target.secret.is_some();
     let open = SonyClient::new(&target.address, ports, None, Stage::Paired);
     match open.is_active() {
@@ -272,6 +300,16 @@ fn open_connection(store: &SharedStore, device_id: &str, ports: SonyPorts) -> Re
     Ok(Connection::Ready {
         keys: capabilities.supported_keys(),
         extras: Extras::of(&capabilities),
+    })
+}
+
+fn mark_opened<C: Command>(store: &SharedStore, device_id: &str) -> Result<(), CommandError> {
+    store.command::<C, _>(|store| {
+        store.connection().execute(
+            "UPDATE remote_devices SET last_opened_at = ?2 WHERE id = ?1;",
+            params![device_id, now()],
+        )?;
+        Ok(())
     })
 }
 

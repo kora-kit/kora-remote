@@ -5,6 +5,7 @@ use flutter_rust_bridge::frb;
 
 use crate::frb_generated::StreamSink;
 
+use crate::bridge::Bridge;
 use crate::compat::{self, CheckCompatibility, Compatibility, ListFamilies};
 use crate::content::{self, ChooseInput, Launch, LaunchApp, ListApps, ListInputs, SendText};
 use crate::control::{
@@ -96,6 +97,7 @@ pub struct RemoteIdentification {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RemoteChallenge {
     PreSharedKey,
+    AcceptOnDevice,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -453,10 +455,11 @@ pub struct RemoteEngine {
 
 fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> Result<(), CommandError> + 'static {
     move |bus, store| {
+        let bridge = Bridge::new(ports.bridge_approval, ports.bridge_port);
         devices::register(bus, store)?;
-        control::register(bus, store, ports)?;
-        hold::register(bus, store, ports)?;
-        content::register(bus, store, ports)?;
+        control::register(bus, store, ports, &bridge)?;
+        hold::register(bus, store, ports, &bridge)?;
+        content::register(bus, store, ports, &bridge)?;
         wake::register(bus, store, ports)?;
         discovery::register(bus, store, ports)?;
         layouts::register(bus, store)?;
@@ -506,6 +509,27 @@ impl RemoteEngine {
                 address,
                 stable_identity,
                 hardware_address,
+                port: None,
+            })?
+            .into())
+    }
+
+    pub fn add_bridge_device(
+        &self,
+        name: String,
+        family: String,
+        address: String,
+        port: u16,
+    ) -> Result<RemoteDevice, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(AddNetworkDevice {
+                name,
+                family,
+                address,
+                stable_identity: None,
+                hardware_address: None,
+                port: Some(port),
             })?
             .into())
     }
@@ -539,6 +563,7 @@ impl RemoteEngine {
     pub fn begin_pairing(&self, device_id: String) -> Result<RemoteChallenge, RemoteFailure> {
         match self.engine.dispatch(BeginPairing { device_id })? {
             Challenge::PreSharedKey => Ok(RemoteChallenge::PreSharedKey),
+            Challenge::AcceptOnDevice => Ok(RemoteChallenge::AcceptOnDevice),
         }
     }
 

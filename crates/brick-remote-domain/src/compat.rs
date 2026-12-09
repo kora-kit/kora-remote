@@ -1,5 +1,6 @@
 use brick_engine::{Command, CommandBus, CommandError};
 
+use crate::bridge::is_bridge;
 use crate::control::Extras;
 use crate::rejection::Rejection;
 use crate::sony::Capabilities;
@@ -24,9 +25,9 @@ impl Support {
 const FAMILIES: [(&str, Support); 6] = [
     ("sony-bravia", Support::Supported),
     ("lg-webos", Support::NotYet),
-    ("fire-tv", Support::NotYet),
-    ("android-tv", Support::NotYet),
-    ("google-tv", Support::NotYet),
+    ("fire-tv", Support::Supported),
+    ("android-tv", Support::Supported),
+    ("google-tv", Support::Supported),
     ("roku", Support::NotYet),
 ];
 
@@ -84,6 +85,8 @@ pub enum Step {
     TurnOnRemoteStart,
     TurnOnWakeFromNetwork,
     ImportCodeFile,
+    TurnOnDebugging,
+    AcceptOnDevice,
 }
 
 impl Step {
@@ -95,6 +98,8 @@ impl Step {
             Self::TurnOnRemoteStart => "turn_on_remote_start",
             Self::TurnOnWakeFromNetwork => "turn_on_wake_from_network",
             Self::ImportCodeFile => "import_code_file",
+            Self::TurnOnDebugging => "turn_on_debugging",
+            Self::AcceptOnDevice => "accept_on_device",
         }
     }
 }
@@ -105,6 +110,7 @@ pub enum Gap {
     HttpsOnlyModels,
     NotYetSupported,
     NoEmitter,
+    OlderAndroidNeedsComputer,
 }
 
 impl Gap {
@@ -114,6 +120,7 @@ impl Gap {
             Self::HttpsOnlyModels => "https_only_models",
             Self::NotYetSupported => "not_yet_supported",
             Self::NoEmitter => "no_emitter",
+            Self::OlderAndroidNeedsComputer => "older_android_needs_computer",
         }
     }
 }
@@ -200,6 +207,16 @@ fn check(command: CheckCompatibility) -> Result<Compatibility, CommandError> {
         }
     };
     Ok(match (support, command.has_emitter) {
+        (Some(Support::Supported), _) if is_bridge(&command.family) => answer(
+            Route::Network,
+            vec![Feature::Keys, Feature::Text, Feature::Apps],
+            vec![Step::SameNetwork, Step::TurnOnDebugging, Step::AcceptOnDevice],
+            if command.family == "fire-tv" {
+                Vec::new()
+            } else {
+                vec![Gap::OlderAndroidNeedsComputer]
+            },
+        ),
         (Some(Support::Supported), _) => answer(
             Route::Network,
             sony_features(),

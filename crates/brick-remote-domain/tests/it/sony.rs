@@ -30,6 +30,8 @@ pub(crate) fn ports(display: &SonyDisplay) -> SonyPorts {
         search_gap: Duration::from_millis(40),
         search_window: Duration::from_millis(300),
         sleep_minute: Duration::from_millis(200),
+        bridge_approval: Duration::from_secs(1),
+        bridge_port: None,
     }
 }
 

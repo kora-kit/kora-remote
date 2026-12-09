@@ -5,10 +5,13 @@ use brick_engine::{Command, CommandBus, CommandError, SharedStore, StorageError}
 use uuid::Uuid;
 
 use crate::address::{AddressRejection, normalize_hardware_address, normalize_local_address};
+use brick_remote_codec::adb;
+
+use crate::bridge::is_bridge;
 use crate::rejection::Rejection;
 
 pub const MAX_DEVICE_NAME_CHARS: usize = 60;
-pub const NETWORK_FAMILIES: [&str; 1] = ["sony-bravia"];
+pub const NETWORK_FAMILIES: [&str; 4] = ["sony-bravia", "fire-tv", "android-tv", "google-tv"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Transport {
@@ -32,6 +35,7 @@ pub struct AddNetworkDevice {
     pub address: String,
     pub stable_identity: Option<String>,
     pub hardware_address: Option<String>,
+    pub port: Option<u16>,
 }
 
 impl Command for AddNetworkDevice {
@@ -101,6 +105,12 @@ fn add_network_device(store: &SharedStore, command: AddNetworkDevice) -> Result<
             Some(normalize_hardware_address(raw).ok_or_else(|| Rejection::InvalidHardwareAddress.error::<C>())?)
         }
     };
+    let port = match (is_bridge(&command.family), command.port) {
+        (true, None) => Some(adb::DEFAULT_PORT),
+        (true, Some(port)) if (adb::MIN_PORT..=adb::MAX_PORT).contains(&port) => Some(port),
+        (false, None) => None,
+        _ => return Err(Rejection::InvalidAddress.error::<C>()),
+    };
     let stable_identity = command
         .stable_identity
         .map(|identity| identity.trim().to_owned())
@@ -110,7 +120,7 @@ fn add_network_device(store: &SharedStore, command: AddNetworkDevice) -> Result<
     let inserted = store.command::<C, _>(|store| {
         match store.connection().execute(
             "INSERT INTO remote_devices (id, name, transport, family, address, stable_identity, hardware_address, \
-             created_at, updated_at) VALUES (?1, ?2, 'network', ?3, ?4, ?5, ?6, ?7, ?7);",
+             created_at, updated_at, port) VALUES (?1, ?2, 'network', ?3, ?4, ?5, ?6, ?7, ?7, ?8);",
             params![
                 id,
                 name,
@@ -118,7 +128,8 @@ fn add_network_device(store: &SharedStore, command: AddNetworkDevice) -> Result<
                 address,
                 stable_identity,
                 hardware_address,
-                now
+                now,
+                port
             ],
         ) {
             Ok(_) => Ok(true),

@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use brick_engine::{Command, CommandBus, CommandError, SharedStore};
 use brick_remote_codec::sony::{self, Call, Failure, Listed, Rpc, Stage};
 
+use crate::bridge::{self, Bridge};
 use crate::control::{Target, load};
 use crate::rejection::Rejection;
 use crate::sony::{SonyClient, SonyPorts, rejection};
@@ -87,12 +88,29 @@ impl Listings {
     }
 }
 
-pub fn register(bus: &mut CommandBus, store: &SharedStore, ports: SonyPorts) -> Result<(), CommandError> {
+pub fn register(
+    bus: &mut CommandBus,
+    store: &SharedStore,
+    ports: SonyPorts,
+    bridge: &Bridge,
+) -> Result<(), CommandError> {
     let (apps, inputs) = (Listings::default(), Listings::default());
-    let s = store.clone();
-    bus.register(move |command: SendText| send_text(&s, &command, ports))?;
-    let (s, l) = (store.clone(), apps.clone());
+    let (s, b) = (store.clone(), bridge.clone());
+    bus.register(move |command: SendText| {
+        type C = SendText;
+        if let Some(target) = bridge::target::<C>(&s, &command.device_id)? {
+            let text = clean_text(&command.text).ok_or_else(|| Rejection::InvalidText.error::<C>())?;
+            return b.send_text::<C>(&s, &command.device_id, &target, &text);
+        }
+        send_text(&s, &command, ports)
+    })?;
+    let (s, l, b) = (store.clone(), apps.clone(), bridge.clone());
     bus.register(move |command: ListApps| {
+        if let Some(target) = bridge::target::<ListApps>(&s, &command.device_id)? {
+            let listed = b.apps::<ListApps>(&s, &command.device_id, &target)?;
+            l.remember(&command.device_id, &listed);
+            return Ok(listed);
+        }
         list::<ListApps>(
             &s,
             &l,
@@ -102,8 +120,18 @@ pub fn register(bus: &mut CommandBus, store: &SharedStore, ports: SonyPorts) -> 
             sony::applications,
         )
     })?;
-    let s = store.clone();
-    bus.register(move |command: LaunchApp| launch(&s, &apps, &command, ports))?;
+    let (s, b) = (store.clone(), bridge.clone());
+    bus.register(move |command: LaunchApp| {
+        type C = LaunchApp;
+        if let Some(target) = bridge::target::<C>(&s, &command.device_id)? {
+            if !apps.contains(&command.device_id, &command.reference) {
+                return Err(Rejection::NotListed.error::<C>());
+            }
+            b.launch::<C>(&s, &command.device_id, &target, &command.reference)?;
+            return Ok(Launch::Requested);
+        }
+        launch(&s, &apps, &command, ports)
+    })?;
     let (s, l) = (store.clone(), inputs.clone());
     bus.register(move |command: ListInputs| {
         list::<ListInputs>(&s, &l, &command.device_id, ports, Rpc::external_inputs(), sony::inputs)
