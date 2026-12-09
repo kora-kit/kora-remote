@@ -139,5 +139,75 @@
         "type": "int"
       }
     }
+  },
+  "devicesInfrared": "Infrared",
+  "devicesAddInfrared": "Add infrared device",
+  "irSetupTitle": "Infrared device",
+  "irChooseTitle": "Choose a code file",
+  "irChooseMessage": "Infrared devices are set up from a code file you provide in the Brick Remote code format. The app doesn't come with codes.",
+  "irChooseFile": "Choose file",
+  "irChooseAnother": "Choose another file",
+  "irFileTooLarge": "This file is larger than 1 MB, so it wasn't opened.",
+  "irFileNotReadable": "This file isn't a Brick Remote code file.",
+  "irFileNewer": "This file uses version {version} of the code format, which is newer than this app. Update Brick Remote to use it.",
+  "irFileInvalidCode": "Code {number} in this file has a problem with \"{field}\". Nothing was imported.",
+  "irFileInvalid": "This file has a problem with \"{field}\". Nothing was imported.",
+  "irSendableCount": "{sendable} of {total} keys can be sent from this phone.",
+  "irAlreadyPresent": "These codes were already imported, so the saved copy is used.",
+  "irTestTitle": "Try a key",
+  "irTestMessage": "Point the phone at the device and tap a key to send it once.",
+  "irTestSent": "{key} was sent. Infrared gets no reply, so check the device: did it respond?",
+  "irTestYes": "It responded",
+  "irTestNo": "Nothing happened",
+  "irTestResponded": "Good. Name the device and save it.",
+  "irTestNothing": "Try another key, point the phone straight at the device, or choose another code file.",
+  "irSave": "Save device",
+  "failureNoEmitter": "This phone has no infrared emitter.",
+  "failureNoSendableCodes": "This phone can't send any of the codes in this file.",
+  "failureCarrierOutOfRange": "This phone's emitter can't send this code's frequency.",
+  "failurePatternTooLong": "This code is too long to send.",
+  "failureUnsupportedProtocol": "This kind of code isn't supported yet.",
+  "failureEmitterUnavailable": "The infrared emitter isn't available right now.",
+  "failureTransmitFailed": "The phone couldn't send the infrared signal.",
+  "@irFileNewer": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "@irFileInvalidCode": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@irFileInvalid": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@irSendableCount": {
+    "placeholders": {
+      "sendable": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@irTestSent": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
   }
 }

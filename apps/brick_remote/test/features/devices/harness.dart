@@ -2,6 +2,9 @@ import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/data/memory_devices_repository.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
+import 'package:brick_remote/features/infrared/data/infrared_providers.dart';
+import 'package:brick_remote/features/infrared/data/memory_infrared_repository.dart';
+import 'package:brick_remote/features/infrared/domain/code_file_source.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_remote/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -17,16 +20,57 @@ const lounge = SavedDevice(
   address: '192.168.1.20',
 );
 
+final class Look {
+  const new({this.dark = false, this.textScale = 1, this.rtl = false});
+
+  final bool dark;
+  final double textScale;
+  final bool rtl;
+
+  @override
+  String toString() => [
+    if (dark) 'dark',
+    if (textScale != 1) 'text x$textScale',
+    if (rtl) 'right to left',
+  ].join(', ');
+}
+
+class FixedCodeFile implements CodeFileSource {
+  new([this.picked = const PickCancelled()]);
+
+  PickedCodeFile picked;
+
+  @override
+  Future<PickedCodeFile> pick() async => picked;
+}
+
 Future<void> pumpApp(
   WidgetTester tester,
-  MemoryDevicesRepository repository,
-) async {
+  MemoryDevicesRepository repository, {
+  MemoryInfraredRepository? infrared,
+  CodeFileSource? files,
+  Look look = const Look(),
+}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [devicesRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        devicesRepositoryProvider.overrideWithValue(repository),
+        infraredRepositoryProvider.overrideWithValue(
+          infrared ?? (MemoryInfraredRepository(repository)..emitter = false),
+        ),
+        codeFileSourceProvider.overrideWithValue(files ?? FixedCodeFile()),
+      ],
       child: Consumer(
         builder: (context, ref, _) => MaterialApp.router(
-          theme: BrickTheme.light(),
+          theme: look.dark ? BrickTheme.dark() : BrickTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(look.textScale)),
+            child: Directionality(
+              textDirection: look.rtl ? TextDirection.rtl : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: ref.watch(appRouterProvider),

@@ -23,6 +23,7 @@ class RemoteScreen extends ConsumerWidget {
     final provider = remoteControllerProvider(deviceId);
     final connection = ref.watch(provider);
     final paired = switch (connection) {
+      AsyncData(value: Ok(value: ConnectionReady(infrared: true))) => false,
       AsyncData(value: Ok(value: ConnectionNeedsPairing())) => false,
       AsyncData(value: Ok()) => true,
       _ => false,

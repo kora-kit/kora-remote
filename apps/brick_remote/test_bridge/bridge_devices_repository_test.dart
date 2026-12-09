@@ -2,7 +2,13 @@ import 'dart:io';
 
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/data/bridge_devices_repository.dart';
+import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
+import 'package:brick_remote/features/devices/domain/remote_key.dart';
+import 'package:brick_remote/features/infrared/data/bridge_infrared_repository.dart';
+import 'package:brick_remote/features/infrared/data/infrared_control.dart';
+import 'package:brick_remote/features/infrared/domain/code_set.dart';
+import 'package:brick_remote/features/infrared/domain/infrared_emitter.dart';
 import 'package:brick_remote/src/rust/api/engine.dart' show RemoteEngine;
 import 'package:brick_remote/src/rust/frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -23,6 +29,28 @@ DeviceFailureKind? _kindOf<T>(Result<T, DeviceFailure> result) =>
       _ => null,
     };
 
+class _RecordingEmitter implements InfraredEmitter {
+  final List<(int, List<int>)> sent = [];
+
+  @override
+  Future<List<CarrierRange>?> ranges() async => const [
+    CarrierRange(minHz: 30000, maxHz: 40000),
+  ];
+
+  @override
+  Future<bool> transmit(int carrierHz, List<int> pattern) async {
+    sent.add((carrierHz, pattern));
+    return true;
+  }
+}
+
+const _codeFile = '''
+{"format": "brick-remote-ircodes", "schema_version": 1, "name": "Fan",
+ "device_kind": "other", "source": "My own remote", "licence": "CC0-1.0",
+ "codes": [{"key": "power_toggle", "protocol": "nec", "address": 1, "command": 2},
+           {"key": "select", "protocol": "raw", "carrier_hz": 56000, "pattern": [500]}]}
+''';
+
 void main() {
   late Directory directory;
 
@@ -34,11 +62,14 @@ void main() {
 
   tearDown(() => directory.deleteSync(recursive: true));
 
+  Future<RemoteEngine> engine(int keyByte) => RemoteEngine.open(
+    databasePath: '${directory.path}/remote.db',
+    key: List.filled(32, keyByte),
+  );
+
   BridgeDevicesRepository repository(int keyByte) => BridgeDevicesRepository(
-    () => RemoteEngine.open(
-      databasePath: '${directory.path}/remote.db',
-      key: List.filled(32, keyByte),
-    ),
+    () => engine(keyByte),
+    InfraredControl(_RecordingEmitter()),
   );
 
   test('the encrypted store opens through the bridge and reopens', () async {
@@ -59,5 +90,44 @@ void main() {
   test('an unknown device is reported as not found', () async {
     final result = await repository(1).open('missing');
     expect(_kindOf(result), DeviceFailureKind.notFound);
+  });
+
+  test('an imported infrared device opens with its sendable keys and sends '
+      'a frame per press', () async {
+    final emitter = _RecordingEmitter();
+    final control = InfraredControl(emitter);
+    final shared = engine(1);
+    final infrared = BridgeInfraredRepository(() => shared, emitter, control);
+    final imported = await infrared.import(
+      Uint8List.fromList(_codeFile.codeUnits),
+    );
+    final codeSet = switch (imported) {
+      Ok(value: CodeSetImported(:final codeSet)) => codeSet,
+      _ => fail('import failed: $imported'),
+    };
+    final saved = await infrared.addDevice(name: 'Fan', codeSetId: codeSet.id);
+    final id = switch (saved) {
+      Ok(:final value) => value.id,
+      Err() => fail('save failed'),
+    };
+    final devices = BridgeDevicesRepository(() => shared, control);
+    final opened = await devices.open(id);
+    expect(
+      switch (opened) {
+        Ok(value: ConnectionReady(:final keys, infrared: true)) => keys,
+        _ => null,
+      },
+      {RemoteKey.powerToggle},
+    );
+    expect(
+      await devices.press(id, RemoteKey.powerToggle),
+      isA<Ok<void, DeviceFailure>>(),
+    );
+    expect(emitter.sent.single.$1, 38000);
+    expect(
+      _kindOf(await devices.press(id, RemoteKey.select)),
+      DeviceFailureKind.carrierOutOfRange,
+    );
+    expect(emitter.sent, hasLength(1));
   });
 }

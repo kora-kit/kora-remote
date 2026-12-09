@@ -54,4 +54,4 @@ final class DevicesRepositoryProvider
   }
 }
 
-String _$devicesRepositoryHash() => r'6f3adfc423eb4b661fc22589d6b1ab6835ecff22';
+String _$devicesRepositoryHash() => r'7cdc9686da359740d31c1d1a440310725e81cd55';

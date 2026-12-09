@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SavedDevice {
 
- String get id; String get name; String get address;
+ String get id; String get name; String? get address; bool get infrared;
 /// Create a copy of SavedDevice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SavedDeviceCopyWith<SavedDevice> get copyWith => _$SavedDeviceCopyWithImpl<Save
 @override
 bool operator ==(Object other) {
   final _this = this as SavedDevice;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedDevice&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.address, _this.address) || other.address == _this.address));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedDevice&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.infrared, _this.infrared) || other.infrared == _this.infrared));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SavedDevice;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.address);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.address,_this.infrared);
 }
 
 @override
 String toString() {
   final _this = this as SavedDevice;
-  return 'SavedDevice(id: ${_this.id}, name: ${_this.name}, address: ${_this.address})';
+  return 'SavedDevice(id: ${_this.id}, name: ${_this.name}, address: ${_this.address}, infrared: ${_this.infrared})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SavedDeviceCopyWith<$Res>  {
   factory $SavedDeviceCopyWith(SavedDevice value, $Res Function(SavedDevice) _then) = _$SavedDeviceCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String address
+ String id, String name, String? address, bool infrared
 });
 
 
@@ -68,12 +68,13 @@ class _$SavedDeviceCopyWithImpl<$Res>
 
 /// Create a copy of SavedDevice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? address = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? address = freezed,Object? infrared = null,}) {
   return _then(SavedDevice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,address: null == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
-as String,
+as String,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,infrared: null == infrared ? _self.infrared : infrared // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String address)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? address,  bool infrared)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SavedDevice() when $default != null:
-return $default(_that.id,_that.name,_that.address);case _:
+return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.id,_that.name,_that.address);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String address)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? address,  bool infrared)  $default,) {final _that = this;
 switch (_that) {
 case _SavedDevice():
-return $default(_that.id,_that.name,_that.address);case _:
+return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.id,_that.name,_that.address);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String address)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? address,  bool infrared)?  $default,) {final _that = this;
 switch (_that) {
 case _SavedDevice() when $default != null:
-return $default(_that.id,_that.name,_that.address);case _:
+return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
   return null;
 
 }
@@ -214,12 +215,13 @@ return $default(_that.id,_that.name,_that.address);case _:
 
 
 class _SavedDevice implements SavedDevice {
-  const _SavedDevice({required this.id, required this.name, required this.address});
+  const _SavedDevice({required this.id, required this.name, this.address, this.infrared = false});
   
 
 @override final  String id;
 @override final  String name;
-@override final  String address;
+@override final  String? address;
+@override@JsonKey() final  bool infrared;
 
 /// Create a copy of SavedDevice
 /// with the given fields replaced by the non-null parameter values.
@@ -231,18 +233,18 @@ _$SavedDeviceCopyWith<_SavedDevice> get copyWith => __$SavedDeviceCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SavedDevice&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.address, address) || other.address == address));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SavedDevice&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.address, address) || other.address == address)&&(identical(other.infrared, infrared) || other.infrared == infrared));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,address);
+    return Object.hash(runtimeType,id,name,address,infrared);
 }
 
 @override
 String toString() {
-    return 'SavedDevice(id: $id, name: $name, address: $address)';
+    return 'SavedDevice(id: $id, name: $name, address: $address, infrared: $infrared)';
 }
 
 
@@ -253,7 +255,7 @@ abstract mixin class _$SavedDeviceCopyWith<$Res> implements $SavedDeviceCopyWith
   factory _$SavedDeviceCopyWith(_SavedDevice value, $Res Function(_SavedDevice) _then) = __$SavedDeviceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String address
+ String id, String name, String? address, bool infrared
 });
 
 
@@ -270,12 +272,13 @@ class __$SavedDeviceCopyWithImpl<$Res>
 
 /// Create a copy of SavedDevice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? address = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? address = freezed,Object? infrared = null,}) {
   return _then(_SavedDevice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,address: null == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
-as String,
+as String,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,infrared: null == infrared ? _self.infrared : infrared // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

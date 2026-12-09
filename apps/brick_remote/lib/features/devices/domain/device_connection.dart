@@ -10,12 +10,14 @@ final class ConnectionReady extends DeviceConnection {
     this.text = false,
     this.apps = false,
     this.inputs = false,
+    this.infrared = false,
   });
 
   final Set<RemoteKey> keys;
   final bool text;
   final bool apps;
   final bool inputs;
+  final bool infrared;
 }
 
 final class ConnectionNeedsPairing extends DeviceConnection {

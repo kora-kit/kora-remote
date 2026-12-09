@@ -7,6 +7,7 @@ abstract class SavedDevice with _$SavedDevice {
   const factory({
     required String id,
     required String name,
-    required String address,
+    String? address,
+    @Default(false) bool infrared,
   }) = _SavedDevice;
 }

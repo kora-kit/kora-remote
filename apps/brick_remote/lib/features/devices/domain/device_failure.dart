@@ -25,6 +25,13 @@ enum DeviceFailureKind {
   noLocalNetwork,
   localNetworkDenied,
   multicastUnavailable,
+  noEmitter,
+  noSendableCodes,
+  carrierOutOfRange,
+  patternTooLong,
+  unsupportedProtocol,
+  emitterUnavailable,
+  transmitFailed,
 }
 
 sealed class DeviceFailure {

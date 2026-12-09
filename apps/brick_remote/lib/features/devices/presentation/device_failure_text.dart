@@ -3,12 +3,12 @@ import 'package:brick_remote/l10n/app_localizations.dart';
 
 extension DeviceFailureText on AppLocalizations {
   String deviceFailure(Object failure) => switch (failure) {
-    DeviceKnownFailure(:final kind) => _kind(kind),
+    DeviceKnownFailure(:final kind) => deviceFailureKind(kind),
     DeviceUnexpected(:final code) => failureUnexpected(code),
     _ => failureUnexpected('app'),
   };
 
-  String _kind(DeviceFailureKind kind) => switch (kind) {
+  String deviceFailureKind(DeviceFailureKind kind) => switch (kind) {
     DeviceFailureKind.locked => failureLocked,
     DeviceFailureKind.newerData => failureNewerData,
     DeviceFailureKind.invalidName => failureInvalidName,
@@ -35,5 +35,12 @@ extension DeviceFailureText on AppLocalizations {
     DeviceFailureKind.noLocalNetwork => failureNoLocalNetwork,
     DeviceFailureKind.localNetworkDenied => failureLocalNetworkDenied,
     DeviceFailureKind.multicastUnavailable => failureMulticastUnavailable,
+    DeviceFailureKind.noEmitter => failureNoEmitter,
+    DeviceFailureKind.noSendableCodes => failureNoSendableCodes,
+    DeviceFailureKind.carrierOutOfRange => failureCarrierOutOfRange,
+    DeviceFailureKind.patternTooLong => failurePatternTooLong,
+    DeviceFailureKind.unsupportedProtocol => failureUnsupportedProtocol,
+    DeviceFailureKind.emitterUnavailable => failureEmitterUnavailable,
+    DeviceFailureKind.transmitFailed => failureTransmitFailed,
   };
 }

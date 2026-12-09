@@ -1,4 +1,5 @@
 import 'package:brick_remote/app/result.dart';
+import 'package:brick_remote/features/devices/data/device_failure_codes.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/devices_repository.dart';
@@ -6,17 +7,30 @@ import 'package:brick_remote/features/devices/domain/discovery.dart';
 import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
+import 'package:brick_remote/features/infrared/data/infrared_control.dart';
 import 'package:brick_remote/src/rust/api/engine.dart' as rust;
 
 class BridgeDevicesRepository implements DevicesRepository {
-  const new(this._engine);
+  new(this._engine, this._infrared);
 
   final Future<rust.RemoteEngine> Function() _engine;
+  final InfraredControl _infrared;
+  final Map<String, String> _codeSets = {};
+
+  Future<String?> _codeSet(rust.RemoteEngine engine, String id) async {
+    if (_codeSets[id] case final known?) return known;
+    for (final device in await engine.listDevices()) {
+      if (device.irCodeSetId case final codeSet?) {
+        _codeSets[device.id] = codeSet;
+      }
+    }
+    return _codeSets[id];
+  }
 
   @override
   Future<Result<List<SavedDevice>, DeviceFailure>> list() => _run(
     (engine) async => [
-      for (final device in await engine.listDevices()) ?_saved(device),
+      for (final device in await engine.listDevices()) _saved(device),
     ],
   );
 
@@ -34,8 +48,7 @@ class BridgeDevicesRepository implements DevicesRepository {
       address: found.address,
       stableIdentity: stableIdentity,
     );
-    return _saved(device) ??
-        SavedDevice(id: device.id, name: device.name, address: found.address);
+    return _saved(device);
   });
 
   @override
@@ -79,29 +92,38 @@ class BridgeDevicesRepository implements DevicesRepository {
 
   @override
   Future<Result<DeviceConnection, DeviceFailure>> open(String id) => _run(
-    (engine) async => switch (await engine.openConnection(deviceId: id)) {
-      rust.RemoteConnection_Ready(
-        :final keys,
-        :final text,
-        :final apps,
-        :final inputs,
-      ) =>
-        ConnectionReady(
-          {for (final id in keys) ?RemoteKey.fromId(id)},
-          text: text,
-          apps: apps,
-          inputs: inputs,
-        ),
-      rust.RemoteConnection_NeedsPairing() => const ConnectionNeedsPairing(),
-      rust.RemoteConnection_ControlDisabled() =>
-        const ConnectionControlDisabled(),
-      rust.RemoteConnection_Asleep(:final canWake) => ConnectionAsleep(
-        canWake: canWake,
-      ),
-      rust.RemoteConnection_Unreachable(:final canWake) =>
-        ConnectionUnreachable(canWake: canWake),
+    (engine) async => switch (await _codeSet(engine, id)) {
+      final codeSet? => ConnectionReady({
+        for (final code in (await _infrared.show(engine, codeSet)).sendable)
+          code.key,
+      }, infrared: true),
+      null => _network(await engine.openConnection(deviceId: id)),
     },
   );
+
+  static DeviceConnection _network(rust.RemoteConnection connection) =>
+      switch (connection) {
+        rust.RemoteConnection_Ready(
+          :final keys,
+          :final text,
+          :final apps,
+          :final inputs,
+        ) =>
+          ConnectionReady(
+            {for (final id in keys) ?RemoteKey.fromId(id)},
+            text: text,
+            apps: apps,
+            inputs: inputs,
+          ),
+        rust.RemoteConnection_NeedsPairing() => const ConnectionNeedsPairing(),
+        rust.RemoteConnection_ControlDisabled() =>
+          const ConnectionControlDisabled(),
+        rust.RemoteConnection_Asleep(:final canWake) => ConnectionAsleep(
+          canWake: canWake,
+        ),
+        rust.RemoteConnection_Unreachable(:final canWake) =>
+          ConnectionUnreachable(canWake: canWake),
+      };
 
   @override
   Future<Result<void, DeviceFailure>> pair(String id, String secret) =>
@@ -112,20 +134,36 @@ class BridgeDevicesRepository implements DevicesRepository {
       _run((engine) => engine.forgetPairing(deviceId: id));
 
   @override
-  Future<Result<void, DeviceFailure>> press(String id, RemoteKey key) =>
-      _run((engine) => engine.pressKey(deviceId: id, key: key.id));
+  Future<Result<void, DeviceFailure>> press(String id, RemoteKey key) => _run(
+    (engine) async => switch (await _codeSet(engine, id)) {
+      final codeSet? => await _infrared.press(engine, codeSet, key),
+      null => await engine.pressKey(deviceId: id, key: key.id),
+    },
+  );
 
   @override
-  Future<Result<void, DeviceFailure>> hold(String id, RemoteKey key) =>
-      _run((engine) => engine.holdKey(deviceId: id, key: key.id));
+  Future<Result<void, DeviceFailure>> hold(String id, RemoteKey key) => _run(
+    (engine) async => switch (await _codeSet(engine, id)) {
+      final codeSet? => await _infrared.hold(engine, codeSet, key),
+      null => await engine.holdKey(deviceId: id, key: key.id),
+    },
+  );
 
   @override
-  Future<Result<void, DeviceFailure>> release(String id, RemoteKey key) =>
-      _run((engine) => engine.releaseKey(deviceId: id, key: key.id));
+  Future<Result<void, DeviceFailure>> release(String id, RemoteKey key) => _run(
+    (engine) async => switch (await _codeSet(engine, id)) {
+      final codeSet? => await _infrared.release(engine, codeSet),
+      null => await engine.releaseKey(deviceId: id, key: key.id),
+    },
+  );
 
   @override
-  Future<Result<void, DeviceFailure>> close(String id) =>
-      _run((engine) => engine.closeConnection(deviceId: id));
+  Future<Result<void, DeviceFailure>> close(String id) => _run(
+    (engine) async => switch (await _codeSet(engine, id)) {
+      final codeSet? => await _infrared.release(engine, codeSet),
+      null => await engine.closeConnection(deviceId: id),
+    },
+  );
 
   @override
   Future<Result<WakeOutcome, DeviceFailure>> wake(String id) => _run(
@@ -180,43 +218,10 @@ class BridgeDevicesRepository implements DevicesRepository {
     }
   }
 
-  static SavedDevice? _saved(rust.RemoteDevice device) {
-    final address = device.address;
-    if (address == null) return null;
-    return SavedDevice(id: device.id, name: device.name, address: address);
-  }
-}
-
-DeviceFailure toDeviceFailure(String code) {
-  final kind = switch (code) {
-    'storage.wrong_key' || 'storage.invalid_key' => DeviceFailureKind.locked,
-    'storage.database_newer' => DeviceFailureKind.newerData,
-    'remote.invalid_name' => DeviceFailureKind.invalidName,
-    'remote.invalid_address' => DeviceFailureKind.invalidAddress,
-    'remote.not_local_address' => DeviceFailureKind.notLocalAddress,
-    'remote.duplicate' => DeviceFailureKind.duplicate,
-    'remote.not_found' => DeviceFailureKind.notFound,
-    'remote.unreachable' => DeviceFailureKind.unreachable,
-    'remote.not_identified' => DeviceFailureKind.notIdentified,
-    'remote.invalid_secret' => DeviceFailureKind.invalidSecret,
-    'remote.wrong_secret' => DeviceFailureKind.wrongSecret,
-    'remote.control_disabled' => DeviceFailureKind.controlDisabled,
-    'remote.not_paired' => DeviceFailureKind.notPaired,
-    'remote.unsupported_key' ||
-    'remote.unsupported' => DeviceFailureKind.unsupportedKey,
-    'remote.asleep' => DeviceFailureKind.asleep,
-    'remote.timeout' => DeviceFailureKind.timeout,
-    'remote.rejected' => DeviceFailureKind.rejected,
-    'remote.no_text_field' => DeviceFailureKind.noTextField,
-    'remote.invalid_text' => DeviceFailureKind.invalidText,
-    'remote.launch_failed' => DeviceFailureKind.launchFailed,
-    'remote.not_listed' => DeviceFailureKind.notListed,
-    'remote.not_held' => DeviceFailureKind.notHeld,
-    'remote.no_hardware_address' => DeviceFailureKind.noHardwareAddress,
-    'remote.no_local_network' => DeviceFailureKind.noLocalNetwork,
-    'remote.local_network_denied' => DeviceFailureKind.localNetworkDenied,
-    'remote.multicast_unavailable' => DeviceFailureKind.multicastUnavailable,
-    _ => null,
-  };
-  return kind == null ? DeviceUnexpected(code) : DeviceKnownFailure(kind);
+  static SavedDevice _saved(rust.RemoteDevice device) => SavedDevice(
+    id: device.id,
+    name: device.name,
+    address: device.address,
+    infrared: device.irCodeSetId != null,
+  );
 }

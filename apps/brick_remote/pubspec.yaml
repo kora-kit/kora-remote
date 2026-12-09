@@ -12,6 +12,7 @@ dependencies:
     path: rust_builder
   brick_ui:
     path: ../../../brick-ui/packages/brick_ui
+  file_picker: ^13.6.0
   flutter:
     sdk: flutter
   flutter_localizations:

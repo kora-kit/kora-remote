@@ -5,6 +5,7 @@ import 'package:brick_remote/features/devices/presentation/device_failure_text.d
 import 'package:brick_remote/features/devices/presentation/devices_controller.dart';
 import 'package:brick_remote/features/devices/presentation/discovery_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/load_state.dart';
+import 'package:brick_remote/features/infrared/data/infrared_providers.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,13 @@ class DevicesScreen extends ConsumerWidget {
           variant: BrickButtonVariant.quiet,
           onPressed: () => AddDeviceSheet.show(context),
         ),
+        if (ref.watch(hasInfraredEmitterProvider).value ?? false)
+          BrickButton(
+            label: l10n.devicesAddInfrared,
+            icon: Icons.settings_remote_outlined,
+            variant: BrickButtonVariant.quiet,
+            onPressed: () => context.push(AppRoutes.infraredSetup),
+          ),
       ],
       primaryAction: BrickButton(
         label: l10n.devicesFind,
@@ -71,7 +79,7 @@ class _DeviceList extends ConsumerWidget {
         for (final device in devices)
           BrickListItem(
             title: device.name,
-            subtitle: device.address,
+            subtitle: device.address ?? l10n.devicesInfrared,
             icon: Icons.tv,
             onTap: () => context.push(AppRoutes.remote(device.id)),
             trailing: BrickButton(

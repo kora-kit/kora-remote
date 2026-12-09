@@ -379,4 +379,111 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get devicesInfrared => 'Infrared';
+
+  @override
+  String get devicesAddInfrared => 'Add infrared device';
+
+  @override
+  String get irSetupTitle => 'Infrared device';
+
+  @override
+  String get irChooseTitle => 'Choose a code file';
+
+  @override
+  String get irChooseMessage =>
+      'Infrared devices are set up from a code file you provide in the Brick Remote code format. The app doesn\'t come with codes.';
+
+  @override
+  String get irChooseFile => 'Choose file';
+
+  @override
+  String get irChooseAnother => 'Choose another file';
+
+  @override
+  String get irFileTooLarge =>
+      'This file is larger than 1 MB, so it wasn\'t opened.';
+
+  @override
+  String get irFileNotReadable => 'This file isn\'t a Brick Remote code file.';
+
+  @override
+  String irFileNewer(int version) {
+    return 'This file uses version $version of the code format, which is newer than this app. Update Brick Remote to use it.';
+  }
+
+  @override
+  String irFileInvalidCode(int number, String field) {
+    return 'Code $number in this file has a problem with \"$field\". Nothing was imported.';
+  }
+
+  @override
+  String irFileInvalid(String field) {
+    return 'This file has a problem with \"$field\". Nothing was imported.';
+  }
+
+  @override
+  String irSendableCount(int sendable, int total) {
+    return '$sendable of $total keys can be sent from this phone.';
+  }
+
+  @override
+  String get irAlreadyPresent =>
+      'These codes were already imported, so the saved copy is used.';
+
+  @override
+  String get irTestTitle => 'Try a key';
+
+  @override
+  String get irTestMessage =>
+      'Point the phone at the device and tap a key to send it once.';
+
+  @override
+  String irTestSent(String key) {
+    return '$key was sent. Infrared gets no reply, so check the device: did it respond?';
+  }
+
+  @override
+  String get irTestYes => 'It responded';
+
+  @override
+  String get irTestNo => 'Nothing happened';
+
+  @override
+  String get irTestResponded => 'Good. Name the device and save it.';
+
+  @override
+  String get irTestNothing =>
+      'Try another key, point the phone straight at the device, or choose another code file.';
+
+  @override
+  String get irSave => 'Save device';
+
+  @override
+  String get failureNoEmitter => 'This phone has no infrared emitter.';
+
+  @override
+  String get failureNoSendableCodes =>
+      'This phone can\'t send any of the codes in this file.';
+
+  @override
+  String get failureCarrierOutOfRange =>
+      'This phone\'s emitter can\'t send this code\'s frequency.';
+
+  @override
+  String get failurePatternTooLong => 'This code is too long to send.';
+
+  @override
+  String get failureUnsupportedProtocol =>
+      'This kind of code isn\'t supported yet.';
+
+  @override
+  String get failureEmitterUnavailable =>
+      'The infrared emitter isn\'t available right now.';
+
+  @override
+  String get failureTransmitFailed =>
+      'The phone couldn\'t send the infrared signal.';
 }

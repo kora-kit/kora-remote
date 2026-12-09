@@ -765,6 +765,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 other device found} other{{count} other devices found}}'**
   String discoveryOthers(int count);
+
+  /// No description provided for @devicesInfrared.
+  ///
+  /// In en, this message translates to:
+  /// **'Infrared'**
+  String get devicesInfrared;
+
+  /// No description provided for @devicesAddInfrared.
+  ///
+  /// In en, this message translates to:
+  /// **'Add infrared device'**
+  String get devicesAddInfrared;
+
+  /// No description provided for @irSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Infrared device'**
+  String get irSetupTitle;
+
+  /// No description provided for @irChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a code file'**
+  String get irChooseTitle;
+
+  /// No description provided for @irChooseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Infrared devices are set up from a code file you provide in the Brick Remote code format. The app doesn\'t come with codes.'**
+  String get irChooseMessage;
+
+  /// No description provided for @irChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get irChooseFile;
+
+  /// No description provided for @irChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get irChooseAnother;
+
+  /// No description provided for @irFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 1 MB, so it wasn\'t opened.'**
+  String get irFileTooLarge;
+
+  /// No description provided for @irFileNotReadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a Brick Remote code file.'**
+  String get irFileNotReadable;
+
+  /// No description provided for @irFileNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This file uses version {version} of the code format, which is newer than this app. Update Brick Remote to use it.'**
+  String irFileNewer(int version);
+
+  /// No description provided for @irFileInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {number} in this file has a problem with \"{field}\". Nothing was imported.'**
+  String irFileInvalidCode(int number, String field);
+
+  /// No description provided for @irFileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has a problem with \"{field}\". Nothing was imported.'**
+  String irFileInvalid(String field);
+
+  /// No description provided for @irSendableCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{sendable} of {total} keys can be sent from this phone.'**
+  String irSendableCount(int sendable, int total);
+
+  /// No description provided for @irAlreadyPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'These codes were already imported, so the saved copy is used.'**
+  String get irAlreadyPresent;
+
+  /// No description provided for @irTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a key'**
+  String get irTestTitle;
+
+  /// No description provided for @irTestMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the phone at the device and tap a key to send it once.'**
+  String get irTestMessage;
+
+  /// No description provided for @irTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} was sent. Infrared gets no reply, so check the device: did it respond?'**
+  String irTestSent(String key);
+
+  /// No description provided for @irTestYes.
+  ///
+  /// In en, this message translates to:
+  /// **'It responded'**
+  String get irTestYes;
+
+  /// No description provided for @irTestNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing happened'**
+  String get irTestNo;
+
+  /// No description provided for @irTestResponded.
+  ///
+  /// In en, this message translates to:
+  /// **'Good. Name the device and save it.'**
+  String get irTestResponded;
+
+  /// No description provided for @irTestNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another key, point the phone straight at the device, or choose another code file.'**
+  String get irTestNothing;
+
+  /// No description provided for @irSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save device'**
+  String get irSave;
+
+  /// No description provided for @failureNoEmitter.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no infrared emitter.'**
+  String get failureNoEmitter;
+
+  /// No description provided for @failureNoSendableCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t send any of the codes in this file.'**
+  String get failureNoSendableCodes;
+
+  /// No description provided for @failureCarrierOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s emitter can\'t send this code\'s frequency.'**
+  String get failureCarrierOutOfRange;
+
+  /// No description provided for @failurePatternTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is too long to send.'**
+  String get failurePatternTooLong;
+
+  /// No description provided for @failureUnsupportedProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of code isn\'t supported yet.'**
+  String get failureUnsupportedProtocol;
+
+  /// No description provided for @failureEmitterUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The infrared emitter isn\'t available right now.'**
+  String get failureEmitterUnavailable;
+
+  /// No description provided for @failureTransmitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone couldn\'t send the infrared signal.'**
+  String get failureTransmitFailed;
 }
 
 class _AppLocalizationsDelegate
