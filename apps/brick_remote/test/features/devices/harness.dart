@@ -2,6 +2,8 @@ import 'package:brick_remote/app/clock_provider.dart';
 import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/compatibility/data/compatibility_providers.dart';
 import 'package:brick_remote/features/compatibility/data/memory_compatibility_repository.dart';
+import 'package:brick_remote/features/controls/data/controls_providers.dart';
+import 'package:brick_remote/features/controls/data/memory_control_surface.dart';
 import 'package:brick_remote/features/data/data/data_providers.dart';
 import 'package:brick_remote/features/data/data/memory_user_data_repository.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
@@ -66,6 +68,7 @@ Future<void> pumpApp(
   MemoryDataFileStore? dataFiles,
   MemorySleepTimerRepository? sleep,
   MemoryScreenAwake? awake,
+  MemoryControlSurface? controls,
   Look look = const Look(),
 }) async {
   final timers = sleep ?? MemorySleepTimerRepository();
@@ -80,6 +83,9 @@ Future<void> pumpApp(
         localNetworkProvider.overrideWithValue(network ?? MemoryLocalNetwork()),
         sleepTimerRepositoryProvider.overrideWithValue(timers),
         screenAwakeProvider.overrideWithValue(awake ?? MemoryScreenAwake()),
+        controlSurfaceProvider.overrideWithValue(
+          controls ?? MemoryControlSurface(),
+        ),
         clockProvider.overrideWithValue(() => timers.now),
         userDataRepositoryProvider.overrideWithValue(
           userData ?? MemoryUserDataRepository(),

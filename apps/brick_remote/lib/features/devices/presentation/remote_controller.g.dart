@@ -54,7 +54,7 @@ final class RemoteControllerProvider
   }
 }
 
-String _$remoteControllerHash() => r'2422cacec387844abfb2c4554264ae194e12a646';
+String _$remoteControllerHash() => r'165ab2a24d0207ce5daf81ac2759dbc778fbc5e1';
 
 final class RemoteControllerFamily extends $Family
     with

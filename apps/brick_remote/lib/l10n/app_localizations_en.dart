@@ -1086,4 +1086,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kindMediaPlayer => 'Media player';
+
+  @override
+  String get controlNoDevice => 'Open Brick Remote and use a device';
+
+  @override
+  String get controlKeyMissing =>
+      'This device has no such key. Open the app to check.';
 }

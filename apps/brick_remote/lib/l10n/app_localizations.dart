@@ -1935,6 +1935,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Media player'**
   String get kindMediaPlayer;
+
+  /// No description provided for @controlNoDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Brick Remote and use a device'**
+  String get controlNoDevice;
+
+  /// No description provided for @controlKeyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no such key. Open the app to check.'**
+  String get controlKeyMissing;
 }
 
 class _AppLocalizationsDelegate

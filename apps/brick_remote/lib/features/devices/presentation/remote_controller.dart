@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:brick_remote/app/foreground.dart';
 import 'package:brick_remote/app/result.dart';
+import 'package:brick_remote/features/controls/presentation/outside_controls.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
@@ -39,7 +40,11 @@ class RemoteController extends _$RemoteController {
       ..listen(appForegroundProvider, (before, now) {
         if (now && before == false) _returned();
       });
-    return await _explain(await repository.open(deviceId));
+    final opened = await _explain(await repository.open(deviceId));
+    if (opened case Ok(value: final ConnectionReady ready)) {
+      unawaited(ref.read(outsideControlsProvider).showDevice(deviceId, ready));
+    }
+    return opened;
   }
 
   Future<_Opened> _explain(_Opened result) async {

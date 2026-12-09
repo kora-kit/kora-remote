@@ -1,4 +1,5 @@
 import 'package:brick_remote/app/result.dart';
+import 'package:brick_remote/features/controls/presentation/outside_controls.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/domain/bridge_family.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
@@ -42,6 +43,7 @@ class DevicesController extends _$DevicesController {
   Future<DeviceFailure?> remove(String id) async {
     final result = await ref.read(devicesRepositoryProvider).remove(id);
     await reload();
+    await ref.read(outsideControlsProvider).refresh();
     return switch (result) {
       Ok() => null,
       Err(:final failure) => failure,

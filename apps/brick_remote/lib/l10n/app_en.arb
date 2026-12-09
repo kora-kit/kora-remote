@@ -473,5 +473,7 @@
   "kindProjector": "Projector",
   "kindSound": "Sound system",
   "kindSetTop": "Set-top box",
-  "kindMediaPlayer": "Media player"
+  "kindMediaPlayer": "Media player",
+  "controlNoDevice": "Open Brick Remote and use a device",
+  "controlKeyMissing": "This device has no such key. Open the app to check."
 }
