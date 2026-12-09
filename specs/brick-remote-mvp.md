@@ -11,8 +11,9 @@ This is the umbrella spec. Detailed behaviour lives in companion specs, which wi
 | `discovery-ssdp-mdns.md` | Finding devices on the local network, answer parsing, de-duplication, timeouts, permissions |
 | `protocol-sony-ip.md` | Sony BRAVIA control over IP, from Sony's public pages only |
 | `infrared.md` | Infrared code sets, encodings, timing limits, sending on Android, number-code import, the bundled code subset and the code finder |
+| `protocol-adb.md` | Fire TV, Android TV and Google TV over the debugging bridge (M8) |
 
-Companion specs still to be written in M0, each from first-party public documents only: `protocol-adb.md` (milestone M8, after the licence check in section 9), `wake-on-lan.md` (B9) and the number-code format section of `infrared.md` (after the source check in section 9). Until a companion spec exists, its feature MUST NOT be implemented.
+A companion spec still to be written in M0 from first-party public documents only: `wake-on-lan.md`, for waking families other than Sony (Sony's waking is in `protocol-sony-ip.md` B7). Until a companion spec exists, its feature MUST NOT be implemented, and parts a spec marks as open MUST NOT be built.
 
 There is no Roku spec. Roku support waits for the owner's ruling on Roku's wording about third-party control. Samsung, Vizio, Hisense's own system, newer Philips sets and Panasonic stay blocked because their remote-control protocols have no first-party public documentation; infrared on Android is their fallback. Samsung's documented route needs the maker's cloud and stays out (principle 1). Android TV, Google TV and Fire TV are blocked for their usual remote protocols, but come in at M8 through the debugging bridge their makers document publicly (B13). LG webOS is milestone M7 with its own spec.
 
@@ -135,7 +136,15 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 3. A press from such a control sends through the same commands as the remote screen, with the same failures. A failure is shown in the control or as a short notice, never as success.
 4. On the lock screen, the device's name is replaced by a neutral label unless the user turns names on. The control never shows pairing state, addresses or app lists.
 5. Removing the device removes or disables its controls; they then say so and open the app when tapped.
-6. Whether each platform lets such a control send a local-network or infrared command without opening the app is an M0 check (section 9). Where it cannot, the control opens the remote screen instead and the setup says so.
+6. Platform check, 2026-12-09, from Apple's and Android's public documentation (Sources):
+   - Android home-screen control: a button can run the app's code without opening it. The work must finish within about 10 seconds and the app MUST NOT start a foreground service from it; one press fits.
+   - Android quick-settings control: tapping runs the app's code. While the phone is locked, the control sends only power toggle, volume up, volume down, mute and play-pause; any other action asks the user to unlock first through the platform's unlock-and-run.
+   - Android lock-screen control: not offered. The platform documents read do not describe lock-screen widgets for phones.
+   - iOS home-screen and lock-screen widgets (iOS 17 or later): a button's action runs in the widget's own process without opening the app. Buttons do nothing while the phone is locked, so lock-screen widgets work only after unlock; the control says so.
+   - iOS Control Center, Lock Screen and Action button controls (iOS 18 or later): they act without opening the app. Where their action runs is not stated in the pages read; M6 MUST confirm it on a real phone before shipping them.
+   - iOS local network: app extensions share the app's local-network permission, and the permission text belongs in the app, not the extension. A control used before the user has answered the app's permission prompt fails with "local network permission needed" and opens the app.
+   - Infrared from a control: Android only, as everywhere.
+   - The engine and the encrypted database must be reachable from the control's process (a shared app container and keystore access on iOS). If the database cannot be opened while the phone is locked, the control asks the user to unlock.
 
 ### W10. Set up a streaming device through the debugging bridge (M8)
 
@@ -160,7 +169,10 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 2. When the time is up, the app sends power off, or power toggle when the device has no separate power off and its state shows it is on. It sends nothing if the device's state shows it is already off.
 3. The timer shows the time left on the remote screen and can be cancelled or changed at any time.
 4. A timer belongs to one device. Removing the device cancels it. Setting a new one replaces the old one.
-5. Whether each platform lets the app send the command while it is in the background or the phone is locked is an M0 check (section 9). Where it cannot be guaranteed, setting the timer says so and the result is reported honestly: sent, failed, or not sent because the app could not run.
+5. Platform check, 2026-12-09, from Apple's and Android's public documentation (Sources):
+   - Android: the timer uses an exact alarm. That needs the user's permission under "Alarms & reminders", which is off by default on Android 13 or later. The app explains why and opens that setting when the user sets their first timer. Without it, the timer runs only while the remote screen stays open, and setting it says so. Inexact alarms MUST NOT be used, since they may fire up to an hour late or not at all in deep sleep.
+   - iOS: no public way exists to run code at a chosen time while the app is in the background or the phone is locked. The timer runs only while the remote screen is open in the foreground. While a timer runs, the app keeps the screen awake and says so; if the user leaves the app, the timer ends without sending and the app reports that when reopened.
+   - Either platform: the result is reported honestly: sent, failed, or not sent because the app could not run.
 
 ## 5. Behaviours
 
@@ -256,7 +268,7 @@ Owner ruling on 2026-12-09: everything that exists is free. The lifetime unlock 
 
 ### B13. Debugging bridge (M8)
 
-1. The behaviour, messages and limits come from `protocol-adb.md`, written in M0 from the makers' public pages after the licence check in section 9. Until it exists, this route MUST NOT be built.
+1. The behaviour, messages and limits come from `protocol-adb.md`. Parts that spec marks as open MUST NOT be built.
 2. The route offers keys, text and app launch where the protocol spec describes them; nothing else is sent to the device.
 3. The phone uses one key pair per install for this route. The private key is a pairing secret (B6): stored only in the encrypted database, never shown, logged or exported. Forgetting pairing for the last device that uses it deletes it.
 4. The app MUST NOT install, uninstall or change anything on the device, and MUST NOT run any command other than those the protocol spec lists for keys, text and app launch.
@@ -366,13 +378,10 @@ Run against a simulated device per protocol, written by us from the public docum
 ## 9. Open questions for the owner
 
 1. The first schema (section 7) is not yet approved. The new entities (outside_control, bridge_key, and the layout fields) are proposals too.
-2. M0 check: the licence of the AOSP pages that describe the debugging-bridge protocol. An observer MUST NOT read them for a spec until the licence is confirmed to allow it; the Amazon page on connecting over the network was cited by the audit and is read first.
-3. M0 check: the licence of the bundled infrared code subset (CC0, checked file by file), see `infrared.md` section 8.
-4. M0 check: a public, non-copyleft description of the number-code (Pronto hex) format, see `infrared.md` section 8.
-5. M0 check: whether Android and iOS let a home-screen, lock-screen or quick-settings control send a command without opening the app (W9.6), from the platforms' public documentation.
-6. M0 check: whether Android and iOS let the app send the sleep timer's power command while in the background or locked (W12.5), from the platforms' public documentation.
+2. Debugging bridge: the AOSP adb pages are Apache-2.0 and were read on 2026-12-09; `protocol-adb.md` is written. Three facts the pages do not give (the signature scheme and key encoding, code pairing, and the key and text commands) need the owner's leave to read Apache-2.0 platform source; see `protocol-adb.md` section 8.
+3. Bundled infrared subset: no library passed the CC0 check on 2026-12-09. The owner is asked to approve building our own CC0 set from makers' published codes; see `infrared.md` section 8 item 2.
 
-Answered on 2026-12-09: the compatibility check (W11) and the sleep timer (W12) are added, as the owner asked for all features and the top-ranked new ideas. Everything is free for now and M6 ships no purchase flow (B8).
+Answered on 2026-12-09: number-code import is unblocked (`infrared.md` B8); the platform checks for controls outside the app (W9.6) and the sleep timer (W12.5) are done. The compatibility check (W11) and the sleep timer (W12) are added, as the owner asked for all features and the top-ranked new ideas. Everything is free for now and M6 ships no purchase flow (B8).
 
 Answered by the owner on 2026-12-08: wake from sleep is in the MVP (B9); IPv6 is later; the last-used device opens at launch (B10). The free and paid proposal of that date was replaced by the owner on 2026-12-09 (B8).
 
@@ -387,4 +396,14 @@ Answered by the owner on 2026-12-08: wake from sleep is in the MVP (B9); IPv6 is
 | Brick rival feature audit, sections C and E (eight decisions approved by the owner) | https://claude.ai/artifact/SSta4n8AnKSvnkefDQsaYP | 2026-12-09 |
 | Owner approval of all eight audit decisions | owner message in the project thread | 2026-12-09 |
 | Owner ruling that everything is free for now | owner message in the project chat | 2026-12-09 |
-| Amazon, Connect to Fire TV through ADB (cited by the audit; not yet read for a spec) | https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device.html | 2026-12-09 |
+| Amazon, Connect to Fire TV through ADB | https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device.html | 2026-12-09 |
+| Android, app widgets overview and app widgets | https://developer.android.com/develop/ui/views/appwidgets/overview, https://developer.android.com/develop/ui/views/appwidgets | 2026-12-09 |
+| Android, broadcasts | https://developer.android.com/guide/components/broadcasts | 2026-12-09 |
+| Android, TileService reference | https://developer.android.com/reference/android/service/quicksettings/TileService | 2026-12-09 |
+| Android, exact alarm changes and scheduling alarms | https://developer.android.com/about/versions/14/changes/schedule-exact-alarms, https://developer.android.com/develop/background-work/services/alarms/schedule | 2026-12-09 |
+| Android, foreground service types and background start limits | https://developer.android.com/develop/background-work/services/fgs/service-types, https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start | 2026-12-09 |
+| Apple, adding interactivity to widgets | https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities | 2026-12-09 |
+| Apple, ControlWidget | https://developer.apple.com/documentation/swiftui/controlwidget | 2026-12-09 |
+| Apple, TN3179 Understanding local network privacy | https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy | 2026-12-09 |
+| Apple, choosing background strategies, and BGTaskScheduler | https://developer.apple.com/documentation/backgroundtasks/choosing-background-strategies-for-your-app, https://developer.apple.com/documentation/backgroundtasks/bgtaskscheduler | 2026-12-09 |
+| Apple, AppIntent and OpenIntent | https://developer.apple.com/documentation/appintents/appintent, https://developer.apple.com/documentation/appintents/openintent | 2026-12-09 |

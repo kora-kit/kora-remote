@@ -10,8 +10,8 @@ In: detecting an emitter, importing code sets the user provides in our own open 
 
 Also in, added on 2026-12-09 for milestone M5:
 
-- Number-code import: codes written in the widely published Pronto hex form, inside our own file format (B2.2) or pasted one key at a time (W4). The format's rules are written into B8 in M0 from a public, non-copyleft description of it (section 8). Until B8 is written, this MUST NOT be built.
-- A bundled code subset: a small set of code sets taken only from files released under CC0, each checked file by file (section 8). It replaces plan decision 12's "no bundled database" for these files only. Until the check passes, nothing is bundled.
+- Number-code import: codes written in the widely published Pronto hex form, inside our own file format (B2.2) or pasted one key at a time (W4). The format's rules are in B8, written on 2026-12-09 from public, non-copyleft descriptions (section 8).
+- A bundled code subset: a small set of code sets released under CC0, each checked file by file (section 8). It replaces plan decision 12's "no bundled database" for these files only. The check on 2026-12-09 found no library that passes, so nothing is bundled until the owner answers section 8 item 2.
 - A code finder that walks the user through the bundled sets for a device kind with test presses (W3). It exists only once the bundled subset does.
 
 Out: learning codes from a remote (phones have no receiver), a downloaded or full-size code database, codes for air conditioners, file formats with no non-copyleft public description (including the file format of a widely sold infrared and radio multitool, which stays blocked), other foreign file formats, encodings other than those below (Sony's own infrared format and RC-6 wait for a public first-party description; devices that use them work through raw codes until then), and iPhones, which have no emitter.
@@ -79,7 +79,7 @@ Failures: no emitter (option hidden), file invalid or too large, file from a new
    - `rc5`: `address` 0 to 31, `command` 0 to 127
    - `raw`: `carrier_hz` 20000 to 60000 and `pattern`, 1 to 512 positive integers in microseconds, each at most 100000, starting with on, with a total under 2 seconds
    - `pronto` (added 2026-12-09): `pronto`, a string of four-hex-digit words separated by single spaces, at most 516 words, read as in B8. Its result must meet the `raw` limits above
-   A file that uses `pronto` keeps `schema_version` 1 only if B8 is written before the first release; otherwise it is `schema_version` 2.
+   A file that uses `pronto` is still `schema_version` 1, since no release has shipped the format without it.
 3. A key may appear once per set. Unknown keys, unknown protocols, out-of-range numbers or extra fields MUST make the whole file fail with a message naming the first problem; nothing is imported from a failed file.
 4. A file with a higher `schema_version` than the app knows is refused with a message naming that version.
 5. The same file imported twice is one code set; the second import is reported as already present.
@@ -134,8 +134,20 @@ All durations are in microseconds. Each encoder MUST produce a pattern whose dec
 
 ### B8. Number codes
 
-1. Placeholder. Written in M0 from a public, non-copyleft description of the Pronto hex form (section 8). It will define how the words give the carrier and the on and off durations, which kinds of code are accepted, and how the repeat part is used for holding.
-2. Until then `remote.ir.pronto_parse` and the `pronto` protocol return "unsupported protocol".
+Written on 2026-12-09 from two public descriptions of the form (Sources); neither is copyleft source code, and no code from them was used.
+
+1. A number code is a list of 16-bit words, each written as exactly four hexadecimal digits, separated by single spaces. Leading and trailing spaces are ignored; anything else fails with "invalid code" and the position of the first bad word.
+2. Word 0 is the kind. Word 1 is the carrier divider. Word 2 is the number of on and off pairs in the once part, word 3 the number in the repeat part. Pairs follow, once part first, each as an on count then an off count.
+3. Accepted kinds:
+   - `0000`, a modulated raw code: accepted.
+   - `5000`, the short form of RC-5: words 1 to 3 are `0000 0000 0001`, word 4 is the address (0 to 31) and word 5 the command (0 to 127). It becomes an `rc5` code (B2.2, B4 RC-5) and follows its sendability rules.
+   - `0100` (unmodulated), `5001`, `6000`, `6001` and every other kind fail with "unsupported protocol", since the emitter needs a carrier and the other encodings have no first-party description yet.
+4. For kind `0000`: the carrier in hertz is 4,145,146 divided by word 1, rounded to the nearest hertz. Word 1 MUST be non-zero. Each on or off count is a number of carrier periods; its duration in microseconds is the count times word 1 times 0.241246, rounded to the nearest microsecond. Every count MUST be non-zero.
+5. The number of words MUST equal 4 plus twice the sum of words 2 and 3, and words 2 and 3 MUST each be at most 256 and not both zero. A code has at most 516 words.
+6. Press: the once part is sent. If the once part is empty, the repeat part is sent once.
+7. Hold: the once part is sent, then the repeat part repeatedly, each repeat starting when the previous one ends, until release or the hold cap (B5). If the repeat part is empty, holding behaves like a `raw` code (B4 Raw).
+8. The result of each send MUST meet the `raw` limits of B2.2 (carrier 20,000 to 60,000 hertz, at most 512 durations, total under 2 seconds) and the emitter's ranges (B3); otherwise the code is kept and shown as unsendable with its reason.
+9. Both descriptions give the time base as a measured value (about 0.241246 microseconds); B6's 25 percent tolerance covers the rounding.
 
 ## 5. Commands
 
@@ -174,8 +186,8 @@ Run against a simulated emitter that records each call and reports ranges set by
 ## 8. Open questions for the owner
 
 1. The NEC and RC-5 figures in B4 still need checking against the Vishay document, which this session could not open.
-2. M0 check for the bundled subset: which public code library it comes from, and that each chosen file is CC0, checked file by file, with provenance in `ATTRIBUTION.md` (rules 13 and 66). The library's other files are not read for any spec. Until this passes, W3 and B7 are not built.
-3. M0 check for number codes: a public description of the Pronto hex form whose licence lets an observer read it and that is not copyleft source. Until it is found and B8 is written, W4 and the `pronto` protocol are not built.
+2. Bundled subset, checked on 2026-12-09: no public code library passes a file-by-file CC0 check, so W3 and B7 stay blocked. The largest library that states CC0 covers only contributions after a certain commit, does not say where codes came from, and stores codes in a format whose only public description lives in a GPL-3.0 project, so a file's CC0 status cannot be proven. The most widely used other library has its own licence with notice, permission and free-copy conditions, which is not on the allowlist. Others found state no licence. Proposal for the owner: build our own small set from codes that device makers publish in their own manuals and service documents (protocol, address and command are facts), release it as CC0 under our name with each code's source recorded, and unblock W3 with that set. Approve?
+3. Number codes, checked on 2026-12-09: two public descriptions were found and read (Sources). One page states no licence; the other is "all rights reserved". Both are prose descriptions, not code, and B8 restates the format in our own words, so the owner's condition (a public, non-copyleft description) is met. B8 and W4 are unblocked. Kinds other than those in B8.3 stay unsupported.
 
 Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's infrared format and RC-6 wait for a public first-party source, with raw codes until then; no archived or unofficial sources. Changed by the owner on 2026-12-09: number-code (Pronto hex) import is allowed now, from a public non-copyleft description (B8), and a vetted CC0 subset may be bundled after its licence check.
 
@@ -188,3 +200,6 @@ Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's in
 | Brick apps plan, section C (decision 12: no bundled database) | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
 | Owner answers to the first draft's open questions | owner interview, relayed 2026-12-08 | 2026-12-09 |
 | Brick rival feature audit, decision 8 (approved by the owner) | https://claude.ai/artifact/SSta4n8AnKSvnkefDQsaYP | 2026-12-09 |
+| JP1 Remotes wiki, Pronto IR Formats (no licence stated) | https://hifi-remote.com/wiki/index.php/Pronto_IR_Formats | 2026-12-09 |
+| Barry Gordon, Pronto IR format, Remote Central (all rights reserved; facts only restated) | https://www.remotecentral.com/features/irdisp1.htm | 2026-12-09 |
+| Licence pages checked for the bundled subset, not used for codes | https://github.com/UberGuidoZ/Flipper-IRDB and https://github.com/probonopd/irdb | 2026-12-09 |
