@@ -37,9 +37,11 @@ pub enum Rejection {
     UnsupportedProtocol,
     EmitterUnavailable,
     InvalidLayout,
+    InvalidTime,
+    NoTimer,
 }
 
-const ALL: [Rejection; 35] = [
+const ALL: [Rejection; 37] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
@@ -75,6 +77,8 @@ const ALL: [Rejection; 35] = [
     Rejection::UnsupportedProtocol,
     Rejection::EmitterUnavailable,
     Rejection::InvalidLayout,
+    Rejection::InvalidTime,
+    Rejection::NoTimer,
 ];
 
 impl Rejection {
@@ -115,6 +119,8 @@ impl Rejection {
             Self::UnsupportedProtocol => "remote.unsupported_protocol",
             Self::EmitterUnavailable => "remote.emitter_unavailable",
             Self::InvalidLayout => "remote.invalid_layout",
+            Self::InvalidTime => "remote.invalid_time",
+            Self::NoTimer => "remote.no_timer",
         }
     }
 
@@ -137,6 +143,8 @@ impl Rejection {
                 | Self::InvalidText
                 | Self::NotListed
                 | Self::InvalidLayout
+                | Self::InvalidTime
+                | Self::NoTimer
         )
     }
 

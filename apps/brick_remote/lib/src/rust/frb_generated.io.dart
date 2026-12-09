@@ -181,6 +181,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteListed dco_decode_remote_listed(dynamic raw);
 
   @protected
+  RemoteSleep dco_decode_remote_sleep(dynamic raw);
+
+  @protected
   RemoteWake dco_decode_remote_wake(dynamic raw);
 
   @protected
@@ -378,6 +381,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteListed sse_decode_remote_listed(SseDeserializer deserializer);
+
+  @protected
+  RemoteSleep sse_decode_remote_sleep(SseDeserializer deserializer);
 
   @protected
   RemoteWake sse_decode_remote_wake(SseDeserializer deserializer);
@@ -624,6 +630,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_remote_listed(RemoteListed self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_remote_sleep(RemoteSleep self, SseSerializer serializer);
 
   @protected
   void sse_encode_remote_wake(RemoteWake self, SseSerializer serializer);

@@ -23,6 +23,7 @@ mod layouts;
 mod frb_generated;
 mod rejection;
 mod schema;
+mod sleep;
 mod sony;
 mod wake;
 

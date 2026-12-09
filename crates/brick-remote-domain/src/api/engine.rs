@@ -22,6 +22,9 @@ use crate::infrared::{
 use crate::layouts::{self, Layout, ResetLayout, SaveLayout, ShowLayout};
 use crate::rejection::Rejection;
 use crate::schema::REMOTE_SCHEMA;
+use crate::sleep::{
+    self, CancelSleepTimer, DismissSleepOutcome, SetSleepTimer, ShowSleepTimer, SleepOutcome, SleepStatus,
+};
 pub use crate::sony::SonyPorts;
 use crate::wake::{self, Wake, WakeDevice};
 use brick_remote_codec::ir::{CarrierRange, Frame, Unsendable};
@@ -375,6 +378,29 @@ impl From<DataImport> for RemoteDataImport {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RemoteSleep {
+    None,
+    Running { ends_at_ms: i64 },
+    Sent,
+    AlreadyOff,
+    AppClosed,
+    Failed { code: String },
+}
+
+impl From<SleepStatus> for RemoteSleep {
+    fn from(status: SleepStatus) -> Self {
+        match status {
+            SleepStatus::None => Self::None,
+            SleepStatus::Running { ends_at_ms } => Self::Running { ends_at_ms },
+            SleepStatus::Ended(SleepOutcome::Sent) => Self::Sent,
+            SleepStatus::Ended(SleepOutcome::AlreadyOff) => Self::AlreadyOff,
+            SleepStatus::Ended(SleepOutcome::AppClosed) => Self::AppClosed,
+            SleepStatus::Ended(SleepOutcome::Failed(code)) => Self::Failed { code },
+        }
+    }
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
@@ -391,6 +417,7 @@ fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> 
         layouts::register(bus, store)?;
         compat::register(bus)?;
         data::register(bus, store)?;
+        sleep::register(bus, store, ports)?;
         infrared::register(bus, store, ports.hold_cap)
     }
 }
@@ -652,6 +679,22 @@ impl RemoteEngine {
 
     pub fn reset_layout(&self, device_id: String) -> Result<RemoteLayout, RemoteFailure> {
         Ok(self.engine.dispatch(ResetLayout { device_id })?.into())
+    }
+
+    pub fn set_sleep_timer(&self, device_id: String, minutes: u32) -> Result<i64, RemoteFailure> {
+        Ok(self.engine.dispatch(SetSleepTimer { device_id, minutes })?)
+    }
+
+    pub fn cancel_sleep_timer(&self, device_id: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(CancelSleepTimer { device_id })?)
+    }
+
+    pub fn show_sleep_timer(&self, device_id: String) -> Result<RemoteSleep, RemoteFailure> {
+        Ok(self.engine.dispatch(ShowSleepTimer { device_id })?.into())
+    }
+
+    pub fn dismiss_sleep_outcome(&self, device_id: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(DismissSleepOutcome { device_id })?)
     }
 
     pub fn export_data(&self) -> Result<Vec<u8>, RemoteFailure> {

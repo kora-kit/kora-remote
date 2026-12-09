@@ -67,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -188764233;
+  int get rustContentHash => 1771613278;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -95,6 +95,11 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<RemoteChallenge> crateApiEngineRemoteEngineBeginPairing({
+    required RemoteEngine that,
+    required String deviceId,
+  });
+
+  Future<void> crateApiEngineRemoteEngineCancelSleepTimer({
     required RemoteEngine that,
     required String deviceId,
   });
@@ -128,6 +133,11 @@ abstract class RustLibApi extends BaseApi {
 
   Stream<RemoteDiscoveryEvent> crateApiEngineRemoteEngineDiscover({
     required RemoteEngine that,
+  });
+
+  Future<void> crateApiEngineRemoteEngineDismissSleepOutcome({
+    required RemoteEngine that,
+    required String deviceId,
   });
 
   Future<RemoteIrFrame> crateApiEngineRemoteEngineEncodeKey({
@@ -267,6 +277,12 @@ abstract class RustLibApi extends BaseApi {
     required String text,
   });
 
+  Future<PlatformInt64> crateApiEngineRemoteEngineSetSleepTimer({
+    required RemoteEngine that,
+    required String deviceId,
+    required int minutes,
+  });
+
   Future<RemoteCodeSet> crateApiEngineRemoteEngineShowCodeSet({
     required RemoteEngine that,
     required String codeSetId,
@@ -274,6 +290,11 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<RemoteLayout> crateApiEngineRemoteEngineShowLayout({
+    required RemoteEngine that,
+    required String deviceId,
+  });
+
+  Future<RemoteSleep> crateApiEngineRemoteEngineShowSleepTimer({
     required RemoteEngine that,
     required String deviceId,
   });
@@ -443,6 +464,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiEngineRemoteEngineCancelSleepTimer({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineCancelSleepTimerConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineCancelSleepTimerConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_cancel_sleep_timer",
+        argNames: ["that", "deviceId"],
+      );
+
+  @override
   Future<RemoteCompatibility> crateApiEngineRemoteEngineCheckCompatibility({
     required RemoteEngine that,
     required String family,
@@ -461,7 +520,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 5,
             port: port_,
           );
         },
@@ -501,7 +560,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -539,7 +598,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -572,7 +631,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -610,7 +669,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 9,
             port: port_,
           );
         },
@@ -649,7 +708,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 9,
+              funcId: 10,
               port: port_,
             );
           },
@@ -673,6 +732,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiEngineRemoteEngineDismissSleepOutcome({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineDismissSleepOutcomeConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineDismissSleepOutcomeConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_dismiss_sleep_outcome",
+        argNames: ["that", "deviceId"],
+      );
+
+  @override
   Future<RemoteIrFrame> crateApiEngineRemoteEngineEncodeKey({
     required RemoteEngine that,
     required String codeSetId,
@@ -693,7 +790,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 12,
             port: port_,
           );
         },
@@ -729,7 +826,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 13,
             port: port_,
           );
         },
@@ -767,7 +864,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 14,
             port: port_,
           );
         },
@@ -803,7 +900,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 15,
             port: port_,
           );
         },
@@ -841,7 +938,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 16,
             port: port_,
           );
         },
@@ -886,7 +983,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 15,
+              funcId: 17,
               port: port_,
             );
           },
@@ -928,7 +1025,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 18,
             port: port_,
           );
         },
@@ -966,7 +1063,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 19,
             port: port_,
           );
         },
@@ -1006,7 +1103,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 20,
             port: port_,
           );
         },
@@ -1044,7 +1141,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1080,7 +1177,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1120,7 +1217,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1158,7 +1255,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1194,7 +1291,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1230,7 +1327,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1268,7 +1365,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1303,7 +1400,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1342,7 +1439,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1382,7 +1479,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1420,7 +1517,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1460,7 +1557,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1498,7 +1595,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1538,7 +1635,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1576,7 +1673,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1616,7 +1713,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1656,7 +1753,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1678,6 +1775,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<PlatformInt64> crateApiEngineRemoteEngineSetSleepTimer({
+    required RemoteEngine that,
+    required String deviceId,
+    required int minutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          sse_encode_u_32(minutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 38,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_i_64,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineSetSleepTimerConstMeta,
+        argValues: [that, deviceId, minutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineSetSleepTimerConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_set_sleep_timer",
+        argNames: ["that", "deviceId", "minutes"],
+      );
+
+  @override
   Future<RemoteCodeSet> crateApiEngineRemoteEngineShowCodeSet({
     required RemoteEngine that,
     required String codeSetId,
@@ -1696,7 +1833,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1734,7 +1871,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1756,6 +1893,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<RemoteSleep> crateApiEngineRemoteEngineShowSleepTimer({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 41,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_sleep,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineShowSleepTimerConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineShowSleepTimerConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_show_sleep_timer",
+        argNames: ["that", "deviceId"],
+      );
+
+  @override
   Future<void> crateApiEngineRemoteEngineStopDiscovery({
     required RemoteEngine that,
   }) {
@@ -1770,7 +1945,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1808,7 +1983,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 43,
             port: port_,
           );
         },
@@ -2297,6 +2472,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       name: dco_decode_String(arr[0]),
       reference: dco_decode_String(arr[1]),
     );
+  }
+
+  @protected
+  RemoteSleep dco_decode_remote_sleep(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return RemoteSleep_None();
+      case 1:
+        return RemoteSleep_Running(endsAtMs: dco_decode_i_64(raw[1]));
+      case 2:
+        return RemoteSleep_Sent();
+      case 3:
+        return RemoteSleep_AlreadyOff();
+      case 4:
+        return RemoteSleep_AppClosed();
+      case 5:
+        return RemoteSleep_Failed(code: dco_decode_String(raw[1]));
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -2898,6 +3094,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RemoteSleep sse_decode_remote_sleep(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        return RemoteSleep_None();
+      case 1:
+        var var_endsAtMs = sse_decode_i_64(deserializer);
+        return RemoteSleep_Running(endsAtMs: var_endsAtMs);
+      case 2:
+        return RemoteSleep_Sent();
+      case 3:
+        return RemoteSleep_AlreadyOff();
+      case 4:
+        return RemoteSleep_AppClosed();
+      case 5:
+        var var_code = sse_decode_String(deserializer);
+        return RemoteSleep_Failed(code: var_code);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
   RemoteWake sse_decode_remote_wake(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
@@ -3480,6 +3701,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_remote_sleep(RemoteSleep self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case RemoteSleep_None():
+        sse_encode_i_32(0, serializer);
+      case RemoteSleep_Running(endsAtMs: final endsAtMs):
+        sse_encode_i_32(1, serializer);
+        sse_encode_i_64(endsAtMs, serializer);
+      case RemoteSleep_Sent():
+        sse_encode_i_32(2, serializer);
+      case RemoteSleep_AlreadyOff():
+        sse_encode_i_32(3, serializer);
+      case RemoteSleep_AppClosed():
+        sse_encode_i_32(4, serializer);
+      case RemoteSleep_Failed(code: final code):
+        sse_encode_i_32(5, serializer);
+        sse_encode_String(code, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_remote_wake(RemoteWake self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
@@ -3563,6 +3805,12 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
       .api
       .crateApiEngineRemoteEngineBeginPairing(that: this, deviceId: deviceId);
 
+  Future<void> cancelSleepTimer({required String deviceId}) =>
+      RustLib.instance.api.crateApiEngineRemoteEngineCancelSleepTimer(
+        that: this,
+        deviceId: deviceId,
+      );
+
   Future<RemoteCompatibility> checkCompatibility({
     required String family,
     required bool hasEmitter,
@@ -3601,6 +3849,12 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
 
   Stream<RemoteDiscoveryEvent> discover() =>
       RustLib.instance.api.crateApiEngineRemoteEngineDiscover(that: this);
+
+  Future<void> dismissSleepOutcome({required String deviceId}) =>
+      RustLib.instance.api.crateApiEngineRemoteEngineDismissSleepOutcome(
+        that: this,
+        deviceId: deviceId,
+      );
 
   Future<RemoteIrFrame> encodeKey({
     required String codeSetId,
@@ -3752,6 +4006,15 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
         text: text,
       );
 
+  Future<PlatformInt64> setSleepTimer({
+    required String deviceId,
+    required int minutes,
+  }) => RustLib.instance.api.crateApiEngineRemoteEngineSetSleepTimer(
+    that: this,
+    deviceId: deviceId,
+    minutes: minutes,
+  );
+
   Future<RemoteCodeSet> showCodeSet({
     required String codeSetId,
     required List<RemoteCarrierRange> emitter,
@@ -3765,6 +4028,11 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
       .instance
       .api
       .crateApiEngineRemoteEngineShowLayout(that: this, deviceId: deviceId);
+
+  Future<RemoteSleep> showSleepTimer({required String deviceId}) => RustLib
+      .instance
+      .api
+      .crateApiEngineRemoteEngineShowSleepTimer(that: this, deviceId: deviceId);
 
   Future<void> stopDiscovery() =>
       RustLib.instance.api.crateApiEngineRemoteEngineStopDiscovery(that: this);

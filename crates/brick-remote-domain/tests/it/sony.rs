@@ -9,7 +9,7 @@ use crate::path;
 const LOCAL: &str = "127.0.0.1";
 
 pub(crate) struct Rig {
-    _dir: tempfile::TempDir,
+    pub(crate) dir: tempfile::TempDir,
     pub(crate) display: SonyDisplay,
     pub(crate) engine: RemoteEngine,
 }
@@ -29,6 +29,7 @@ pub(crate) fn ports(display: &SonyDisplay) -> SonyPorts {
         ssdp_target: std::net::SocketAddr::from((std::net::Ipv4Addr::LOCALHOST, display.search_port())),
         search_gap: Duration::from_millis(40),
         search_window: Duration::from_millis(300),
+        sleep_minute: Duration::from_millis(200),
     }
 }
 
@@ -42,11 +43,7 @@ pub(crate) fn rig_with(config: SonyDisplayConfig, tweak: impl FnOnce(&mut SonyPo
     let mut ports = ports(&display);
     tweak(&mut ports);
     let engine = RemoteEngine::open_with_ports(&path(&dir), &[1; 32], ports).unwrap();
-    Rig {
-        _dir: dir,
-        display,
-        engine,
-    }
+    Rig { dir, display, engine }
 }
 
 fn add(rig: &Rig) -> String {

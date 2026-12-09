@@ -1742,4 +1742,452 @@ as String,
 
 }
 
+/// @nodoc
+mixin _$RemoteSleep {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteSleep()';
+}
+
+
+}
+
+/// @nodoc
+class $RemoteSleepCopyWith<$Res>  {
+$RemoteSleepCopyWith(RemoteSleep _, $Res Function(RemoteSleep) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RemoteSleep].
+extension RemoteSleepPatterns on RemoteSleep {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RemoteSleep_None value)?  none,TResult Function( RemoteSleep_Running value)?  running,TResult Function( RemoteSleep_Sent value)?  sent,TResult Function( RemoteSleep_AlreadyOff value)?  alreadyOff,TResult Function( RemoteSleep_AppClosed value)?  appClosed,TResult Function( RemoteSleep_Failed value)?  failed,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RemoteSleep_None() when none != null:
+return none(_that);case RemoteSleep_Running() when running != null:
+return running(_that);case RemoteSleep_Sent() when sent != null:
+return sent(_that);case RemoteSleep_AlreadyOff() when alreadyOff != null:
+return alreadyOff(_that);case RemoteSleep_AppClosed() when appClosed != null:
+return appClosed(_that);case RemoteSleep_Failed() when failed != null:
+return failed(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RemoteSleep_None value)  none,required TResult Function( RemoteSleep_Running value)  running,required TResult Function( RemoteSleep_Sent value)  sent,required TResult Function( RemoteSleep_AlreadyOff value)  alreadyOff,required TResult Function( RemoteSleep_AppClosed value)  appClosed,required TResult Function( RemoteSleep_Failed value)  failed,}){
+final _that = this;
+switch (_that) {
+case RemoteSleep_None():
+return none(_that);case RemoteSleep_Running():
+return running(_that);case RemoteSleep_Sent():
+return sent(_that);case RemoteSleep_AlreadyOff():
+return alreadyOff(_that);case RemoteSleep_AppClosed():
+return appClosed(_that);case RemoteSleep_Failed():
+return failed(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RemoteSleep_None value)?  none,TResult? Function( RemoteSleep_Running value)?  running,TResult? Function( RemoteSleep_Sent value)?  sent,TResult? Function( RemoteSleep_AlreadyOff value)?  alreadyOff,TResult? Function( RemoteSleep_AppClosed value)?  appClosed,TResult? Function( RemoteSleep_Failed value)?  failed,}){
+final _that = this;
+switch (_that) {
+case RemoteSleep_None() when none != null:
+return none(_that);case RemoteSleep_Running() when running != null:
+return running(_that);case RemoteSleep_Sent() when sent != null:
+return sent(_that);case RemoteSleep_AlreadyOff() when alreadyOff != null:
+return alreadyOff(_that);case RemoteSleep_AppClosed() when appClosed != null:
+return appClosed(_that);case RemoteSleep_Failed() when failed != null:
+return failed(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  none,TResult Function( PlatformInt64 endsAtMs)?  running,TResult Function()?  sent,TResult Function()?  alreadyOff,TResult Function()?  appClosed,TResult Function( String code)?  failed,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RemoteSleep_None() when none != null:
+return none();case RemoteSleep_Running() when running != null:
+return running(_that.endsAtMs);case RemoteSleep_Sent() when sent != null:
+return sent();case RemoteSleep_AlreadyOff() when alreadyOff != null:
+return alreadyOff();case RemoteSleep_AppClosed() when appClosed != null:
+return appClosed();case RemoteSleep_Failed() when failed != null:
+return failed(_that.code);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  none,required TResult Function( PlatformInt64 endsAtMs)  running,required TResult Function()  sent,required TResult Function()  alreadyOff,required TResult Function()  appClosed,required TResult Function( String code)  failed,}) {final _that = this;
+switch (_that) {
+case RemoteSleep_None():
+return none();case RemoteSleep_Running():
+return running(_that.endsAtMs);case RemoteSleep_Sent():
+return sent();case RemoteSleep_AlreadyOff():
+return alreadyOff();case RemoteSleep_AppClosed():
+return appClosed();case RemoteSleep_Failed():
+return failed(_that.code);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  none,TResult? Function( PlatformInt64 endsAtMs)?  running,TResult? Function()?  sent,TResult? Function()?  alreadyOff,TResult? Function()?  appClosed,TResult? Function( String code)?  failed,}) {final _that = this;
+switch (_that) {
+case RemoteSleep_None() when none != null:
+return none();case RemoteSleep_Running() when running != null:
+return running(_that.endsAtMs);case RemoteSleep_Sent() when sent != null:
+return sent();case RemoteSleep_AlreadyOff() when alreadyOff != null:
+return alreadyOff();case RemoteSleep_AppClosed() when appClosed != null:
+return appClosed();case RemoteSleep_Failed() when failed != null:
+return failed(_that.code);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RemoteSleep_None extends RemoteSleep {
+  const RemoteSleep_None(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep_None);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteSleep.none()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteSleep_Running extends RemoteSleep {
+  const RemoteSleep_Running({required this.endsAtMs}): super._();
+  
+
+ final  PlatformInt64 endsAtMs;
+
+/// Create a copy of RemoteSleep
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteSleep_RunningCopyWith<RemoteSleep_Running> get copyWith => _$RemoteSleep_RunningCopyWithImpl<RemoteSleep_Running>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep_Running&&(identical(other.endsAtMs, endsAtMs) || other.endsAtMs == endsAtMs));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,endsAtMs);
+}
+
+@override
+String toString() {
+    return 'RemoteSleep.running(endsAtMs: $endsAtMs)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteSleep_RunningCopyWith<$Res> implements $RemoteSleepCopyWith<$Res> {
+  factory $RemoteSleep_RunningCopyWith(RemoteSleep_Running value, $Res Function(RemoteSleep_Running) _then) = _$RemoteSleep_RunningCopyWithImpl;
+@useResult
+$Res call({
+ PlatformInt64 endsAtMs
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteSleep_RunningCopyWithImpl<$Res>
+    implements $RemoteSleep_RunningCopyWith<$Res> {
+  _$RemoteSleep_RunningCopyWithImpl(this._self, this._then);
+
+  final RemoteSleep_Running _self;
+  final $Res Function(RemoteSleep_Running) _then;
+
+/// Create a copy of RemoteSleep
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? endsAtMs = null,}) {
+  return _then(RemoteSleep_Running(
+endsAtMs: null == endsAtMs ? _self.endsAtMs : endsAtMs // ignore: cast_nullable_to_non_nullable
+as PlatformInt64,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteSleep_Sent extends RemoteSleep {
+  const RemoteSleep_Sent(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep_Sent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteSleep.sent()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteSleep_AlreadyOff extends RemoteSleep {
+  const RemoteSleep_AlreadyOff(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep_AlreadyOff);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteSleep.alreadyOff()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteSleep_AppClosed extends RemoteSleep {
+  const RemoteSleep_AppClosed(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep_AppClosed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteSleep.appClosed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteSleep_Failed extends RemoteSleep {
+  const RemoteSleep_Failed({required this.code}): super._();
+  
+
+ final  String code;
+
+/// Create a copy of RemoteSleep
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteSleep_FailedCopyWith<RemoteSleep_Failed> get copyWith => _$RemoteSleep_FailedCopyWithImpl<RemoteSleep_Failed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep_Failed&&(identical(other.code, code) || other.code == code));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code);
+}
+
+@override
+String toString() {
+    return 'RemoteSleep.failed(code: $code)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteSleep_FailedCopyWith<$Res> implements $RemoteSleepCopyWith<$Res> {
+  factory $RemoteSleep_FailedCopyWith(RemoteSleep_Failed value, $Res Function(RemoteSleep_Failed) _then) = _$RemoteSleep_FailedCopyWithImpl;
+@useResult
+$Res call({
+ String code
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteSleep_FailedCopyWithImpl<$Res>
+    implements $RemoteSleep_FailedCopyWith<$Res> {
+  _$RemoteSleep_FailedCopyWithImpl(this._self, this._then);
+
+  final RemoteSleep_Failed _self;
+  final $Res Function(RemoteSleep_Failed) _then;
+
+/// Create a copy of RemoteSleep
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? code = null,}) {
+  return _then(RemoteSleep_Failed(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
 // dart format on

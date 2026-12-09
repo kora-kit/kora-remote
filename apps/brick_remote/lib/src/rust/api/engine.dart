@@ -10,7 +10,7 @@ import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'engine.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `listed`, `ranges`, `registrar`, `unsendable_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `discover_with`, `hold_infrared_with`, `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
@@ -29,6 +29,8 @@ abstract class RemoteEngine implements RustOpaqueInterface {
   });
 
   Future<RemoteChallenge> beginPairing({required String deviceId});
+
+  Future<void> cancelSleepTimer({required String deviceId});
 
   Future<RemoteCompatibility> checkCompatibility({
     required String family,
@@ -50,6 +52,8 @@ abstract class RemoteEngine implements RustOpaqueInterface {
   });
 
   Stream<RemoteDiscoveryEvent> discover();
+
+  Future<void> dismissSleepOutcome({required String deviceId});
 
   Future<RemoteIrFrame> encodeKey({
     required String codeSetId,
@@ -126,12 +130,19 @@ abstract class RemoteEngine implements RustOpaqueInterface {
 
   Future<void> sendText({required String deviceId, required String text});
 
+  Future<PlatformInt64> setSleepTimer({
+    required String deviceId,
+    required int minutes,
+  });
+
   Future<RemoteCodeSet> showCodeSet({
     required String codeSetId,
     required List<RemoteCarrierRange> emitter,
   });
 
   Future<RemoteLayout> showLayout({required String deviceId});
+
+  Future<RemoteSleep> showSleepTimer({required String deviceId});
 
   Future<void> stopDiscovery();
 
@@ -530,6 +541,19 @@ class RemoteListed {
           runtimeType == other.runtimeType &&
           name == other.name &&
           reference == other.reference;
+}
+
+@freezed
+sealed class RemoteSleep with _$RemoteSleep {
+  const RemoteSleep._();
+
+  const factory RemoteSleep.none() = RemoteSleep_None;
+  const factory RemoteSleep.running({required PlatformInt64 endsAtMs}) =
+      RemoteSleep_Running;
+  const factory RemoteSleep.sent() = RemoteSleep_Sent;
+  const factory RemoteSleep.alreadyOff() = RemoteSleep_AlreadyOff;
+  const factory RemoteSleep.appClosed() = RemoteSleep_AppClosed;
+  const factory RemoteSleep.failed({required String code}) = RemoteSleep_Failed;
 }
 
 enum RemoteWake { ready, gaveUp }
