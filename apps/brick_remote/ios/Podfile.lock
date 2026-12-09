@@ -2,21 +2,27 @@ PODS:
   - brick_remote_domain (0.0.1):
     - Flutter
   - Flutter (1.0.0)
+  - home_widget (0.0.1):
+    - Flutter
 
 DEPENDENCIES:
   - brick_remote_domain (from `.symlinks/plugins/brick_remote_domain/ios`)
   - Flutter (from `Flutter`)
+  - home_widget (from `.symlinks/plugins/home_widget/ios`)
 
 EXTERNAL SOURCES:
   brick_remote_domain:
     :path: ".symlinks/plugins/brick_remote_domain/ios"
   Flutter:
     :path: Flutter
+  home_widget:
+    :path: ".symlinks/plugins/home_widget/ios"
 
 SPEC CHECKSUMS:
   brick_remote_domain: fb8f78fcd06185c6e391df6cc9180103c93085a8
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+  home_widget: 54b4f6b36ed8d64cfee594a476225c35c3e45091
 
-PODFILE CHECKSUM: 3ba3a73b1b12adcf321a227a745625fe0888cc82
+PODFILE CHECKSUM: c5e61805b303e943e96f0dba295588a36b427276
 
 COCOAPODS: 1.17.0

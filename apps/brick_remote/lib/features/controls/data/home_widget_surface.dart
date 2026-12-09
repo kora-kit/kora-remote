@@ -8,12 +8,24 @@ import 'package:home_widget/home_widget.dart';
 const _title = 'title';
 const _keys = 'keys';
 const _status = 'status';
-const _androidWidget = 'RemoteControlWidget';
+const _widget = 'RemoteControlWidget';
+const _group = 'group.dev.brick.brickRemote';
 
 class HomeWidgetSurface implements ControlSurface {
   const new();
 
+  static Future<void> prepare() async {
+    try {
+      await HomeWidget.setAppGroupId(_group);
+    } on PlatformException {
+      return;
+    } on MissingPluginException {
+      return;
+    }
+  }
+
   static Future<void> listen(FutureOr<void> Function(Uri?) onPress) async {
+    await prepare();
     try {
       await HomeWidget.registerInteractivityCallback(onPress);
     } on PlatformException {
@@ -32,7 +44,7 @@ class HomeWidgetSurface implements ControlSurface {
         [for (final key in view.keys) key.id].join(','),
       );
       await HomeWidget.saveWidgetData<String>(_status, view.status ?? '');
-      await HomeWidget.updateWidget(androidName: _androidWidget);
+      await HomeWidget.updateWidget(androidName: _widget, iOSName: _widget);
     } on PlatformException {
       return;
     } on MissingPluginException {
