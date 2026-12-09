@@ -2,6 +2,7 @@ import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/devices_repository.dart';
+import 'package:brick_remote/features/devices/domain/discovery.dart';
 import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
@@ -23,6 +24,7 @@ class BridgeDevicesRepository implements DevicesRepository {
   Future<Result<SavedDevice, DeviceFailure>> add({
     required String address,
     required String name,
+    String? stableIdentity,
   }) => _run((engine) async {
     final found = await engine.identifyDevice(address: address);
     final trimmed = name.trim();
@@ -30,10 +32,46 @@ class BridgeDevicesRepository implements DevicesRepository {
       name: trimmed.isNotEmpty ? trimmed : found.proposedName ?? found.address,
       family: found.family,
       address: found.address,
+      stableIdentity: stableIdentity,
     );
     return _saved(device) ??
         SavedDevice(id: device.id, name: device.name, address: found.address);
   });
+
+  @override
+  Stream<DiscoveryEvent> discover() async* {
+    try {
+      final engine = await _engine();
+      await for (final event in engine.discover()) {
+        yield switch (event) {
+          rust.RemoteDiscoveryEvent_Found(:final candidate) => CandidateFound(
+            Candidate(
+              identity: candidate.identity,
+              address: candidate.address,
+              name: candidate.name,
+              saved: candidate.saved,
+            ),
+          ),
+          rust.RemoteDiscoveryEvent_Finished(
+            :final others,
+            :final limitReached,
+          ) =>
+            DiscoveryFinished(others: others, limitReached: limitReached),
+        };
+      }
+    } on rust.RemoteFailure catch (failure) {
+      yield DiscoveryFailed(toDeviceFailure(failure.code));
+    }
+  }
+
+  @override
+  Future<void> stopDiscovery() async {
+    try {
+      await (await _engine()).stopDiscovery();
+    } on rust.RemoteFailure {
+      return;
+    }
+  }
 
   @override
   Future<Result<void, DeviceFailure>> remove(String id) =>
@@ -175,6 +213,9 @@ DeviceFailure toDeviceFailure(String code) {
     'remote.not_listed' => DeviceFailureKind.notListed,
     'remote.not_held' => DeviceFailureKind.notHeld,
     'remote.no_hardware_address' => DeviceFailureKind.noHardwareAddress,
+    'remote.no_local_network' => DeviceFailureKind.noLocalNetwork,
+    'remote.local_network_denied' => DeviceFailureKind.localNetworkDenied,
+    'remote.multicast_unavailable' => DeviceFailureKind.multicastUnavailable,
     _ => null,
   };
   return kind == null ? DeviceUnexpected(code) : DeviceKnownFailure(kind);

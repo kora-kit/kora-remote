@@ -10,8 +10,8 @@ import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'engine.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `listed`, `registrar`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
-// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `open_with_ports`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
+// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `discover_with`, `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
 abstract class RemoteEngine implements RustOpaqueInterface {
@@ -38,6 +38,8 @@ abstract class RemoteEngine implements RustOpaqueInterface {
     required String deviceId,
     required String secret,
   });
+
+  Stream<RemoteDiscoveryEvent> discover();
 
   Future<RemoteEngineInfo> engineInfo();
 
@@ -80,7 +82,44 @@ abstract class RemoteEngine implements RustOpaqueInterface {
 
   Future<void> sendText({required String deviceId, required String text});
 
+  Future<void> stopDiscovery();
+
   Future<RemoteWake> wakeDevice({required String deviceId});
+}
+
+class RemoteCandidate {
+  final String identity;
+  final String address;
+  final String name;
+  final String family;
+  final bool saved;
+
+  const RemoteCandidate({
+    required this.identity,
+    required this.address,
+    required this.name,
+    required this.family,
+    required this.saved,
+  });
+
+  @override
+  int get hashCode =>
+      identity.hashCode ^
+      address.hashCode ^
+      name.hashCode ^
+      family.hashCode ^
+      saved.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteCandidate &&
+          runtimeType == other.runtimeType &&
+          identity == other.identity &&
+          address == other.address &&
+          name == other.name &&
+          family == other.family &&
+          saved == other.saved;
 }
 
 enum RemoteChallenge { preSharedKey }
@@ -145,6 +184,19 @@ class RemoteDevice {
           irCodeSetId == other.irCodeSetId &&
           lastOpenedAt == other.lastOpenedAt &&
           createdAt == other.createdAt;
+}
+
+@freezed
+sealed class RemoteDiscoveryEvent with _$RemoteDiscoveryEvent {
+  const RemoteDiscoveryEvent._();
+
+  const factory RemoteDiscoveryEvent.found({
+    required RemoteCandidate candidate,
+  }) = RemoteDiscoveryEvent_Found;
+  const factory RemoteDiscoveryEvent.finished({
+    required int others,
+    required bool limitReached,
+  }) = RemoteDiscoveryEvent_Finished;
 }
 
 class RemoteEngineInfo {

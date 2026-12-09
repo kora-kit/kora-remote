@@ -22,6 +22,9 @@ enum DeviceFailureKind {
   notListed,
   notHeld,
   noHardwareAddress,
+  noLocalNetwork,
+  localNetworkDenied,
+  multicastUnavailable,
 }
 
 sealed class DeviceFailure {

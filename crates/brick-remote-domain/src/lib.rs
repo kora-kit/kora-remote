@@ -3,6 +3,7 @@ pub mod api;
 mod content;
 mod control;
 mod devices;
+mod discovery;
 mod hold;
 #[allow(
     unsafe_code,

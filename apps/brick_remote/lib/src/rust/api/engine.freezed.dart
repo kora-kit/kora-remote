@@ -470,4 +470,302 @@ as bool,
 
 }
 
+/// @nodoc
+mixin _$RemoteDiscoveryEvent {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteDiscoveryEvent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteDiscoveryEvent()';
+}
+
+
+}
+
+/// @nodoc
+class $RemoteDiscoveryEventCopyWith<$Res>  {
+$RemoteDiscoveryEventCopyWith(RemoteDiscoveryEvent _, $Res Function(RemoteDiscoveryEvent) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RemoteDiscoveryEvent].
+extension RemoteDiscoveryEventPatterns on RemoteDiscoveryEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RemoteDiscoveryEvent_Found value)?  found,TResult Function( RemoteDiscoveryEvent_Finished value)?  finished,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RemoteDiscoveryEvent_Found() when found != null:
+return found(_that);case RemoteDiscoveryEvent_Finished() when finished != null:
+return finished(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RemoteDiscoveryEvent_Found value)  found,required TResult Function( RemoteDiscoveryEvent_Finished value)  finished,}){
+final _that = this;
+switch (_that) {
+case RemoteDiscoveryEvent_Found():
+return found(_that);case RemoteDiscoveryEvent_Finished():
+return finished(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RemoteDiscoveryEvent_Found value)?  found,TResult? Function( RemoteDiscoveryEvent_Finished value)?  finished,}){
+final _that = this;
+switch (_that) {
+case RemoteDiscoveryEvent_Found() when found != null:
+return found(_that);case RemoteDiscoveryEvent_Finished() when finished != null:
+return finished(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( RemoteCandidate candidate)?  found,TResult Function( int others,  bool limitReached)?  finished,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RemoteDiscoveryEvent_Found() when found != null:
+return found(_that.candidate);case RemoteDiscoveryEvent_Finished() when finished != null:
+return finished(_that.others,_that.limitReached);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( RemoteCandidate candidate)  found,required TResult Function( int others,  bool limitReached)  finished,}) {final _that = this;
+switch (_that) {
+case RemoteDiscoveryEvent_Found():
+return found(_that.candidate);case RemoteDiscoveryEvent_Finished():
+return finished(_that.others,_that.limitReached);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( RemoteCandidate candidate)?  found,TResult? Function( int others,  bool limitReached)?  finished,}) {final _that = this;
+switch (_that) {
+case RemoteDiscoveryEvent_Found() when found != null:
+return found(_that.candidate);case RemoteDiscoveryEvent_Finished() when finished != null:
+return finished(_that.others,_that.limitReached);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RemoteDiscoveryEvent_Found extends RemoteDiscoveryEvent {
+  const RemoteDiscoveryEvent_Found({required this.candidate}): super._();
+  
+
+ final  RemoteCandidate candidate;
+
+/// Create a copy of RemoteDiscoveryEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteDiscoveryEvent_FoundCopyWith<RemoteDiscoveryEvent_Found> get copyWith => _$RemoteDiscoveryEvent_FoundCopyWithImpl<RemoteDiscoveryEvent_Found>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteDiscoveryEvent_Found&&(identical(other.candidate, candidate) || other.candidate == candidate));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,candidate);
+}
+
+@override
+String toString() {
+    return 'RemoteDiscoveryEvent.found(candidate: $candidate)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteDiscoveryEvent_FoundCopyWith<$Res> implements $RemoteDiscoveryEventCopyWith<$Res> {
+  factory $RemoteDiscoveryEvent_FoundCopyWith(RemoteDiscoveryEvent_Found value, $Res Function(RemoteDiscoveryEvent_Found) _then) = _$RemoteDiscoveryEvent_FoundCopyWithImpl;
+@useResult
+$Res call({
+ RemoteCandidate candidate
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteDiscoveryEvent_FoundCopyWithImpl<$Res>
+    implements $RemoteDiscoveryEvent_FoundCopyWith<$Res> {
+  _$RemoteDiscoveryEvent_FoundCopyWithImpl(this._self, this._then);
+
+  final RemoteDiscoveryEvent_Found _self;
+  final $Res Function(RemoteDiscoveryEvent_Found) _then;
+
+/// Create a copy of RemoteDiscoveryEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? candidate = null,}) {
+  return _then(RemoteDiscoveryEvent_Found(
+candidate: null == candidate ? _self.candidate : candidate // ignore: cast_nullable_to_non_nullable
+as RemoteCandidate,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteDiscoveryEvent_Finished extends RemoteDiscoveryEvent {
+  const RemoteDiscoveryEvent_Finished({required this.others, required this.limitReached}): super._();
+  
+
+ final  int others;
+ final  bool limitReached;
+
+/// Create a copy of RemoteDiscoveryEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteDiscoveryEvent_FinishedCopyWith<RemoteDiscoveryEvent_Finished> get copyWith => _$RemoteDiscoveryEvent_FinishedCopyWithImpl<RemoteDiscoveryEvent_Finished>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteDiscoveryEvent_Finished&&(identical(other.others, others) || other.others == others)&&(identical(other.limitReached, limitReached) || other.limitReached == limitReached));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,others,limitReached);
+}
+
+@override
+String toString() {
+    return 'RemoteDiscoveryEvent.finished(others: $others, limitReached: $limitReached)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteDiscoveryEvent_FinishedCopyWith<$Res> implements $RemoteDiscoveryEventCopyWith<$Res> {
+  factory $RemoteDiscoveryEvent_FinishedCopyWith(RemoteDiscoveryEvent_Finished value, $Res Function(RemoteDiscoveryEvent_Finished) _then) = _$RemoteDiscoveryEvent_FinishedCopyWithImpl;
+@useResult
+$Res call({
+ int others, bool limitReached
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteDiscoveryEvent_FinishedCopyWithImpl<$Res>
+    implements $RemoteDiscoveryEvent_FinishedCopyWith<$Res> {
+  _$RemoteDiscoveryEvent_FinishedCopyWithImpl(this._self, this._then);
+
+  final RemoteDiscoveryEvent_Finished _self;
+  final $Res Function(RemoteDiscoveryEvent_Finished) _then;
+
+/// Create a copy of RemoteDiscoveryEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? others = null,Object? limitReached = null,}) {
+  return _then(RemoteDiscoveryEvent_Finished(
+others: null == others ? _self.others : others // ignore: cast_nullable_to_non_nullable
+as int,limitReached: null == limitReached ? _self.limitReached : limitReached // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
 // dart format on

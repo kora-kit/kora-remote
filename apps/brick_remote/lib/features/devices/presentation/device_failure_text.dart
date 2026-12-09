@@ -32,5 +32,8 @@ extension DeviceFailureText on AppLocalizations {
     DeviceFailureKind.notListed => failureNotListed,
     DeviceFailureKind.notHeld => failureNotHeld,
     DeviceFailureKind.noHardwareAddress => failureNoHardwareAddress,
+    DeviceFailureKind.noLocalNetwork => failureNoLocalNetwork,
+    DeviceFailureKind.localNetworkDenied => failureLocalNetworkDenied,
+    DeviceFailureKind.multicastUnavailable => failureMulticastUnavailable,
   };
 }

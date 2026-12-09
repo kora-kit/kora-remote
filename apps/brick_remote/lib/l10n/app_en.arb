@@ -4,7 +4,7 @@
   "devicesTitle": "Remotes",
   "devicesEmptyTitle": "No TVs yet",
   "devicesEmptyMessage": "Add a Sony TV on your home network to control it from here.",
-  "devicesAdd": "Add TV",
+  "devicesAdd": "Add by address",
   "devicesRetry": "Try again",
   "devicesRemove": "Remove",
   "devicesCancel": "Cancel",
@@ -118,5 +118,26 @@
   "remoteWake": "Wake TV",
   "remoteWaking": "Waking the TV",
   "remoteWakeGaveUp": "The TV didn't wake up. Check that waking over the network is turned on in the TV's settings.",
-  "failureNoHardwareAddress": "This TV can't be woken from the app. Turn it on with its own remote."
+  "failureNoHardwareAddress": "This TV can't be woken from the app. Turn it on with its own remote.",
+  "devicesFind": "Find TVs",
+  "discoveryTitle": "TVs on this network",
+  "discoverySearching": "Looking for TVs on this Wi-Fi network",
+  "discoveryStop": "Stop",
+  "discoveryAlreadySaved": "Already saved",
+  "discoveryManual": "Add by address instead",
+  "discoveryNoneTitle": "No TVs found",
+  "discoveryNoneMessage": "Check that the TV is on and on the same Wi-Fi network as this phone, or add it by its address.",
+  "discoveryLimit": "Too many devices answered. Some may be missing.",
+  "discoverySearchAgain": "Search again",
+  "failureNoLocalNetwork": "This phone isn't on a local network. Connect to Wi-Fi, or add the TV by its address.",
+  "failureLocalNetworkDenied": "Brick Remote isn't allowed to search the local network. Allow it in Settings, or add the TV by its address.",
+  "failureMulticastUnavailable": "Searching isn't available on this phone. Add the TV by its address.",
+  "discoveryOthers": "{count, plural, =1{1 other device found} other{{count} other devices found}}",
+  "@discoveryOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -23,7 +23,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add a Sony TV on your home network to control it from here.';
 
   @override
-  String get devicesAdd => 'Add TV';
+  String get devicesAdd => 'Add by address';
 
   @override
   String get devicesRetry => 'Try again';
@@ -324,4 +324,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get failureNoHardwareAddress =>
       'This TV can\'t be woken from the app. Turn it on with its own remote.';
+
+  @override
+  String get devicesFind => 'Find TVs';
+
+  @override
+  String get discoveryTitle => 'TVs on this network';
+
+  @override
+  String get discoverySearching => 'Looking for TVs on this Wi-Fi network';
+
+  @override
+  String get discoveryStop => 'Stop';
+
+  @override
+  String get discoveryAlreadySaved => 'Already saved';
+
+  @override
+  String get discoveryManual => 'Add by address instead';
+
+  @override
+  String get discoveryNoneTitle => 'No TVs found';
+
+  @override
+  String get discoveryNoneMessage =>
+      'Check that the TV is on and on the same Wi-Fi network as this phone, or add it by its address.';
+
+  @override
+  String get discoveryLimit =>
+      'Too many devices answered. Some may be missing.';
+
+  @override
+  String get discoverySearchAgain => 'Search again';
+
+  @override
+  String get failureNoLocalNetwork =>
+      'This phone isn\'t on a local network. Connect to Wi-Fi, or add the TV by its address.';
+
+  @override
+  String get failureLocalNetworkDenied =>
+      'Brick Remote isn\'t allowed to search the local network. Allow it in Settings, or add the TV by its address.';
+
+  @override
+  String get failureMulticastUnavailable =>
+      'Searching isn\'t available on this phone. Add the TV by its address.';
+
+  @override
+  String discoveryOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other devices found',
+      one: '1 other device found',
+    );
+    return '$_temp0';
+  }
 }

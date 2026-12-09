@@ -3,6 +3,7 @@ import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/features/devices/presentation/add_device_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
 import 'package:brick_remote/features/devices/presentation/devices_controller.dart';
+import 'package:brick_remote/features/devices/presentation/discovery_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/load_state.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -19,11 +20,19 @@ class DevicesScreen extends ConsumerWidget {
     final devices = ref.watch(devicesControllerProvider);
     return BrickScaffold(
       title: l10n.devicesTitle,
+      actions: [
+        BrickButton(
+          label: l10n.devicesAdd,
+          icon: Icons.add,
+          variant: BrickButtonVariant.quiet,
+          onPressed: () => AddDeviceSheet.show(context),
+        ),
+      ],
       primaryAction: BrickButton(
-        label: l10n.devicesAdd,
-        icon: Icons.add,
+        label: l10n.devicesFind,
+        icon: Icons.search,
         expand: true,
-        onPressed: () => AddDeviceSheet.show(context),
+        onPressed: () => DiscoverySheet.show(context),
       ),
       body: BrickAsyncView<List<SavedDevice>>(
         state: loadState(devices),

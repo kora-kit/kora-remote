@@ -29,6 +29,9 @@ pub struct SonyPorts {
     pub wake_gap: Duration,
     pub wake_poll: Duration,
     pub wake_timeout: Duration,
+    pub ssdp_target: SocketAddr,
+    pub search_gap: Duration,
+    pub search_window: Duration,
 }
 
 impl Default for SonyPorts {
@@ -44,6 +47,9 @@ impl Default for SonyPorts {
             wake_gap: Duration::from_millis(300),
             wake_poll: Duration::from_secs(1),
             wake_timeout: Duration::from_secs(20),
+            ssdp_target: SocketAddr::from((Ipv4Addr::new(239, 255, 255, 250), 1900)),
+            search_gap: Duration::from_millis(500),
+            search_window: Duration::from_secs(6),
         }
     }
 }

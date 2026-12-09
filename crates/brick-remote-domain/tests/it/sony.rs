@@ -26,6 +26,9 @@ fn ports(display: &SonyDisplay) -> SonyPorts {
         wake_gap: Duration::from_millis(20),
         wake_poll: Duration::from_millis(50),
         wake_timeout: Duration::from_millis(800),
+        ssdp_target: std::net::SocketAddr::from((std::net::Ipv4Addr::LOCALHOST, display.search_port())),
+        search_gap: Duration::from_millis(40),
+        search_window: Duration::from_millis(300),
     }
 }
 

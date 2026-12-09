@@ -37,7 +37,7 @@ final class DevicesControllerProvider
   DevicesController create() => DevicesController();
 }
 
-String _$devicesControllerHash() => r'b97a9b83d6aee9408ac376c408202bd90fa1458f';
+String _$devicesControllerHash() => r'a58594501c2cca485c0186e219df01c18ffdb074';
 
 abstract class _$DevicesController
     extends $AsyncNotifier<Result<List<SavedDevice>, DeviceFailure>> {

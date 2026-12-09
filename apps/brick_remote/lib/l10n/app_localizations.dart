@@ -121,7 +121,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesAdd.
   ///
   /// In en, this message translates to:
-  /// **'Add TV'**
+  /// **'Add by address'**
   String get devicesAdd;
 
   /// No description provided for @devicesRetry.
@@ -681,6 +681,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This TV can\'t be woken from the app. Turn it on with its own remote.'**
   String get failureNoHardwareAddress;
+
+  /// No description provided for @devicesFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find TVs'**
+  String get devicesFind;
+
+  /// No description provided for @discoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TVs on this network'**
+  String get discoveryTitle;
+
+  /// No description provided for @discoverySearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for TVs on this Wi-Fi network'**
+  String get discoverySearching;
+
+  /// No description provided for @discoveryStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get discoveryStop;
+
+  /// No description provided for @discoveryAlreadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved'**
+  String get discoveryAlreadySaved;
+
+  /// No description provided for @discoveryManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by address instead'**
+  String get discoveryManual;
+
+  /// No description provided for @discoveryNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No TVs found'**
+  String get discoveryNoneTitle;
+
+  /// No description provided for @discoveryNoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that the TV is on and on the same Wi-Fi network as this phone, or add it by its address.'**
+  String get discoveryNoneMessage;
+
+  /// No description provided for @discoveryLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many devices answered. Some may be missing.'**
+  String get discoveryLimit;
+
+  /// No description provided for @discoverySearchAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get discoverySearchAgain;
+
+  /// No description provided for @failureNoLocalNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone isn\'t on a local network. Connect to Wi-Fi, or add the TV by its address.'**
+  String get failureNoLocalNetwork;
+
+  /// No description provided for @failureLocalNetworkDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Remote isn\'t allowed to search the local network. Allow it in Settings, or add the TV by its address.'**
+  String get failureLocalNetworkDenied;
+
+  /// No description provided for @failureMulticastUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching isn\'t available on this phone. Add the TV by its address.'**
+  String get failureMulticastUnavailable;
+
+  /// No description provided for @discoveryOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other device found} other{{count} other devices found}}'**
+  String discoveryOthers(int count);
 }
 
 class _AppLocalizationsDelegate

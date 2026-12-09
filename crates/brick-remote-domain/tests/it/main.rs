@@ -2,6 +2,7 @@
 
 mod controls;
 mod devices;
+mod discovery;
 mod sony;
 mod wake;
 

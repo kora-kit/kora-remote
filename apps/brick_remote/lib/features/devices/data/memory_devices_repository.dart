@@ -2,6 +2,7 @@ import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/devices_repository.dart';
+import 'package:brick_remote/features/devices/domain/discovery.dart';
 import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
@@ -27,6 +28,9 @@ class MemoryDevicesRepository implements DevicesRepository {
   ];
   LaunchOutcome launchOutcome = LaunchOutcome.launched;
   WakeOutcome wakeOutcome = WakeOutcome.ready;
+  List<DiscoveryEvent> discoveryEvents = const [
+    DiscoveryFinished(others: 0, limitReached: false),
+  ];
   DeviceFailure? failure;
   DeviceConnection? connection;
   int _next = 0;
@@ -39,6 +43,7 @@ class MemoryDevicesRepository implements DevicesRepository {
   Future<Result<SavedDevice, DeviceFailure>> add({
     required String address,
     required String name,
+    String? stableIdentity,
   }) async {
     if (!address.startsWith('192.168.')) {
       return const Err(DeviceKnownFailure(DeviceFailureKind.notLocalAddress));
@@ -53,6 +58,12 @@ class MemoryDevicesRepository implements DevicesRepository {
       return device;
     });
   }
+
+  @override
+  Stream<DiscoveryEvent> discover() => Stream.fromIterable(discoveryEvents);
+
+  @override
+  Future<void> stopDiscovery() async => events.add('stop discovery');
 
   @override
   Future<Result<void, DeviceFailure>> remove(String id) async =>

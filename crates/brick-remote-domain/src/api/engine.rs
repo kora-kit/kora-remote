@@ -3,12 +3,15 @@ use std::path::Path;
 use brick_engine::{CommandBus, CommandError, Engine, EngineError, GetEngineInfo, SharedStore, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::frb_generated::StreamSink;
+
 use crate::content::{self, ChooseInput, Launch, LaunchApp, ListApps, ListInputs, SendText};
 use crate::control::{
     self, BeginPairing, Challenge, CompletePairing, Connection, ForgetPairing, IdentifyDevice, LastUsedDevice,
     OpenConnection, PressKey,
 };
 use crate::devices::{self, AddNetworkDevice, Device, ListDevices, RemoveDevice, RenameDevice, Transport};
+use crate::discovery::{self, Candidate, DiscoveryEvent, StartDiscovery, StopDiscovery};
 use crate::hold::{self, CloseConnection, HoldKey, ReleaseKey};
 use crate::rejection::Rejection;
 use crate::schema::REMOTE_SCHEMA;
@@ -146,6 +149,44 @@ pub enum RemoteWake {
     GaveUp,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteCandidate {
+    pub identity: String,
+    pub address: String,
+    pub name: String,
+    pub family: String,
+    pub saved: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RemoteDiscoveryEvent {
+    Found { candidate: RemoteCandidate },
+    Finished { others: u32, limit_reached: bool },
+}
+
+impl From<DiscoveryEvent> for RemoteDiscoveryEvent {
+    fn from(event: DiscoveryEvent) -> Self {
+        match event {
+            DiscoveryEvent::Found(Candidate {
+                identity,
+                address,
+                name,
+                family,
+                saved,
+            }) => Self::Found {
+                candidate: RemoteCandidate {
+                    identity,
+                    address,
+                    name,
+                    family,
+                    saved,
+                },
+            },
+            DiscoveryEvent::Finished { others, limit_reached } => Self::Finished { others, limit_reached },
+        }
+    }
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
@@ -157,7 +198,8 @@ fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> 
         control::register(bus, store, ports)?;
         hold::register(bus, store, ports)?;
         content::register(bus, store, ports)?;
-        wake::register(bus, store, ports)
+        wake::register(bus, store, ports)?;
+        discovery::register(bus, store, ports)
     }
 }
 
@@ -297,6 +339,25 @@ impl RemoteEngine {
             Wake::Ready => RemoteWake::Ready,
             Wake::GaveUp => RemoteWake::GaveUp,
         })
+    }
+
+    pub fn discover(&self, sink: StreamSink<RemoteDiscoveryEvent>) -> Result<(), RemoteFailure> {
+        self.discover_with(move |event| {
+            let _ = sink.add(event);
+        })
+    }
+
+    #[frb(ignore)]
+    pub fn discover_with(
+        &self,
+        on_event: impl Fn(RemoteDiscoveryEvent) + Send + Sync + 'static,
+    ) -> Result<(), RemoteFailure> {
+        let sink: discovery::EventSink = std::sync::Arc::new(move |event: DiscoveryEvent| on_event(event.into()));
+        Ok(self.engine.dispatch(StartDiscovery { sink })?)
+    }
+
+    pub fn stop_discovery(&self) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(StopDiscovery)?)
     }
 
     pub fn last_used_device(&self) -> Result<Option<String>, RemoteFailure> {

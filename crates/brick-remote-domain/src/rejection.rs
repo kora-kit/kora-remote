@@ -27,9 +27,12 @@ pub enum Rejection {
     NotHeld,
     NotListed,
     NoHardwareAddress,
+    NoLocalNetwork,
+    LocalNetworkDenied,
+    MulticastUnavailable,
 }
 
-const ALL: [Rejection; 25] = [
+const ALL: [Rejection; 28] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
@@ -55,6 +58,9 @@ const ALL: [Rejection; 25] = [
     Rejection::NotHeld,
     Rejection::NotListed,
     Rejection::NoHardwareAddress,
+    Rejection::NoLocalNetwork,
+    Rejection::LocalNetworkDenied,
+    Rejection::MulticastUnavailable,
 ];
 
 impl Rejection {
@@ -85,6 +91,9 @@ impl Rejection {
             Self::NotHeld => "remote.not_held",
             Self::NotListed => "remote.not_listed",
             Self::NoHardwareAddress => "remote.no_hardware_address",
+            Self::NoLocalNetwork => "remote.no_local_network",
+            Self::LocalNetworkDenied => "remote.local_network_denied",
+            Self::MulticastUnavailable => "remote.multicast_unavailable",
         }
     }
 

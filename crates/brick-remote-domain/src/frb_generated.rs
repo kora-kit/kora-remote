@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 591534043;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -803915345;
 
 // Section: executor
 
@@ -315,6 +315,52 @@ fn wire__crate__api__engine__RemoteEngine_complete_pairing_impl(
                         api_device_id,
                         api_secret,
                     )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__engine__RemoteEngine_discover_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RemoteEngine_discover",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that =
+                <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_sink = <StreamSink<
+                crate::api::engine::RemoteDiscoveryEvent,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::engine::RemoteFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false),
+                    ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::engine::RemoteEngine::discover(&*api_that_guard, api_sink)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1004,6 +1050,48 @@ fn wire__crate__api__engine__RemoteEngine_send_text_impl(
         },
     )
 }
+fn wire__crate__api__engine__RemoteEngine_stop_discovery_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RemoteEngine_stop_discovery",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that =
+                <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>>::sse_decode(
+                    &mut deserializer,
+                );
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::engine::RemoteFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false),
+                    ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::engine::RemoteEngine::stop_discovery(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__engine__RemoteEngine_wake_device_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1056,6 +1144,14 @@ flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
 
 // Section: dart2rust
 
+impl SseDecode for flutter_rust_bridge::for_generated::anyhow::Error {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::anyhow::anyhow!("{}", inner);
+    }
+}
+
 impl SseDecode for RemoteEngine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1072,6 +1168,14 @@ impl SseDecode for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpa
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <usize>::sse_decode(deserializer);
         return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode for StreamSink<crate::api::engine::RemoteDiscoveryEvent, flutter_rust_bridge::for_generated::SseCodec> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
     }
 }
 
@@ -1174,6 +1278,24 @@ impl SseDecode for Option<i64> {
     }
 }
 
+impl SseDecode for crate::api::engine::RemoteCandidate {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_identity = <String>::sse_decode(deserializer);
+        let mut var_address = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_family = <String>::sse_decode(deserializer);
+        let mut var_saved = <bool>::sse_decode(deserializer);
+        return crate::api::engine::RemoteCandidate {
+            identity: var_identity,
+            address: var_address,
+            name: var_name,
+            family: var_family,
+            saved: var_saved,
+        };
+    }
+}
+
 impl SseDecode for crate::api::engine::RemoteChallenge {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1242,6 +1364,32 @@ impl SseDecode for crate::api::engine::RemoteDevice {
             last_opened_at: var_lastOpenedAt,
             created_at: var_createdAt,
         };
+    }
+}
+
+impl SseDecode for crate::api::engine::RemoteDiscoveryEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_candidate = <crate::api::engine::RemoteCandidate>::sse_decode(deserializer);
+                return crate::api::engine::RemoteDiscoveryEvent::Found {
+                    candidate: var_candidate,
+                };
+            }
+            1 => {
+                let mut var_others = <u32>::sse_decode(deserializer);
+                let mut var_limitReached = <bool>::sse_decode(deserializer);
+                return crate::api::engine::RemoteDiscoveryEvent::Finished {
+                    others: var_others,
+                    limit_reached: var_limitReached,
+                };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 
@@ -1359,23 +1507,25 @@ fn pde_ffi_dispatcher_primary_impl(
         3 => wire__crate__api__engine__RemoteEngine_choose_input_impl(port, ptr, rust_vec_len, data_len),
         4 => wire__crate__api__engine__RemoteEngine_close_connection_impl(port, ptr, rust_vec_len, data_len),
         6 => wire__crate__api__engine__RemoteEngine_complete_pairing_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__engine__RemoteEngine_engine_info_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__engine__RemoteEngine_forget_pairing_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__engine__RemoteEngine_hold_key_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__engine__RemoteEngine_identify_device_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__engine__RemoteEngine_last_used_device_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__engine__RemoteEngine_launch_app_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__engine__RemoteEngine_list_apps_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__engine__RemoteEngine_list_devices_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__engine__RemoteEngine_list_inputs_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__engine__RemoteEngine_open_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__engine__RemoteEngine_open_connection_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__engine__RemoteEngine_press_key_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__engine__RemoteEngine_release_key_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__engine__RemoteEngine_remove_device_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__engine__RemoteEngine_rename_device_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__engine__RemoteEngine_send_text_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__engine__RemoteEngine_wake_device_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__engine__RemoteEngine_discover_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__engine__RemoteEngine_engine_info_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__engine__RemoteEngine_forget_pairing_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__engine__RemoteEngine_hold_key_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__engine__RemoteEngine_identify_device_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__engine__RemoteEngine_last_used_device_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__engine__RemoteEngine_launch_app_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__engine__RemoteEngine_list_apps_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__engine__RemoteEngine_list_devices_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__engine__RemoteEngine_list_inputs_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__engine__RemoteEngine_open_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__engine__RemoteEngine_open_connection_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__engine__RemoteEngine_press_key_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__engine__RemoteEngine_release_key_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__engine__RemoteEngine_remove_device_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__engine__RemoteEngine_rename_device_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__engine__RemoteEngine_send_text_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__engine__RemoteEngine_stop_discovery_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__engine__RemoteEngine_wake_device_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1409,6 +1559,25 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<RemoteEngine>> for RemoteEngin
     }
 }
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::engine::RemoteCandidate {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.identity.into_into_dart().into_dart(),
+            self.address.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.family.into_into_dart().into_dart(),
+            self.saved.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::engine::RemoteCandidate {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::engine::RemoteCandidate> for crate::api::engine::RemoteCandidate {
+    fn into_into_dart(self) -> crate::api::engine::RemoteCandidate {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::engine::RemoteChallenge {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -1479,6 +1648,33 @@ impl flutter_rust_bridge::IntoDart for crate::api::engine::RemoteDevice {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::engine::RemoteDevice {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::engine::RemoteDevice> for crate::api::engine::RemoteDevice {
     fn into_into_dart(self) -> crate::api::engine::RemoteDevice {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::engine::RemoteDiscoveryEvent {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::api::engine::RemoteDiscoveryEvent::Found { candidate } => {
+                [0.into_dart(), candidate.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::engine::RemoteDiscoveryEvent::Finished { others, limit_reached } => [
+                1.into_dart(),
+                others.into_into_dart().into_dart(),
+                limit_reached.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::engine::RemoteDiscoveryEvent {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::engine::RemoteDiscoveryEvent>
+    for crate::api::engine::RemoteDiscoveryEvent
+{
+    fn into_into_dart(self) -> crate::api::engine::RemoteDiscoveryEvent {
         self
     }
 }
@@ -1582,6 +1778,13 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::engine::RemoteWake> for crate
     }
 }
 
+impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(format!("{:?}", self), serializer);
+    }
+}
+
 impl SseEncode for RemoteEngine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1598,6 +1801,13 @@ impl SseEncode for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpa
         let (ptr, size) = self.sse_encode_raw();
         <usize>::sse_encode(ptr, serializer);
         <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode for StreamSink<crate::api::engine::RemoteDiscoveryEvent, flutter_rust_bridge::for_generated::SseCodec> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
     }
 }
 
@@ -1689,6 +1899,17 @@ impl SseEncode for Option<i64> {
     }
 }
 
+impl SseEncode for crate::api::engine::RemoteCandidate {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.identity, serializer);
+        <String>::sse_encode(self.address, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.family, serializer);
+        <bool>::sse_encode(self.saved, serializer);
+    }
+}
+
 impl SseEncode for crate::api::engine::RemoteChallenge {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1751,6 +1972,26 @@ impl SseEncode for crate::api::engine::RemoteDevice {
         <Option<String>>::sse_encode(self.ir_code_set_id, serializer);
         <Option<i64>>::sse_encode(self.last_opened_at, serializer);
         <i64>::sse_encode(self.created_at, serializer);
+    }
+}
+
+impl SseEncode for crate::api::engine::RemoteDiscoveryEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::engine::RemoteDiscoveryEvent::Found { candidate } => {
+                <i32>::sse_encode(0, serializer);
+                <crate::api::engine::RemoteCandidate>::sse_encode(candidate, serializer);
+            }
+            crate::api::engine::RemoteDiscoveryEvent::Finished { others, limit_reached } => {
+                <i32>::sse_encode(1, serializer);
+                <u32>::sse_encode(others, serializer);
+                <bool>::sse_encode(limit_reached, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 

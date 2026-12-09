@@ -106,6 +106,61 @@ pub fn valid_argument_name(name: &str) -> bool {
         && !name.get(..3).is_some_and(|head| head.eq_ignore_ascii_case("xml"))
 }
 
+pub const SSDP_GROUP: &str = "239.255.255.250:1900";
+pub const ROOT_DEVICE: &str = "upnp:rootdevice";
+pub const MAX_FRIENDLY_NAME_CHARS: usize = 60;
+
+pub fn multicast_search(search_target: &str, mx: u8) -> Vec<u8> {
+    format!(
+        "M-SEARCH * HTTP/1.1\r\nHOST: {SSDP_GROUP}\r\nMAN: \"ssdp:discover\"\r\nMX: {mx}\r\nST: {search_target}\r\n\r\n"
+    )
+    .into_bytes()
+}
+
+pub fn device_uuid(usn: &str) -> Option<String> {
+    let head = usn.split("::").next()?.trim();
+    let uuid = head.strip_prefix("uuid:")?.trim();
+    (!uuid.is_empty() && uuid.len() <= 128 && uuid.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
+        .then(|| uuid.to_ascii_lowercase())
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DeviceInfo {
+    pub friendly_name: Option<String>,
+    pub manufacturer: Option<String>,
+    pub model_name: Option<String>,
+    pub service_types: Vec<String>,
+}
+
+fn shown(text: Option<&str>) -> Option<String> {
+    let text = text?.trim();
+    (!text.is_empty() && !text.chars().any(char::is_control))
+        .then(|| text.chars().take(MAX_FRIENDLY_NAME_CHARS).collect())
+}
+
+pub fn describe(description: &[u8]) -> Result<DeviceInfo, DescriptionError> {
+    let document = parse(description)?;
+    let root = document.root_element();
+    if root.tag_name().name() != "root" {
+        return Err(DescriptionError::Malformed);
+    }
+    let device = root
+        .children()
+        .find(|child| child.is_element() && child.tag_name().name() == "device")
+        .ok_or(DescriptionError::Malformed)?;
+    Ok(DeviceInfo {
+        friendly_name: shown(child_text(device, "friendlyName")),
+        manufacturer: shown(child_text(device, "manufacturer")),
+        model_name: shown(child_text(device, "modelName")),
+        service_types: root
+            .descendants()
+            .filter(|node| node.is_element() && node.tag_name().name() == "service")
+            .filter_map(|service| child_text(service, "serviceType").map(str::to_owned))
+            .take(64)
+            .collect(),
+    })
+}
+
 pub fn unicast_search(host: &str, port: u16, search_target: &str) -> Vec<u8> {
     format!("M-SEARCH * HTTP/1.1\r\nHOST: {host}:{port}\r\nMAN: \"ssdp:discover\"\r\nST: {search_target}\r\n\r\n")
         .into_bytes()

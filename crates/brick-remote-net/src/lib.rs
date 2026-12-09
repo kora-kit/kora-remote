@@ -120,3 +120,51 @@ pub fn send_broadcast(target: Ipv4Addr, ports: &[u16], payload: &[u8]) -> bool {
     }
     sent
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SearchError {
+    Denied,
+    Unavailable,
+}
+
+fn search_error(error: &std::io::Error) -> SearchError {
+    if error.kind() == std::io::ErrorKind::PermissionDenied {
+        SearchError::Denied
+    } else {
+        SearchError::Unavailable
+    }
+}
+
+pub struct SearchSocket(UdpSocket);
+
+impl SearchSocket {
+    pub fn open() -> Result<Self, SearchError> {
+        let socket = UdpSocket::bind(SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0))).map_err(|e| search_error(&e))?;
+        socket.set_multicast_ttl_v4(2).map_err(|e| search_error(&e))?;
+        Ok(Self(socket))
+    }
+
+    pub fn send(&self, payload: &[u8], target: SocketAddr) -> Result<(), SearchError> {
+        self.0.send_to(payload, target).map(drop).map_err(|e| search_error(&e))
+    }
+
+    pub fn receive(&self, wait: Duration, limit: usize) -> Option<(Vec<u8>, Ipv4Addr)> {
+        self.0.set_read_timeout(Some(wait.max(Duration::from_millis(1)))).ok()?;
+        let mut buffer = vec![0u8; limit + 1];
+        let (size, from) = self.0.recv_from(&mut buffer).ok()?;
+        let std::net::IpAddr::V4(ip) = from.ip() else {
+            return Some((Vec::new(), Ipv4Addr::UNSPECIFIED));
+        };
+        buffer.truncate(size);
+        Some((buffer, ip))
+    }
+}
+
+pub fn has_local_network() -> bool {
+    if_addrs::get_if_addrs().is_ok_and(|interfaces| {
+        interfaces
+            .iter()
+            .any(|interface| matches!(&interface.addr, if_addrs::IfAddr::V4(v4) if !v4.ip.is_loopback()))
+    })
+}

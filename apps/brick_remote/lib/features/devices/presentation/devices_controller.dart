@@ -16,10 +16,11 @@ class DevicesController extends _$DevicesController {
   Future<Result<SavedDevice, DeviceFailure>> add({
     required String address,
     required String name,
+    String? stableIdentity,
   }) async {
     final result = await ref
         .read(devicesRepositoryProvider)
-        .add(address: address, name: name);
+        .add(address: address, name: name, stableIdentity: stableIdentity);
     if (result is Ok) await reload();
     return result;
   }

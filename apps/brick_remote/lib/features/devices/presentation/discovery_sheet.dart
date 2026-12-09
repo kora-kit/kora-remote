@@ -1,0 +1,138 @@
+import 'package:brick_remote/app/result.dart';
+import 'package:brick_remote/app/router.dart';
+import 'package:brick_remote/features/devices/domain/discovery.dart';
+import 'package:brick_remote/features/devices/presentation/add_device_sheet.dart';
+import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
+import 'package:brick_remote/features/devices/presentation/devices_controller.dart';
+import 'package:brick_remote/features/devices/presentation/discovery_controller.dart';
+import 'package:brick_remote/l10n/app_localizations.dart';
+import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+class DiscoverySheet extends ConsumerStatefulWidget {
+  const new({super.key});
+
+  static Future<void> show(BuildContext context) async {
+    final id = await BrickBottomSheet.show<String>(
+      context: context,
+      title: AppLocalizations.of(context).discoveryTitle,
+      builder: (_) => const DiscoverySheet(),
+    );
+    if (id != null && context.mounted) {
+      await context.push(AppRoutes.remote(id));
+    }
+  }
+
+  @override
+  ConsumerState<DiscoverySheet> createState() => _DiscoverySheetState();
+}
+
+class _DiscoverySheetState extends ConsumerState<DiscoverySheet> {
+  String? _adding;
+  String? _error;
+
+  Future<void> _add(Candidate candidate) async {
+    setState(() => _adding = candidate.identity);
+    final result = await ref
+        .read(devicesControllerProvider.notifier)
+        .add(
+          address: candidate.address,
+          name: candidate.name,
+          stableIdentity: candidate.identity,
+        );
+    if (!mounted) return;
+    switch (result) {
+      case Ok(:final value):
+        Navigator.of(context).pop(value.id);
+      case Err(:final failure):
+        setState(() {
+          _adding = null;
+          _error = AppLocalizations.of(context).deviceFailure(failure);
+        });
+    }
+  }
+
+  Future<void> _manual() async {
+    Navigator.of(context).pop();
+    await AddDeviceSheet.show(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(discoveryControllerProvider);
+    final failure = state.failure;
+    final error = _error;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (failure != null)
+          BrickStatusBanner(
+            message: l10n.deviceFailure(failure),
+            tone: BrickTone.warning,
+          )
+        else if (error != null)
+          BrickStatusBanner(message: error, tone: BrickTone.warning),
+        if (state.searching)
+          BrickProgress(
+            label: l10n.discoverySearching,
+            cancelLabel: l10n.discoveryStop,
+            onCancel: ref.read(discoveryControllerProvider.notifier).stop,
+          ),
+        for (final candidate in state.candidates)
+          BrickListItem(
+            title: candidate.name,
+            subtitle: candidate.saved
+                ? l10n.discoveryAlreadySaved
+                : candidate.address,
+            icon: Icons.tv,
+            onTap: candidate.saved || _adding != null
+                ? null
+                : () => _add(candidate),
+          ),
+        _Summary(state: state),
+        BrickButton(
+          label: l10n.discoveryManual,
+          variant: BrickButtonVariant.quiet,
+          onPressed: _manual,
+        ),
+      ],
+    );
+  }
+}
+
+class _Summary extends ConsumerWidget {
+  const new({required this.state});
+
+  final DiscoveryState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    if (state.searching) return const SizedBox.shrink();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.candidates.isEmpty && state.failure == null)
+          BrickEmptyState(
+            icon: Icons.search_off,
+            title: l10n.discoveryNoneTitle,
+            message: l10n.discoveryNoneMessage,
+          ),
+        if (state.others > 0)
+          BrickListItem(title: l10n.discoveryOthers(state.others)),
+        if (state.limitReached) BrickListItem(title: l10n.discoveryLimit),
+        BrickButton(
+          label: l10n.discoverySearchAgain,
+          variant: BrickButtonVariant.secondary,
+          onPressed: () =>
+              ref.read(discoveryControllerProvider.notifier).restart(),
+        ),
+      ],
+    );
+  }
+}
