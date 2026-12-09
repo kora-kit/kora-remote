@@ -1,6 +1,6 @@
 # Brick Remote MVP — behavioural specification
 
-Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions, and again on 2026-12-09 with the eight owner-approved decisions of the feature audit (free and unlock split, added features in milestone order, new milestone M8). Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. It describes behaviour only: no code, no algorithm taken from another implementation, and no wording, artwork, key maps or names from another product. No remote-control app was installed, operated, unpacked or inspected to write it. The feature audit read only public store listings, help pages and reviews, as the owner allowed on 2026-12-09; no product names from it appear here. Device protocols come only from the first-party documents and standards listed in Sources.
+Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions, and again on 2026-12-09 with the eight owner-approved decisions of the feature audit (added features in milestone order, new milestone M8), and the owner's ruling of the same day that everything is free for now. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. It describes behaviour only: no code, no algorithm taken from another implementation, and no wording, artwork, key maps or names from another product. No remote-control app was installed, operated, unpacked or inspected to write it. The feature audit read only public store listings, help pages and reviews, as the owner allowed on 2026-12-09; no product names from it appear here. Device protocols come only from the first-party documents and standards listed in Sources.
 
 MUST, SHOULD and MAY are used as in RFC 2119.
 
@@ -38,10 +38,10 @@ Plan milestones with the additions approved on 2026-12-09. A feature ships in it
 | M3 | Discovery with permissions | Compatibility check before setup (W11, B15) |
 | M4 | Sony pairing, text, app launch | Waking over the network for Sony and any family whose spec describes it (B9) |
 | M5 | Infrared | Number-code import; the code finder, once the bundled subset passes its licence check (`infrared.md`) |
-| M6 | Export, privacy screen, unlock, end-to-end tests | Home-screen, lock-screen and quick-settings controls (W9), sleep timer (W12, B16) |
+| M6 | Export, privacy screen, end-to-end tests; no purchase flow (B8) | Home-screen, lock-screen and quick-settings controls (W9), sleep timer (W12, B16) |
 | M7 | LG webOS | None |
 | M8 (new) | Fire TV, Android TV and Google TV through the debugging bridge (W10, B13) | New milestone |
-| Later | After 1.0 | Voice search on the phone, sending the phone's own media to UPnP renderers; both need the unlock (B8) |
+| Later | After 1.0 | Voice search on the phone, sending the phone's own media to UPnP renderers; both free (B8) |
 
 ## 2. Principles
 
@@ -219,15 +219,13 @@ Failures: permission denied, no Wi-Fi, multicast unavailable on this phone, no d
 3. Import MUST refuse a newer `schema_version` with a failure naming the version, and MUST validate every field before changing anything. A file that fails validation changes nothing.
 4. Export then import into an empty app restores the same devices, layouts and code sets.
 
-### B8. Free and unlock
+### B8. Everything free
 
-Owner-approved on 2026-12-09, replacing the earlier proposal.
+Owner ruling on 2026-12-09: everything that exists is free. The lifetime unlock is deferred to a much later release and is not built now.
 
-1. Free, with no limit on use and no limit on the number of saved devices: every key including volume and power, text entry, app launch, input switching, the touchpad, the number pad, automatic reconnection, custom layouts, waking, infrared with imported codes, number-code import, the bundled code subset and the code finder, controls outside the app, the debugging-bridge route, the compatibility check, the sleep timer, and export and import.
-2. Unlock, later and each with its own spec: voice search recognised on the phone, and sending the phone's own photos and videos to UPnP renderers.
-3. There are no ads, no account, no subscription and no time-limited trial. Volume keys and text entry MUST NOT be locked.
-4. Export and removing the user's own devices are never locked.
-5. A locked feature is shown as locked before it is used, and using it without the unlock returns a typed failure and sends nothing.
+1. Every feature in this spec and its companion specs is free, with no limit on use and no limit on the number of saved devices. That includes the later voice search recognised on the phone and sending the phone's own photos and videos to UPnP renderers.
+2. There are no ads, no account, no subscription, no trial and no purchase flow. M6 ships no purchase screen, no "Restore purchase" entry and no locked state.
+3. No command returns a locked failure. When a paid tier is planned later, it gets its own spec and owner decision, and features that are free now stay free (volume keys, text entry, export and removing the user's own devices above all).
 
 ### B9. Wake
 
@@ -356,7 +354,7 @@ Run against a simulated device per protocol, written by us from the public docum
 12. Every emitted infrared pattern is shorter than 2 seconds and uses a carrier inside a range the emitter reports.
 13. After opening a device and restarting the app, the app opens that device; after removing it, the app opens the device list.
 14. No log line or export contains a stored hardware address.
-15. No free feature in B8.1 returns a locked failure on an install without the unlock, and an install without the unlock can save more than three devices.
+15. No command returns a locked failure, and the app can save more than three devices.
 16. After a simulated connection drop, the app makes no more than 3 automatic attempts before showing unreachable, and none while in the background.
 17. A swipe on the touchpad sends exactly one press of the matching direction key; a movement below the distance sends nothing.
 18. A hidden key in a layout is still supported by the device, and showing it again restores it.
@@ -372,10 +370,9 @@ Run against a simulated device per protocol, written by us from the public docum
 3. M0 check: the licence of the bundled infrared code subset (CC0, checked file by file), see `infrared.md` section 8.
 4. M0 check: a public, non-copyleft description of the number-code (Pronto hex) format, see `infrared.md` section 8.
 5. M0 check: whether Android and iOS let a home-screen, lock-screen or quick-settings control send a command without opening the app (W9.6), from the platforms' public documentation.
-6. With the split in B8, nothing in 1.0 needs the unlock: the unlock sells only the later voice search and media sending. Confirm that M6 still ships the purchase flow, or that it waits for those features.
-7. M0 check: whether Android and iOS let the app send the sleep timer's power command while in the background or locked (W12.5), from the platforms' public documentation.
+6. M0 check: whether Android and iOS let the app send the sleep timer's power command while in the background or locked (W12.5), from the platforms' public documentation.
 
-Answered on 2026-12-09: the compatibility check (W11) and the sleep timer (W12) are added, as the owner asked for all features and the top-ranked new ideas.
+Answered on 2026-12-09: the compatibility check (W11) and the sleep timer (W12) are added, as the owner asked for all features and the top-ranked new ideas. Everything is free for now and M6 ships no purchase flow (B8).
 
 Answered by the owner on 2026-12-08: wake from sleep is in the MVP (B9); IPv6 is later; the last-used device opens at launch (B10). The free and paid proposal of that date was replaced by the owner on 2026-12-09 (B8).
 
@@ -389,4 +386,5 @@ Answered by the owner on 2026-12-08: wake from sleep is in the MVP (B9); IPv6 is
 | Companion specs | `discovery-ssdp-mdns.md`, `protocol-sony-ip.md`, `infrared.md` | 2026-12-08 |
 | Brick rival feature audit, sections C and E (eight decisions approved by the owner) | https://claude.ai/artifact/SSta4n8AnKSvnkefDQsaYP | 2026-12-09 |
 | Owner approval of all eight audit decisions | owner message in the project thread | 2026-12-09 |
+| Owner ruling that everything is free for now | owner message in the project chat | 2026-12-09 |
 | Amazon, Connect to Fire TV through ADB (cited by the audit; not yet read for a spec) | https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device.html | 2026-12-09 |
