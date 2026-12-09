@@ -10,7 +10,7 @@ import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'engine.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `listed`, `ranges`, `registrar`, `unsendable_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `discover_with`, `hold_infrared_with`, `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
@@ -29,6 +29,11 @@ abstract class RemoteEngine implements RustOpaqueInterface {
   });
 
   Future<RemoteChallenge> beginPairing({required String deviceId});
+
+  Future<RemoteCompatibility> checkCompatibility({
+    required String family,
+    required bool hasEmitter,
+  });
 
   Future<void> chooseInput({
     required String deviceId,
@@ -83,6 +88,8 @@ abstract class RemoteEngine implements RustOpaqueInterface {
   Future<List<RemoteListed>> listApps({required String deviceId});
 
   Future<List<RemoteDevice>> listDevices();
+
+  Future<List<RemoteFamily>> listFamilies();
 
   Future<List<RemoteListed>> listInputs({required String deviceId});
 
@@ -217,6 +224,41 @@ class RemoteCodeSet {
           codes == other.codes;
 }
 
+class RemoteCompatibility {
+  final String family;
+  final String route;
+  final List<String> features;
+  final List<String> steps;
+  final List<String> gaps;
+
+  const RemoteCompatibility({
+    required this.family,
+    required this.route,
+    required this.features,
+    required this.steps,
+    required this.gaps,
+  });
+
+  @override
+  int get hashCode =>
+      family.hashCode ^
+      route.hashCode ^
+      features.hashCode ^
+      steps.hashCode ^
+      gaps.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteCompatibility &&
+          runtimeType == other.runtimeType &&
+          family == other.family &&
+          route == other.route &&
+          features == other.features &&
+          steps == other.steps &&
+          gaps == other.gaps;
+}
+
 @freezed
 sealed class RemoteConnection with _$RemoteConnection {
   const RemoteConnection._();
@@ -326,6 +368,24 @@ class RemoteFailure implements FrbException {
           runtimeType == other.runtimeType &&
           code == other.code &&
           message == other.message;
+}
+
+class RemoteFamily {
+  final String id;
+  final String support;
+
+  const RemoteFamily({required this.id, required this.support});
+
+  @override
+  int get hashCode => id.hashCode ^ support.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteFamily &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          support == other.support;
 }
 
 class RemoteIdentification {

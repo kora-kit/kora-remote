@@ -68,7 +68,7 @@ pub struct Extras {
 }
 
 impl Extras {
-    fn of(capabilities: &Capabilities) -> Self {
+    pub(crate) fn of(capabilities: &Capabilities) -> Self {
         Self {
             text: capabilities.has(&Rpc::set_text_form("")),
             apps: capabilities.has(&Rpc::application_list()) && capabilities.has(&Rpc::set_active_app("")),

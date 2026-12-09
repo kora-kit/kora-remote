@@ -1,5 +1,6 @@
 mod address;
 pub mod api;
+mod compat;
 mod content;
 mod control;
 mod devices;

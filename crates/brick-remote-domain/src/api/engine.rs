@@ -5,6 +5,7 @@ use flutter_rust_bridge::frb;
 
 use crate::frb_generated::StreamSink;
 
+use crate::compat::{self, CheckCompatibility, Compatibility, ListFamilies};
 use crate::content::{self, ChooseInput, Launch, LaunchApp, ListApps, ListInputs, SendText};
 use crate::control::{
     self, BeginPairing, Challenge, CompletePairing, Connection, ForgetPairing, IdentifyDevice, LastUsedDevice,
@@ -312,6 +313,33 @@ impl From<Layout> for RemoteLayout {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteFamily {
+    pub id: String,
+    pub support: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteCompatibility {
+    pub family: String,
+    pub route: String,
+    pub features: Vec<String>,
+    pub steps: Vec<String>,
+    pub gaps: Vec<String>,
+}
+
+impl From<Compatibility> for RemoteCompatibility {
+    fn from(answer: Compatibility) -> Self {
+        Self {
+            family: answer.family,
+            route: answer.route.id().to_owned(),
+            features: answer.features.iter().map(|f| f.id().to_owned()).collect(),
+            steps: answer.steps.iter().map(|s| s.id().to_owned()).collect(),
+            gaps: answer.gaps.iter().map(|g| g.id().to_owned()).collect(),
+        }
+    }
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
@@ -326,6 +354,7 @@ fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> 
         wake::register(bus, store, ports)?;
         discovery::register(bus, store, ports)?;
         layouts::register(bus, store)?;
+        compat::register(bus)?;
         infrared::register(bus, store, ports.hold_cap)
     }
 }
@@ -587,6 +616,22 @@ impl RemoteEngine {
 
     pub fn reset_layout(&self, device_id: String) -> Result<RemoteLayout, RemoteFailure> {
         Ok(self.engine.dispatch(ResetLayout { device_id })?.into())
+    }
+
+    pub fn list_families(&self) -> Result<Vec<RemoteFamily>, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(ListFamilies)?
+            .into_iter()
+            .map(|(id, support)| RemoteFamily {
+                id,
+                support: support.id().to_owned(),
+            })
+            .collect())
+    }
+
+    pub fn check_compatibility(&self, family: String, has_emitter: bool) -> Result<RemoteCompatibility, RemoteFailure> {
+        Ok(self.engine.dispatch(CheckCompatibility { family, has_emitter })?.into())
     }
 
     pub fn last_used_device(&self) -> Result<Option<String>, RemoteFailure> {

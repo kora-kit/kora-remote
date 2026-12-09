@@ -101,6 +101,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RemoteDevice> dco_decode_list_remote_device(dynamic raw);
 
   @protected
+  List<RemoteFamily> dco_decode_list_remote_family(dynamic raw);
+
+  @protected
   List<RemoteIrCode> dco_decode_list_remote_ir_code(dynamic raw);
 
   @protected
@@ -133,6 +136,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteCodeSet dco_decode_remote_code_set(dynamic raw);
 
   @protected
+  RemoteCompatibility dco_decode_remote_compatibility(dynamic raw);
+
+  @protected
   RemoteConnection dco_decode_remote_connection(dynamic raw);
 
   @protected
@@ -146,6 +152,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteFailure dco_decode_remote_failure(dynamic raw);
+
+  @protected
+  RemoteFamily dco_decode_remote_family(dynamic raw);
 
   @protected
   RemoteIdentification dco_decode_remote_identification(dynamic raw);
@@ -274,6 +283,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<RemoteFamily> sse_decode_list_remote_family(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<RemoteIrCode> sse_decode_list_remote_ir_code(
     SseDeserializer deserializer,
   );
@@ -312,6 +326,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteCodeSet sse_decode_remote_code_set(SseDeserializer deserializer);
 
   @protected
+  RemoteCompatibility sse_decode_remote_compatibility(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RemoteConnection sse_decode_remote_connection(SseDeserializer deserializer);
 
   @protected
@@ -327,6 +346,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteFailure sse_decode_remote_failure(SseDeserializer deserializer);
+
+  @protected
+  RemoteFamily sse_decode_remote_family(SseDeserializer deserializer);
 
   @protected
   RemoteIdentification sse_decode_remote_identification(
@@ -478,6 +500,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_remote_family(
+    List<RemoteFamily> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_remote_ir_code(
     List<RemoteIrCode> self,
     SseSerializer serializer,
@@ -529,6 +557,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_remote_code_set(RemoteCodeSet self, SseSerializer serializer);
 
   @protected
+  void sse_encode_remote_compatibility(
+    RemoteCompatibility self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_remote_connection(
     RemoteConnection self,
     SseSerializer serializer,
@@ -551,6 +585,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_remote_failure(RemoteFailure self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_remote_family(RemoteFamily self, SseSerializer serializer);
 
   @protected
   void sse_encode_remote_identification(

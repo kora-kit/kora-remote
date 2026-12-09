@@ -93,6 +93,37 @@ impl Capabilities {
         self.ircc_code(key).map(|code| KeyAction::Ircc(code.to_owned()))
     }
 
+    pub(crate) fn fullest() -> Self {
+        let rpcs = [
+            Rpc::power_status(),
+            Rpc::set_power_status(true),
+            Rpc::step_volume(true),
+            Rpc::volume_information(),
+            Rpc::set_mute(true),
+            Rpc::set_text_form(""),
+            Rpc::application_list(),
+            Rpc::set_active_app(""),
+            Rpc::external_inputs(),
+            Rpc::set_play_content(""),
+        ];
+        let buttons = brick_remote_codec::key::ALL_KEYS
+            .into_iter()
+            .filter_map(|key| sony::ircc_button_names(key).first())
+            .map(|name| ((*name).to_owned(), String::new()))
+            .collect();
+        Self {
+            methods: rpcs
+                .iter()
+                .map(|rpc| {
+                    let (service, method) = rpc.requirement();
+                    (service.to_owned(), method.to_owned())
+                })
+                .collect(),
+            buttons,
+            ircc_argument: Some(String::new()),
+        }
+    }
+
     pub fn supported_keys(&self) -> Vec<Key> {
         brick_remote_codec::key::ALL_KEYS
             .into_iter()
