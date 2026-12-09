@@ -2,6 +2,7 @@ mod address;
 pub mod api;
 mod bridge;
 mod bridge_key;
+mod bundled;
 mod compat;
 mod content;
 mod control;

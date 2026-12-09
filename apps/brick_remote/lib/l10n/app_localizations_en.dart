@@ -394,7 +394,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get irChooseMessage =>
-      'Infrared devices are set up from a code file you provide in the Brick Remote code format, or from number codes you enter one key at a time. The app doesn\'t come with codes.';
+      'Infrared devices are set up from a code file you provide in the Brick Remote code format, from number codes you enter one key at a time, or by trying the few code sets the app comes with.';
 
   @override
   String get irChooseFile => 'Choose file';
@@ -1030,4 +1030,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bridgeTurnOffTitle => 'Turning debugging off';
+
+  @override
+  String get irFindCodes => 'Try the app\'s code sets';
+
+  @override
+  String get irFindTitle => 'What kind of device is it?';
+
+  @override
+  String get irFindMessage =>
+      'The app proposes its own code sets for that kind, one at a time. Nothing is saved until you save the device.';
+
+  @override
+  String get irNoMatchTitle => 'No code set matched';
+
+  @override
+  String get irNoMatchMessage =>
+      'None of the app\'s code sets suits this device. Use a code file or enter number codes instead.';
+
+  @override
+  String irCandidateOf(int number, int count) {
+    return 'Code set $number of $count.';
+  }
+
+  @override
+  String get irCandidateUnverified => 'Not yet confirmed on a real device.';
+
+  @override
+  String irCandidateTry(String key) {
+    return 'Try $key first.';
+  }
+
+  @override
+  String get irNextSet => 'Try the next set';
+
+  @override
+  String get irTestNothingSet =>
+      'Point the phone straight at the device and try again, or move on to the next code set.';
+
+  @override
+  String get failureNoBundledSets =>
+      'The app has no code sets for this kind of device yet.';
+
+  @override
+  String get kindTv => 'TV';
+
+  @override
+  String get kindProjector => 'Projector';
+
+  @override
+  String get kindSound => 'Sound system';
+
+  @override
+  String get kindSetTop => 'Set-top box';
+
+  @override
+  String get kindMediaPlayer => 'Media player';
 }

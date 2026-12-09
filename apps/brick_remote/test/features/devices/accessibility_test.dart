@@ -202,6 +202,45 @@ void main() {
         await _meetsGuidelines(tester, look);
       });
 
+      testWidgets('trying the bundled code sets', (tester) async {
+        final devices = MemoryDevicesRepository();
+        final infrared = MemoryInfraredRepository(devices)
+          ..bundled = const {
+            DeviceKind.projector: [
+              CodeCandidate(
+                codeSet: CodeSet(
+                  id: 'bundled:one',
+                  name: 'Projector set 1',
+                  source: '',
+                  licence: 'CC0-1.0',
+                  codes: [IrCode(key: RemoteKey.powerToggle)],
+                ),
+                testKey: RemoteKey.powerToggle,
+                verified: false,
+              ),
+            ],
+          };
+        await pumpApp(tester, devices, infrared: infrared, look: look);
+        await tester.tap(find.text(l10n.devicesAddMenu));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.devicesAddInfrared));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text(l10n.irFindCodes),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.text(l10n.irFindCodes));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.irFindCodes));
+        await tester.pumpAndSettle();
+        await _meetsGuidelines(tester, look);
+        await tester.tap(find.text(l10n.kindProjector));
+        await tester.pumpAndSettle();
+        expect(find.textContaining(l10n.irCandidateUnverified), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+      });
+
       testWidgets('infrared setup after import', (tester) async {
         final devices = MemoryDevicesRepository();
         final infrared = MemoryInfraredRepository(devices)

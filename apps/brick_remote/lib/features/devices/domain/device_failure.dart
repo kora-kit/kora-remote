@@ -38,6 +38,7 @@ enum DeviceFailureKind {
   pairWithCode,
   unsupportedCharacter,
   debuggingOff,
+  noBundledSets,
 }
 
 sealed class DeviceFailure {

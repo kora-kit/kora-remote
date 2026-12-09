@@ -7,10 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TestPressBanner extends ConsumerWidget {
-  const new({required this.tested, this.answer, super.key});
+  const new({
+    required this.tested,
+    this.answer,
+    this.finding = false,
+    super.key,
+  });
 
   final RemoteKey tested;
   final TestAnswer? answer;
+  final bool finding;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,7 +26,8 @@ class TestPressBanner extends ConsumerWidget {
     final message = switch (answer) {
       null => l10n.irTestSent(l10n.remoteKey(tested)),
       TestAnswer.responded => l10n.irTestResponded,
-      TestAnswer.nothing => l10n.irTestNothing,
+      TestAnswer.nothing =>
+        finding ? l10n.irTestNothingSet : l10n.irTestNothing,
     };
     final buttons = switch (answer) {
       null => [
@@ -37,9 +44,11 @@ class TestPressBanner extends ConsumerWidget {
       ],
       TestAnswer.nothing => [
         BrickButton(
-          label: l10n.irChooseAnother,
+          label: finding ? l10n.irNextSet : l10n.irChooseAnother,
           variant: BrickButtonVariant.quiet,
-          onPressed: controller.chooseAnother,
+          onPressed: finding
+              ? controller.nextCandidate
+              : controller.chooseAnother,
         ),
       ],
       TestAnswer.responded => <Widget>[],

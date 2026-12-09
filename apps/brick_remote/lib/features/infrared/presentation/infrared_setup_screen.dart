@@ -1,4 +1,5 @@
 import 'package:brick_remote/app/router.dart';
+import 'package:brick_remote/features/infrared/presentation/code_finder_views.dart';
 import 'package:brick_remote/features/infrared/presentation/code_set_review.dart';
 import 'package:brick_remote/features/infrared/presentation/infrared_setup_controller.dart';
 import 'package:brick_remote/features/infrared/presentation/setup_problem_text.dart';
@@ -15,12 +16,17 @@ class InfraredSetupScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(infraredSetupControllerProvider);
-    final codeSet = state.codeSet;
     return BrickScaffold(
       title: l10n.irSetupTitle,
-      body: codeSet == null
-          ? _ChooseFile(state: state)
-          : CodeSetReview(codeSet: codeSet, state: state),
+      body: switch (state) {
+        InfraredSetupState(codeSet: final set?) => CodeSetReview(
+          codeSet: set,
+          state: state,
+        ),
+        InfraredSetupState(choosingKind: true) => KindChoice(state: state),
+        InfraredSetupState(noMatch: true) => const NoMatchView(),
+        _ => _ChooseFile(state: state),
+      },
     );
   }
 }
@@ -63,6 +69,16 @@ class _ChooseFile extends ConsumerWidget {
           onPressed: state.busy
               ? null
               : () => context.push(AppRoutes.numberCodes),
+        ),
+        SizedBox(height: spacing.sm),
+        BrickButton(
+          label: l10n.irFindCodes,
+          icon: Icons.manage_search,
+          variant: BrickButtonVariant.secondary,
+          expand: true,
+          onPressed: state.busy
+              ? null
+              : ref.read(infraredSetupControllerProvider.notifier).findCodes,
         ),
       ],
     );

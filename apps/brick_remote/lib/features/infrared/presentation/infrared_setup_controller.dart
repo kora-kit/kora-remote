@@ -24,6 +24,10 @@ abstract class InfraredSetupState with _$InfraredSetupState {
     DeviceFailure? failure,
     RemoteKey? tested,
     TestAnswer? answer,
+    @Default(false) bool choosingKind,
+    @Default(<CodeCandidate>[]) List<CodeCandidate> candidates,
+    @Default(0) int candidate,
+    @Default(false) bool noMatch,
   }) = _InfraredSetupState;
 }
 
@@ -72,6 +76,35 @@ class InfraredSetupController extends _$InfraredSetupController {
   }
 
   void answer(TestAnswer answer) => state = state.copyWith(answer: answer);
+
+  void findCodes() => state = const InfraredSetupState(choosingKind: true);
+
+  Future<void> find(DeviceKind kind) async {
+    state = state.copyWith(busy: true, failure: null);
+    final result = await ref.read(infraredRepositoryProvider).candidates(kind);
+    state = switch (result) {
+      Ok(:final value) when value.isNotEmpty => InfraredSetupState(
+        codeSet: value.first.codeSet,
+        candidates: value,
+      ),
+      Ok() ||
+      Err(
+        failure: DeviceKnownFailure(kind: DeviceFailureKind.noBundledSets),
+      ) => const InfraredSetupState(noMatch: true),
+      Err(:final failure) => state.copyWith(busy: false, failure: failure),
+    };
+  }
+
+  void nextCandidate() {
+    final next = state.candidate + 1;
+    state = next < state.candidates.length
+        ? InfraredSetupState(
+            codeSet: state.candidates[next].codeSet,
+            candidates: state.candidates,
+            candidate: next,
+          )
+        : const InfraredSetupState(noMatch: true);
+  }
 
   void use(CodeSet codeSet) => state = InfraredSetupState(codeSet: codeSet);
 

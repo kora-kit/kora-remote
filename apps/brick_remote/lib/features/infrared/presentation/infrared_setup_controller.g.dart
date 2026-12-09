@@ -42,7 +42,7 @@ final class InfraredSetupControllerProvider
 }
 
 String _$infraredSetupControllerHash() =>
-    r'e94886464acfb71c0387c51f0f71586ab3bc34a6';
+    r'70aac66a2d54d46083f66d810b3c9037cb51a58d';
 
 abstract class _$InfraredSetupController extends $Notifier<InfraredSetupState> {
   InfraredSetupState build();

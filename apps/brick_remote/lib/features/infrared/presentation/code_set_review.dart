@@ -3,6 +3,7 @@ import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
 import 'package:brick_remote/features/devices/presentation/remote_key_text.dart';
 import 'package:brick_remote/features/infrared/domain/code_set.dart';
+import 'package:brick_remote/features/infrared/presentation/code_finder_views.dart';
 import 'package:brick_remote/features/infrared/presentation/infrared_setup_controller.dart';
 import 'package:brick_remote/features/infrared/presentation/save_device_form.dart';
 import 'package:brick_remote/features/infrared/presentation/test_press_banner.dart';
@@ -45,8 +46,13 @@ class CodeSetReview extends ConsumerWidget {
           ),
         ],
         SizedBox(height: spacing.md),
+        if (state.candidates.isNotEmpty) CandidateBanner(state: state),
         if (state.tested case final tested?)
-          TestPressBanner(tested: tested, answer: state.answer),
+          TestPressBanner(
+            tested: tested,
+            answer: state.answer,
+            finding: state.candidates.isNotEmpty,
+          ),
         BrickListItem(title: l10n.irTestTitle, subtitle: l10n.irTestMessage),
         for (final code in codeSet.sendable)
           BrickListItem(

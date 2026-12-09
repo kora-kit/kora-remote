@@ -19,6 +19,7 @@ class MemoryInfraredRepository implements InfraredRepository {
   final List<RemoteKey> tested = [];
   final Map<String, NumberCodeCheck> checks = {};
   final List<List<EnteredCode>> created = [];
+  Map<DeviceKind, List<CodeCandidate>> bundled = const {};
 
   @override
   Future<bool> hasEmitter() async => emitter;
@@ -64,6 +65,20 @@ class MemoryInfraredRepository implements InfraredRepository {
         ),
       ),
     );
+  }
+
+  @override
+  Future<Result<List<CodeCandidate>, DeviceFailure>> candidates(
+    DeviceKind kind,
+  ) async {
+    if (!emitter) {
+      return const Err(DeviceKnownFailure(DeviceFailureKind.noEmitter));
+    }
+    final found = bundled[kind] ?? const [];
+    if (found.isEmpty) {
+      return const Err(DeviceKnownFailure(DeviceFailureKind.noBundledSets));
+    }
+    return Ok(found);
   }
 
   @override

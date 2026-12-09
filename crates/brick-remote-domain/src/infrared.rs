@@ -12,6 +12,7 @@ use brick_remote_codec::key::Key;
 use brick_remote_codec::pronto::{self, Parsed, ProntoProblem};
 use uuid::Uuid;
 
+use crate::bundled::{BUNDLED_PREFIX, ListCandidates, bundled_file, candidates};
 use crate::devices::{Device, Transport, valid_name};
 use crate::rejection::Rejection;
 
@@ -227,6 +228,7 @@ pub fn register(bus: &mut CommandBus, store: &SharedStore, hold_cap: Duration) -
     bus.register(parse_number_code)?;
     let s = store.clone();
     bus.register(move |command: CreateCodeSet| create(&s, command))?;
+    bus.register(|command: ListCandidates| candidates(&command))?;
     Ok(())
 }
 
@@ -291,7 +293,7 @@ fn unsendable<C: Command>(reason: Unsendable) -> CommandError {
     .error::<C>()
 }
 
-fn view(id: String, file: &CodeSetFile, emitter: &[CarrierRange]) -> CodeSetView {
+pub(crate) fn view(id: String, file: &CodeSetFile, emitter: &[CarrierRange]) -> CodeSetView {
     CodeSetView {
         id,
         name: file.name.clone(),
@@ -446,6 +448,9 @@ fn stored_protocol(
 }
 
 pub(crate) fn load_file<C: Command>(store: &SharedStore, code_set_id: &str) -> Result<CodeSetFile, CommandError> {
+    if code_set_id.starts_with(BUNDLED_PREFIX) {
+        return bundled_file(code_set_id).ok_or_else(|| Rejection::NotFound.error::<C>());
+    }
     let loaded = store.command::<C, _>(|store| {
         let connection = store.connection();
         let header = connection
@@ -543,14 +548,26 @@ fn hold(store: &SharedStore, infrared: &Infrared, command: HoldInfrared, cap: Du
 fn add_device(store: &SharedStore, command: AddInfraredDevice) -> Result<Device, CommandError> {
     type C = AddInfraredDevice;
     let name = valid_name::<C>(&command.name)?;
-    load_file::<C>(store, &command.code_set_id)?;
+    let file = load_file::<C>(store, &command.code_set_id)?;
+    let code_set_id = if command.code_set_id.starts_with(BUNDLED_PREFIX) {
+        match same_set::<C>(store, &file)? {
+            Some(existing) => existing,
+            None => {
+                let copy = Uuid::now_v7().to_string();
+                store.command::<C, _>(|store| store.transaction(|tx| insert_code_set(tx, &copy, &file)))?;
+                copy
+            }
+        }
+    } else {
+        command.code_set_id
+    };
     let id = Uuid::now_v7().to_string();
     let now = now();
     store.command::<C, _>(|store| {
         store.connection().execute(
             "INSERT INTO remote_devices (id, name, transport, family, ir_code_set_id, created_at, updated_at) \
              VALUES (?1, ?2, 'infrared', ?3, ?4, ?5, ?5);",
-            params![id, name, INFRARED_FAMILY, command.code_set_id, now],
+            params![id, name, INFRARED_FAMILY, code_set_id, now],
         )?;
         Ok(())
     })?;
@@ -558,9 +575,7 @@ fn add_device(store: &SharedStore, command: AddInfraredDevice) -> Result<Device,
         id,
         name,
         family: INFRARED_FAMILY.to_owned(),
-        transport: Transport::Infrared {
-            code_set_id: command.code_set_id,
-        },
+        transport: Transport::Infrared { code_set_id },
         last_opened_at: None,
         created_at: now,
     })

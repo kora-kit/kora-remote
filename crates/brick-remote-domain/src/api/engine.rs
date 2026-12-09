@@ -6,6 +6,7 @@ use flutter_rust_bridge::frb;
 use crate::frb_generated::StreamSink;
 
 use crate::bridge::Bridge;
+use crate::bundled::ListCandidates;
 use crate::compat::{self, CheckCompatibility, Compatibility, ListFamilies};
 use crate::content::{self, ChooseInput, Launch, LaunchApp, ListApps, ListInputs, SendText};
 use crate::control::{
@@ -250,6 +251,15 @@ pub struct RemoteCodeSet {
     pub source: String,
     pub licence: String,
     pub codes: Vec<RemoteIrCode>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteCodeCandidate {
+    pub bundled_id: String,
+    pub version: u32,
+    pub verified: bool,
+    pub test_key: String,
+    pub code_set: RemoteCodeSet,
 }
 
 fn unsendable_code(reason: Unsendable) -> String {
@@ -699,6 +709,28 @@ impl RemoteEngine {
                 emitter: emitter.map(ranges),
             })?
             .into())
+    }
+
+    pub fn list_code_candidates(
+        &self,
+        device_kind: String,
+        emitter: Option<Vec<RemoteCarrierRange>>,
+    ) -> Result<Vec<RemoteCodeCandidate>, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(ListCandidates {
+                device_kind,
+                emitter: emitter.map(ranges),
+            })?
+            .into_iter()
+            .map(|candidate| RemoteCodeCandidate {
+                bundled_id: candidate.bundled_id,
+                version: candidate.version,
+                verified: candidate.verified,
+                test_key: candidate.test_key.id().to_owned(),
+                code_set: candidate.code_set.into(),
+            })
+            .collect())
     }
 
     pub fn show_code_set(

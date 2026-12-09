@@ -44,9 +44,10 @@ pub enum Rejection {
     PairWithCode,
     UnsupportedCharacter,
     DebuggingOff,
+    NoBundledSets,
 }
 
-const ALL: [Rejection; 42] = [
+const ALL: [Rejection; 43] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
@@ -89,6 +90,7 @@ const ALL: [Rejection; 42] = [
     Rejection::PairWithCode,
     Rejection::UnsupportedCharacter,
     Rejection::DebuggingOff,
+    Rejection::NoBundledSets,
 ];
 
 impl Rejection {
@@ -136,6 +138,7 @@ impl Rejection {
             Self::PairWithCode => "remote.pair_with_code",
             Self::UnsupportedCharacter => "remote.unsupported_character",
             Self::DebuggingOff => "remote.debugging_off",
+            Self::NoBundledSets => "remote.no_bundled_sets",
         }
     }
 

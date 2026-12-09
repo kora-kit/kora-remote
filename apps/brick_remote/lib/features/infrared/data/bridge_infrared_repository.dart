@@ -71,6 +71,26 @@ class BridgeInfraredRepository implements InfraredRepository {
   });
 
   @override
+  Future<Result<List<CodeCandidate>, DeviceFailure>> candidates(
+    DeviceKind kind,
+  ) => _run((engine) async {
+    final ranges = await _emitter.ranges();
+    final found = await engine.listCodeCandidates(
+      deviceKind: kind.id,
+      emitter: ranges == null ? null : toRustRanges(ranges),
+    );
+    return [
+      for (final candidate in found)
+        if (RemoteKey.fromId(candidate.testKey) case final key?)
+          CodeCandidate(
+            codeSet: toCodeSet(candidate.codeSet),
+            testKey: key,
+            verified: candidate.verified,
+          ),
+    ];
+  });
+
+  @override
   Future<Result<void, DeviceFailure>> testPress(
     String codeSetId,
     RemoteKey key,

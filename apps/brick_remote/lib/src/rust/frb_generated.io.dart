@@ -101,6 +101,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RemoteCarrierRange> dco_decode_list_remote_carrier_range(dynamic raw);
 
   @protected
+  List<RemoteCodeCandidate> dco_decode_list_remote_code_candidate(dynamic raw);
+
+  @protected
   List<RemoteDevice> dco_decode_list_remote_device(dynamic raw);
 
   @protected
@@ -137,6 +140,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteChallenge dco_decode_remote_challenge(dynamic raw);
+
+  @protected
+  RemoteCodeCandidate dco_decode_remote_code_candidate(dynamic raw);
 
   @protected
   RemoteCodeSet dco_decode_remote_code_set(dynamic raw);
@@ -307,6 +313,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<RemoteCodeCandidate> sse_decode_list_remote_code_candidate(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<RemoteDevice> sse_decode_list_remote_device(
     SseDeserializer deserializer,
   );
@@ -355,6 +366,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteChallenge sse_decode_remote_challenge(SseDeserializer deserializer);
+
+  @protected
+  RemoteCodeCandidate sse_decode_remote_code_candidate(
+    SseDeserializer deserializer,
+  );
 
   @protected
   RemoteCodeSet sse_decode_remote_code_set(SseDeserializer deserializer);
@@ -554,6 +570,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_remote_code_candidate(
+    List<RemoteCodeCandidate> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_remote_device(
     List<RemoteDevice> self,
     SseSerializer serializer,
@@ -616,6 +638,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_remote_challenge(
     RemoteChallenge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_remote_code_candidate(
+    RemoteCodeCandidate self,
     SseSerializer serializer,
   );
 

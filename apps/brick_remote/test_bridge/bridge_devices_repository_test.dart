@@ -117,6 +117,28 @@ void main() {
     expect(listed.single.bridge, isTrue);
   });
 
+  test('the bundled projector set is proposed and its test key is sent '
+      'without saving anything', () async {
+    final emitter = _RecordingEmitter();
+    final shared = engine(1);
+    final infrared = BridgeInfraredRepository(
+      () => shared,
+      emitter,
+      InfraredControl(emitter),
+    );
+    final found = switch (await infrared.candidates(DeviceKind.projector)) {
+      Ok(:final value) => value,
+      Err() => const <CodeCandidate>[],
+    };
+    expect(found.first.verified, isFalse);
+    await infrared.testPress(found.first.codeSet.id, found.first.testKey);
+    expect(emitter.sent, hasLength(1));
+    expect(
+      _kindOf(await infrared.candidates(DeviceKind.tv)),
+      DeviceFailureKind.noBundledSets,
+    );
+  });
+
   test('an unknown device is reported as not found', () async {
     final result = await repository(1).open('missing');
     expect(_kindOf(result), DeviceFailureKind.notFound);

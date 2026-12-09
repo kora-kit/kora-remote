@@ -48,5 +48,6 @@ extension DeviceFailureText on AppLocalizations {
     DeviceFailureKind.pairWithCode => failurePairWithCode,
     DeviceFailureKind.unsupportedCharacter => failureUnsupportedCharacter,
     DeviceFailureKind.debuggingOff => failureDebuggingOff,
+    DeviceFailureKind.noBundledSets => failureNoBundledSets,
   };
 }

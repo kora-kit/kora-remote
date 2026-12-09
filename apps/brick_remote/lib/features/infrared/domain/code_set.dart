@@ -31,6 +31,30 @@ final class CodeSet {
   ];
 }
 
+enum DeviceKind {
+  tv('tv'),
+  projector('projector'),
+  sound('sound'),
+  setTop('set-top'),
+  mediaPlayer('media-player');
+
+  new(this.id);
+
+  final String id;
+}
+
+final class CodeCandidate {
+  const new({
+    required this.codeSet,
+    required this.testKey,
+    required this.verified,
+  });
+
+  final CodeSet codeSet;
+  final RemoteKey testKey;
+  final bool verified;
+}
+
 sealed class CodeSetImport {
   const new();
 }

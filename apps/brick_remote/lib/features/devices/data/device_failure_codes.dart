@@ -42,6 +42,7 @@ DeviceFailure toDeviceFailure(String code) {
     'remote.pair_with_code' => DeviceFailureKind.pairWithCode,
     'remote.unsupported_character' => DeviceFailureKind.unsupportedCharacter,
     'remote.debugging_off' => DeviceFailureKind.debuggingOff,
+    'remote.no_bundled_sets' => DeviceFailureKind.noBundledSets,
     _ => null,
   };
   return kind == null ? DeviceUnexpected(code) : DeviceKnownFailure(kind);
@@ -89,6 +90,7 @@ const List<String> _knownCodes = [
   'remote.pair_with_code',
   'remote.unsupported_character',
   'remote.debugging_off',
+  'remote.no_bundled_sets',
 ];
 
 String failureCode(DeviceFailure failure) => switch (failure) {

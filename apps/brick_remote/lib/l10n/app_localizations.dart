@@ -793,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @irChooseMessage.
   ///
   /// In en, this message translates to:
-  /// **'Infrared devices are set up from a code file you provide in the Brick Remote code format, or from number codes you enter one key at a time. The app doesn\'t come with codes.'**
+  /// **'Infrared devices are set up from a code file you provide in the Brick Remote code format, from number codes you enter one key at a time, or by trying the few code sets the app comes with.'**
   String get irChooseMessage;
 
   /// No description provided for @irChooseFile.
@@ -1839,6 +1839,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turning debugging off'**
   String get bridgeTurnOffTitle;
+
+  /// No description provided for @irFindCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the app\'s code sets'**
+  String get irFindCodes;
+
+  /// No description provided for @irFindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of device is it?'**
+  String get irFindTitle;
+
+  /// No description provided for @irFindMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The app proposes its own code sets for that kind, one at a time. Nothing is saved until you save the device.'**
+  String get irFindMessage;
+
+  /// No description provided for @irNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No code set matched'**
+  String get irNoMatchTitle;
+
+  /// No description provided for @irNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the app\'s code sets suits this device. Use a code file or enter number codes instead.'**
+  String get irNoMatchMessage;
+
+  /// No description provided for @irCandidateOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Code set {number} of {count}.'**
+  String irCandidateOf(int number, int count);
+
+  /// No description provided for @irCandidateUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet confirmed on a real device.'**
+  String get irCandidateUnverified;
+
+  /// No description provided for @irCandidateTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try {key} first.'**
+  String irCandidateTry(String key);
+
+  /// No description provided for @irNextSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the next set'**
+  String get irNextSet;
+
+  /// No description provided for @irTestNothingSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the phone straight at the device and try again, or move on to the next code set.'**
+  String get irTestNothingSet;
+
+  /// No description provided for @failureNoBundledSets.
+  ///
+  /// In en, this message translates to:
+  /// **'The app has no code sets for this kind of device yet.'**
+  String get failureNoBundledSets;
+
+  /// No description provided for @kindTv.
+  ///
+  /// In en, this message translates to:
+  /// **'TV'**
+  String get kindTv;
+
+  /// No description provided for @kindProjector.
+  ///
+  /// In en, this message translates to:
+  /// **'Projector'**
+  String get kindProjector;
+
+  /// No description provided for @kindSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound system'**
+  String get kindSound;
+
+  /// No description provided for @kindSetTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Set-top box'**
+  String get kindSetTop;
+
+  /// No description provided for @kindMediaPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Media player'**
+  String get kindMediaPlayer;
 }
 
 class _AppLocalizationsDelegate

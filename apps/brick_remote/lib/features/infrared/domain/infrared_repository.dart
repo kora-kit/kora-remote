@@ -21,6 +21,10 @@ abstract interface class InfraredRepository {
     required List<EnteredCode> codes,
   });
 
+  Future<Result<List<CodeCandidate>, DeviceFailure>> candidates(
+    DeviceKind kind,
+  );
+
   Future<Result<void, DeviceFailure>> testPress(
     String codeSetId,
     RemoteKey key,
