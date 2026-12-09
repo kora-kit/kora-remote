@@ -1,5 +1,7 @@
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
+import 'package:brick_remote/features/devices/domain/saved_device.dart';
+import 'package:brick_remote/features/devices/presentation/debugging_help_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
 import 'package:brick_remote/features/devices/presentation/devices_controller.dart';
 import 'package:brick_remote/features/devices/presentation/load_state.dart';
@@ -31,6 +33,12 @@ class RemoteScreen extends ConsumerWidget {
     return BrickScaffold(
       title: _name(ref),
       actions: [
+        if (_device(ref)?.bridge ?? false)
+          BrickButton(
+            label: l10n.remoteDebuggingHelp,
+            variant: BrickButtonVariant.quiet,
+            onPressed: () => DebuggingHelpSheet.show(context),
+          ),
         if (paired)
           BrickButton(
             label: l10n.remoteForget,
@@ -45,12 +53,21 @@ class RemoteScreen extends ConsumerWidget {
             deviceId: deviceId,
             connection: ready,
           ),
-          ConnectionNeedsPairing() => PairingForm(deviceId: deviceId),
+          ConnectionNeedsPairing(:final onDevice) => PairingForm(
+            deviceId: deviceId,
+            onDevice: onDevice,
+          ),
           ConnectionControlDisabled() => UnavailableView(
             deviceId: deviceId,
             icon: Icons.block,
             title: l10n.remoteControlDisabledTitle,
             message: l10n.remoteControlDisabledMessage,
+          ),
+          ConnectionDebuggingOff() => UnavailableView(
+            deviceId: deviceId,
+            icon: Icons.developer_mode_outlined,
+            title: l10n.remoteDebuggingOffTitle,
+            message: l10n.remoteDebuggingOffMessage,
           ),
           ConnectionAsleep(:final canWake) => UnavailableView(
             deviceId: deviceId,
@@ -77,11 +94,13 @@ class RemoteScreen extends ConsumerWidget {
     );
   }
 
-  String? _name(WidgetRef ref) {
+  String? _name(WidgetRef ref) => _device(ref)?.name;
+
+  SavedDevice? _device(WidgetRef ref) {
     final devices = ref.watch(devicesControllerProvider);
     if (devices case AsyncData(value: Ok(:final value))) {
       for (final device in value) {
-        if (device.id == deviceId) return device.name;
+        if (device.id == deviceId) return device;
       }
     }
     return null;

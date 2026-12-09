@@ -110,6 +110,7 @@ pub enum RemoteConnection {
     },
     NeedsPairing,
     ControlDisabled,
+    DebuggingOff,
     Asleep {
         can_wake: bool,
     },
@@ -129,6 +130,7 @@ impl From<Connection> for RemoteConnection {
             },
             Connection::NeedsPairing => Self::NeedsPairing,
             Connection::ControlDisabled => Self::ControlDisabled,
+            Connection::DebuggingOff => Self::DebuggingOff,
             Connection::Asleep { can_wake } => Self::Asleep { can_wake },
             Connection::Unreachable { can_wake } => Self::Unreachable { can_wake },
         }

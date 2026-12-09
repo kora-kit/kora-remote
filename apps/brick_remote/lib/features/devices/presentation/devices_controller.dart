@@ -1,5 +1,6 @@
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
+import 'package:brick_remote/features/devices/domain/bridge_family.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -21,6 +22,19 @@ class DevicesController extends _$DevicesController {
     final result = await ref
         .read(devicesRepositoryProvider)
         .add(address: address, name: name, stableIdentity: stableIdentity);
+    if (result is Ok) await reload();
+    return result;
+  }
+
+  Future<Result<SavedDevice, DeviceFailure>> addBridge({
+    required BridgeFamily family,
+    required String address,
+    required int port,
+    required String name,
+  }) async {
+    final result = await ref
+        .read(devicesRepositoryProvider)
+        .addBridge(family: family, address: address, port: port, name: name);
     if (result is Ok) await reload();
     return result;
   }

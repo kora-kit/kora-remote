@@ -2461,10 +2461,13 @@ impl SseDecode for crate::api::engine::RemoteConnection {
                 return crate::api::engine::RemoteConnection::ControlDisabled;
             }
             3 => {
+                return crate::api::engine::RemoteConnection::DebuggingOff;
+            }
+            4 => {
                 let mut var_canWake = <bool>::sse_decode(deserializer);
                 return crate::api::engine::RemoteConnection::Asleep { can_wake: var_canWake };
             }
-            4 => {
+            5 => {
                 let mut var_canWake = <bool>::sse_decode(deserializer);
                 return crate::api::engine::RemoteConnection::Unreachable { can_wake: var_canWake };
             }
@@ -3064,11 +3067,12 @@ impl flutter_rust_bridge::IntoDart for crate::api::engine::RemoteConnection {
             .into_dart(),
             crate::api::engine::RemoteConnection::NeedsPairing => [1.into_dart()].into_dart(),
             crate::api::engine::RemoteConnection::ControlDisabled => [2.into_dart()].into_dart(),
+            crate::api::engine::RemoteConnection::DebuggingOff => [3.into_dart()].into_dart(),
             crate::api::engine::RemoteConnection::Asleep { can_wake } => {
-                [3.into_dart(), can_wake.into_into_dart().into_dart()].into_dart()
+                [4.into_dart(), can_wake.into_into_dart().into_dart()].into_dart()
             }
             crate::api::engine::RemoteConnection::Unreachable { can_wake } => {
-                [4.into_dart(), can_wake.into_into_dart().into_dart()].into_dart()
+                [5.into_dart(), can_wake.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -3742,12 +3746,15 @@ impl SseEncode for crate::api::engine::RemoteConnection {
             crate::api::engine::RemoteConnection::ControlDisabled => {
                 <i32>::sse_encode(2, serializer);
             }
-            crate::api::engine::RemoteConnection::Asleep { can_wake } => {
+            crate::api::engine::RemoteConnection::DebuggingOff => {
                 <i32>::sse_encode(3, serializer);
+            }
+            crate::api::engine::RemoteConnection::Asleep { can_wake } => {
+                <i32>::sse_encode(4, serializer);
                 <bool>::sse_encode(can_wake, serializer);
             }
             crate::api::engine::RemoteConnection::Unreachable { can_wake } => {
-                <i32>::sse_encode(4, serializer);
+                <i32>::sse_encode(5, serializer);
                 <bool>::sse_encode(can_wake, serializer);
             }
             _ => {

@@ -1,5 +1,6 @@
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/data/device_failure_codes.dart';
+import 'package:brick_remote/features/devices/domain/bridge_family.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/devices_repository.dart';
@@ -61,6 +62,23 @@ class BridgeDevicesRepository implements DevicesRepository {
   });
 
   @override
+  Future<Result<SavedDevice, DeviceFailure>> addBridge({
+    required BridgeFamily family,
+    required String address,
+    required int port,
+    required String name,
+  }) => _run((engine) async {
+    final trimmed = name.trim();
+    final device = await engine.addBridgeDevice(
+      name: trimmed.isNotEmpty ? trimmed : address.trim(),
+      family: family.id,
+      address: address,
+      port: port,
+    );
+    return _saved(device);
+  });
+
+  @override
   Stream<DiscoveryEvent> discover() async* {
     try {
       final engine = await _engine();
@@ -107,33 +125,41 @@ class BridgeDevicesRepository implements DevicesRepository {
         for (final code in (await _infrared.show(engine, codeSet)).sendable)
           code.key,
       }, infrared: true),
-      null => _network(await engine.openConnection(deviceId: id)),
+      null => await _network(engine, id),
     },
   );
 
-  static DeviceConnection _network(rust.RemoteConnection connection) =>
-      switch (connection) {
-        rust.RemoteConnection_Ready(
-          :final keys,
-          :final text,
-          :final apps,
-          :final inputs,
-        ) =>
-          ConnectionReady(
-            {for (final id in keys) ?RemoteKey.fromId(id)},
-            text: text,
-            apps: apps,
-            inputs: inputs,
-          ),
-        rust.RemoteConnection_NeedsPairing() => const ConnectionNeedsPairing(),
-        rust.RemoteConnection_ControlDisabled() =>
-          const ConnectionControlDisabled(),
-        rust.RemoteConnection_Asleep(:final canWake) => ConnectionAsleep(
-          canWake: canWake,
-        ),
-        rust.RemoteConnection_Unreachable(:final canWake) =>
-          ConnectionUnreachable(canWake: canWake),
-      };
+  static Future<DeviceConnection> _network(
+    rust.RemoteEngine engine,
+    String id,
+  ) async => switch (await engine.openConnection(deviceId: id)) {
+    rust.RemoteConnection_Ready(
+      :final keys,
+      :final text,
+      :final apps,
+      :final inputs,
+    ) =>
+      ConnectionReady(
+        {for (final id in keys) ?RemoteKey.fromId(id)},
+        text: text,
+        apps: apps,
+        inputs: inputs,
+      ),
+    rust.RemoteConnection_NeedsPairing() => ConnectionNeedsPairing(
+      onDevice:
+          await engine.beginPairing(deviceId: id) ==
+          rust.RemoteChallenge.acceptOnDevice,
+    ),
+    rust.RemoteConnection_ControlDisabled() =>
+      const ConnectionControlDisabled(),
+    rust.RemoteConnection_DebuggingOff() => const ConnectionDebuggingOff(),
+    rust.RemoteConnection_Asleep(:final canWake) => ConnectionAsleep(
+      canWake: canWake,
+    ),
+    rust.RemoteConnection_Unreachable(:final canWake) => ConnectionUnreachable(
+      canWake: canWake,
+    ),
+  };
 
   @override
   Future<Result<void, DeviceFailure>> pair(String id, String secret) =>
@@ -233,5 +259,6 @@ class BridgeDevicesRepository implements DevicesRepository {
     name: device.name,
     address: device.address,
     infrared: device.irCodeSetId != null,
+    bridge: BridgeFamily.includes(device.family),
   );
 }

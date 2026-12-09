@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SavedDevice {
 
- String get id; String get name; String? get address; bool get infrared;
+ String get id; String get name; String? get address; bool get infrared; bool get bridge;
 /// Create a copy of SavedDevice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SavedDeviceCopyWith<SavedDevice> get copyWith => _$SavedDeviceCopyWithImpl<Save
 @override
 bool operator ==(Object other) {
   final _this = this as SavedDevice;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedDevice&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.infrared, _this.infrared) || other.infrared == _this.infrared));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedDevice&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.infrared, _this.infrared) || other.infrared == _this.infrared)&&(identical(other.bridge, _this.bridge) || other.bridge == _this.bridge));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SavedDevice;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.address,_this.infrared);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.address,_this.infrared,_this.bridge);
 }
 
 @override
 String toString() {
   final _this = this as SavedDevice;
-  return 'SavedDevice(id: ${_this.id}, name: ${_this.name}, address: ${_this.address}, infrared: ${_this.infrared})';
+  return 'SavedDevice(id: ${_this.id}, name: ${_this.name}, address: ${_this.address}, infrared: ${_this.infrared}, bridge: ${_this.bridge})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SavedDeviceCopyWith<$Res>  {
   factory $SavedDeviceCopyWith(SavedDevice value, $Res Function(SavedDevice) _then) = _$SavedDeviceCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? address, bool infrared
+ String id, String name, String? address, bool infrared, bool bridge
 });
 
 
@@ -68,12 +68,13 @@ class _$SavedDeviceCopyWithImpl<$Res>
 
 /// Create a copy of SavedDevice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? address = freezed,Object? infrared = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? address = freezed,Object? infrared = null,Object? bridge = null,}) {
   return _then(SavedDevice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String?,infrared: null == infrared ? _self.infrared : infrared // ignore: cast_nullable_to_non_nullable
+as bool,bridge: null == bridge ? _self.bridge : bridge // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? address,  bool infrared)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? address,  bool infrared,  bool bridge)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SavedDevice() when $default != null:
-return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
+return $default(_that.id,_that.name,_that.address,_that.infrared,_that.bridge);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? address,  bool infrared)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? address,  bool infrared,  bool bridge)  $default,) {final _that = this;
 switch (_that) {
 case _SavedDevice():
-return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
+return $default(_that.id,_that.name,_that.address,_that.infrared,_that.bridge);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? address,  bool infrared)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? address,  bool infrared,  bool bridge)?  $default,) {final _that = this;
 switch (_that) {
 case _SavedDevice() when $default != null:
-return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
+return $default(_that.id,_that.name,_that.address,_that.infrared,_that.bridge);case _:
   return null;
 
 }
@@ -215,13 +216,14 @@ return $default(_that.id,_that.name,_that.address,_that.infrared);case _:
 
 
 class _SavedDevice implements SavedDevice {
-  const _SavedDevice({required this.id, required this.name, this.address, this.infrared = false});
+  const _SavedDevice({required this.id, required this.name, this.address, this.infrared = false, this.bridge = false});
   
 
 @override final  String id;
 @override final  String name;
 @override final  String? address;
 @override@JsonKey() final  bool infrared;
+@override@JsonKey() final  bool bridge;
 
 /// Create a copy of SavedDevice
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +235,18 @@ _$SavedDeviceCopyWith<_SavedDevice> get copyWith => __$SavedDeviceCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SavedDevice&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.address, address) || other.address == address)&&(identical(other.infrared, infrared) || other.infrared == infrared));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SavedDevice&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.address, address) || other.address == address)&&(identical(other.infrared, infrared) || other.infrared == infrared)&&(identical(other.bridge, bridge) || other.bridge == bridge));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,address,infrared);
+    return Object.hash(runtimeType,id,name,address,infrared,bridge);
 }
 
 @override
 String toString() {
-    return 'SavedDevice(id: $id, name: $name, address: $address, infrared: $infrared)';
+    return 'SavedDevice(id: $id, name: $name, address: $address, infrared: $infrared, bridge: $bridge)';
 }
 
 
@@ -255,7 +257,7 @@ abstract mixin class _$SavedDeviceCopyWith<$Res> implements $SavedDeviceCopyWith
   factory _$SavedDeviceCopyWith(_SavedDevice value, $Res Function(_SavedDevice) _then) = __$SavedDeviceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? address, bool infrared
+ String id, String name, String? address, bool infrared, bool bridge
 });
 
 
@@ -272,12 +274,13 @@ class __$SavedDeviceCopyWithImpl<$Res>
 
 /// Create a copy of SavedDevice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? address = freezed,Object? infrared = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? address = freezed,Object? infrared = null,Object? bridge = null,}) {
   return _then(_SavedDevice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String?,infrared: null == infrared ? _self.infrared : infrared // ignore: cast_nullable_to_non_nullable
+as bool,bridge: null == bridge ? _self.bridge : bridge // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

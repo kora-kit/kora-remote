@@ -21,6 +21,12 @@ final class ConnectionReady extends DeviceConnection {
 }
 
 final class ConnectionNeedsPairing extends DeviceConnection {
+  const new({this.onDevice = false});
+
+  final bool onDevice;
+}
+
+final class ConnectionDebuggingOff extends DeviceConnection {
   const new();
 }
 

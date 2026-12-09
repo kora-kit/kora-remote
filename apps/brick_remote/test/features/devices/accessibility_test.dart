@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:brick_remote/features/devices/data/memory_devices_repository.dart';
+import 'package:brick_remote/features/devices/domain/bridge_family.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/discovery.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
+import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/features/infrared/data/memory_infrared_repository.dart';
 import 'package:brick_remote/features/infrared/domain/code_file_source.dart';
 import 'package:brick_remote/features/infrared/domain/code_set.dart';
@@ -139,6 +141,44 @@ void main() {
         await tester.tap(find.text('Lounge'));
         await tester.pumpAndSettle();
         expect(find.text(l10n.remotePairTitle), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+      });
+
+      testWidgets('streaming device setup', (tester) async {
+        await pumpApp(tester, MemoryDevicesRepository(), look: look);
+        await tester.tap(find.text(l10n.devicesAddMenu));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.devicesAddBridge));
+        await tester.pumpAndSettle();
+        await _meetsGuidelines(tester, look);
+        await tester.scrollUntilVisible(
+          find.text(l10n.bridgeRiskConfirm),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.text(l10n.bridgeRiskConfirm));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.bridgeRiskConfirm));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.bridgeStepsTitle), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+      });
+
+      testWidgets('accepting on a streaming device', (tester) async {
+        final repository = MemoryDevicesRepository()
+          ..devices.add(
+            const SavedDevice(
+              id: 'den',
+              name: 'Den',
+              address: '1',
+              bridge: true,
+            ),
+          )
+          ..bridgePorts['den'] = (BridgeFamily.fireTv, 5555);
+        await pumpApp(tester, repository, look: look);
+        await tester.tap(find.text('Den'));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.bridgeAcceptTitle), findsOneWidget);
         await _meetsGuidelines(tester, look);
       });
 

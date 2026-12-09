@@ -2495,8 +2495,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 2:
         return RemoteConnection_ControlDisabled();
       case 3:
-        return RemoteConnection_Asleep(canWake: dco_decode_bool(raw[1]));
+        return RemoteConnection_DebuggingOff();
       case 4:
+        return RemoteConnection_Asleep(canWake: dco_decode_bool(raw[1]));
+      case 5:
         return RemoteConnection_Unreachable(canWake: dco_decode_bool(raw[1]));
       default:
         throw Exception("unreachable");
@@ -3192,9 +3194,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 2:
         return RemoteConnection_ControlDisabled();
       case 3:
+        return RemoteConnection_DebuggingOff();
+      case 4:
         var var_canWake = sse_decode_bool(deserializer);
         return RemoteConnection_Asleep(canWake: var_canWake);
-      case 4:
+      case 5:
         var var_canWake = sse_decode_bool(deserializer);
         return RemoteConnection_Unreachable(canWake: var_canWake);
       default:
@@ -3909,11 +3913,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(1, serializer);
       case RemoteConnection_ControlDisabled():
         sse_encode_i_32(2, serializer);
-      case RemoteConnection_Asleep(canWake: final canWake):
+      case RemoteConnection_DebuggingOff():
         sse_encode_i_32(3, serializer);
+      case RemoteConnection_Asleep(canWake: final canWake):
+        sse_encode_i_32(4, serializer);
         sse_encode_bool(canWake, serializer);
       case RemoteConnection_Unreachable(canWake: final canWake):
-        sse_encode_i_32(4, serializer);
+        sse_encode_i_32(5, serializer);
         sse_encode_bool(canWake, serializer);
     }
   }

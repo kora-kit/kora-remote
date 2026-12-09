@@ -34,6 +34,8 @@ extension CompatText on AppLocalizations {
     CompatStep.turnOnRemoteStart => compatStepRemoteStart,
     CompatStep.turnOnWakeFromNetwork => compatStepWakeFromNetwork,
     CompatStep.importCodeFile => compatStepImportCodeFile,
+    CompatStep.turnOnDebugging => compatStepTurnOnDebugging,
+    CompatStep.acceptOnDevice => compatStepAcceptOnDevice,
   };
 
   String compatGap(CompatGap gap) => switch (gap) {
@@ -45,5 +47,6 @@ extension CompatText on AppLocalizations {
     CompatGap.httpsOnlyModels => compatGapHttpsOnly,
     CompatGap.notYetSupported => compatGapNotYet,
     CompatGap.noEmitter => compatGapNoEmitter,
+    CompatGap.olderAndroidNeedsComputer => compatGapOlderAndroid,
   };
 }

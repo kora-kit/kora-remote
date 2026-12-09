@@ -1,4 +1,5 @@
 import 'package:brick_remote/app/result.dart';
+import 'package:brick_remote/features/devices/domain/bridge_family.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/discovery.dart';
@@ -15,6 +16,13 @@ abstract interface class DevicesRepository {
     required String address,
     required String name,
     String? stableIdentity,
+  });
+
+  Future<Result<SavedDevice, DeviceFailure>> addBridge({
+    required BridgeFamily family,
+    required String address,
+    required int port,
+    required String name,
   });
 
   Stream<DiscoveryEvent> discover();

@@ -1,4 +1,5 @@
 import 'package:brick_remote/app/result.dart';
+import 'package:brick_remote/features/devices/domain/bridge_family.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/devices_repository.dart';
@@ -17,6 +18,8 @@ class MemoryDevicesRepository implements DevicesRepository {
   final Set<RemoteKey> keys;
   final List<SavedDevice> devices = [];
   final Set<String> paired = {};
+  final Map<String, (BridgeFamily, int)> bridgePorts = {};
+  DeviceFailure? approval;
   final List<(String, RemoteKey)> pressed = [];
   final List<String> events = [];
   final List<String> texts = [];
@@ -64,6 +67,32 @@ class MemoryDevicesRepository implements DevicesRepository {
   }
 
   @override
+  Future<Result<SavedDevice, DeviceFailure>> addBridge({
+    required BridgeFamily family,
+    required String address,
+    required int port,
+    required String name,
+  }) async {
+    if (port < BridgeFamily.lowestPort || port > BridgeFamily.highestPort) {
+      return const Err(DeviceKnownFailure(DeviceFailureKind.invalidAddress));
+    }
+    if (!address.startsWith('192.168.')) {
+      return const Err(DeviceKnownFailure(DeviceFailureKind.notLocalAddress));
+    }
+    return _or(() {
+      final device = SavedDevice(
+        id: 'device-${_next++}',
+        name: name.trim().isEmpty ? address : name.trim(),
+        address: address,
+        bridge: true,
+      );
+      devices.add(device);
+      bridgePorts[device.id] = (family, port);
+      return device;
+    });
+  }
+
+  @override
   Stream<DiscoveryEvent> discover() => Stream.fromIterable(discoveryEvents);
 
   @override
@@ -79,19 +108,24 @@ class MemoryDevicesRepository implements DevicesRepository {
   });
 
   @override
-  Future<Result<DeviceConnection, DeviceFailure>> open(String id) async =>
-      _or(() {
-        opens++;
-        lastOpened = id;
-        if (nextOpens.isNotEmpty) return nextOpens.removeAt(0);
-        return connection ??
-            (paired.contains(id)
-                ? ConnectionReady(keys, text: true, apps: true, inputs: true)
-                : const ConnectionNeedsPairing());
-      });
+  Future<Result<DeviceConnection, DeviceFailure>> open(String id) async => _or(
+    () {
+      opens++;
+      lastOpened = id;
+      if (nextOpens.isNotEmpty) return nextOpens.removeAt(0);
+      return connection ??
+          (paired.contains(id)
+              ? ConnectionReady(keys, text: true, apps: true, inputs: true)
+              : ConnectionNeedsPairing(onDevice: bridgePorts.containsKey(id)));
+    },
+  );
 
   @override
   Future<Result<void, DeviceFailure>> pair(String id, String secret) async {
+    if (bridgePorts.containsKey(id)) {
+      if (approval case final refused?) return Err(refused);
+      return _or(() => paired.add(id));
+    }
     if (secret != this.secret) {
       return const Err(DeviceKnownFailure(DeviceFailureKind.wrongSecret));
     }

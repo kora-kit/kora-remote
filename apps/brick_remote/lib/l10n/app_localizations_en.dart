@@ -918,4 +918,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String irCodesInvalidKey(int number) {
     return 'Code $number has a problem. Nothing was saved.';
   }
+
+  @override
+  String get failureNotApproved =>
+      'The device didn\'t accept this phone. Accept the prompt on the device within a minute, then try again.';
+
+  @override
+  String get failureProtocolError =>
+      'The device answered in a way the app doesn\'t understand, so the connection was closed.';
+
+  @override
+  String get failurePairWithCode =>
+      'This device asks for pairing with a six-digit code, which the app can\'t do yet.';
+
+  @override
+  String get failureUnsupportedCharacter =>
+      'The device can\'t receive some of this text this way. Use plain letters, digits and punctuation, without \' or %.';
+
+  @override
+  String get failureDebuggingOff =>
+      'Network debugging is turned off on the device.';
+
+  @override
+  String get compatStepTurnOnDebugging =>
+      'Turn on developer options and network debugging on the device';
+
+  @override
+  String get compatStepAcceptOnDevice =>
+      'Accept this phone on the device when it asks';
+
+  @override
+  String get compatGapOlderAndroid =>
+      'Android 12 or older: turning on network debugging needs a computer and a cable, which the app doesn\'t cover';
+
+  @override
+  String get devicesAddBridge => 'Fire TV, Android TV or Google TV';
+
+  @override
+  String get devicesAddBridgeHint =>
+      'Control a streaming device through its debugging setting';
+
+  @override
+  String get bridgeSetupTitle => 'Set up a streaming device';
+
+  @override
+  String get bridgeRiskTitle => 'Before you start';
+
+  @override
+  String get bridgeRiskDeveloper =>
+      'This works through a debugging setting meant for app developers.';
+
+  @override
+  String get bridgeRiskTurnOn =>
+      'You\'ll turn on developer options and network debugging on the device.';
+
+  @override
+  String get bridgeRiskOthers =>
+      'While it\'s on, other apps on the same network could also ask to connect to the device.';
+
+  @override
+  String get bridgeRiskPrompt =>
+      'The device will ask whether to trust this phone. Only accept when you started the connection here.';
+
+  @override
+  String get bridgeTurnOff =>
+      'To stop, turn off network debugging in the device\'s developer options. You can also turn developer options off altogether.';
+
+  @override
+  String get bridgeRiskConfirm => 'I understand, continue';
+
+  @override
+  String get bridgeStepsTitle => 'On the device';
+
+  @override
+  String get bridgeStepsFireTv =>
+      'Open the device\'s settings, go to the section about the device itself and open developer options. Turn on network debugging. The device\'s address is shown with its network details.';
+
+  @override
+  String get bridgeStepsAndroid =>
+      'Turn on developer options, then network debugging or wireless debugging, and note the address it shows. If the device only offers pairing with a code, the app can\'t connect yet.';
+
+  @override
+  String get bridgePortLabel => 'Port';
+
+  @override
+  String get bridgePortHint => '5555 unless the device shows another';
+
+  @override
+  String get bridgeAdd => 'Add and connect';
+
+  @override
+  String get bridgeAcceptTitle => 'Accept this phone on the device';
+
+  @override
+  String get bridgeAcceptMessage =>
+      'Press Connect. The device will ask whether to trust this phone: accept, and choose to always trust it so it doesn\'t ask again. You have one minute.';
+
+  @override
+  String get bridgeAcceptConnect => 'Connect';
+
+  @override
+  String get remoteDebuggingOffTitle =>
+      'Network debugging is off on the device';
+
+  @override
+  String get remoteDebuggingOffMessage =>
+      'Turn network debugging back on in the device\'s developer options, then try again.';
+
+  @override
+  String get remoteDebuggingHelp => 'Debugging';
+
+  @override
+  String get bridgeTurnOffTitle => 'Turning debugging off';
 }

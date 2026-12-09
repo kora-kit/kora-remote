@@ -1653,6 +1653,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code {number} has a problem. Nothing was saved.'**
   String irCodesInvalidKey(int number);
+
+  /// No description provided for @failureNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'The device didn\'t accept this phone. Accept the prompt on the device within a minute, then try again.'**
+  String get failureNotApproved;
+
+  /// No description provided for @failureProtocolError.
+  ///
+  /// In en, this message translates to:
+  /// **'The device answered in a way the app doesn\'t understand, so the connection was closed.'**
+  String get failureProtocolError;
+
+  /// No description provided for @failurePairWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This device asks for pairing with a six-digit code, which the app can\'t do yet.'**
+  String get failurePairWithCode;
+
+  /// No description provided for @failureUnsupportedCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'The device can\'t receive some of this text this way. Use plain letters, digits and punctuation, without \' or %.'**
+  String get failureUnsupportedCharacter;
+
+  /// No description provided for @failureDebuggingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Network debugging is turned off on the device.'**
+  String get failureDebuggingOff;
+
+  /// No description provided for @compatStepTurnOnDebugging.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on developer options and network debugging on the device'**
+  String get compatStepTurnOnDebugging;
+
+  /// No description provided for @compatStepAcceptOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept this phone on the device when it asks'**
+  String get compatStepAcceptOnDevice;
+
+  /// No description provided for @compatGapOlderAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android 12 or older: turning on network debugging needs a computer and a cable, which the app doesn\'t cover'**
+  String get compatGapOlderAndroid;
+
+  /// No description provided for @devicesAddBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire TV, Android TV or Google TV'**
+  String get devicesAddBridge;
+
+  /// No description provided for @devicesAddBridgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Control a streaming device through its debugging setting'**
+  String get devicesAddBridgeHint;
+
+  /// No description provided for @bridgeSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a streaming device'**
+  String get bridgeSetupTitle;
+
+  /// No description provided for @bridgeRiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get bridgeRiskTitle;
+
+  /// No description provided for @bridgeRiskDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'This works through a debugging setting meant for app developers.'**
+  String get bridgeRiskDeveloper;
+
+  /// No description provided for @bridgeRiskTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll turn on developer options and network debugging on the device.'**
+  String get bridgeRiskTurnOn;
+
+  /// No description provided for @bridgeRiskOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'While it\'s on, other apps on the same network could also ask to connect to the device.'**
+  String get bridgeRiskOthers;
+
+  /// No description provided for @bridgeRiskPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'The device will ask whether to trust this phone. Only accept when you started the connection here.'**
+  String get bridgeRiskPrompt;
+
+  /// No description provided for @bridgeTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'To stop, turn off network debugging in the device\'s developer options. You can also turn developer options off altogether.'**
+  String get bridgeTurnOff;
+
+  /// No description provided for @bridgeRiskConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand, continue'**
+  String get bridgeRiskConfirm;
+
+  /// No description provided for @bridgeStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On the device'**
+  String get bridgeStepsTitle;
+
+  /// No description provided for @bridgeStepsFireTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the device\'s settings, go to the section about the device itself and open developer options. Turn on network debugging. The device\'s address is shown with its network details.'**
+  String get bridgeStepsFireTv;
+
+  /// No description provided for @bridgeStepsAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on developer options, then network debugging or wireless debugging, and note the address it shows. If the device only offers pairing with a code, the app can\'t connect yet.'**
+  String get bridgeStepsAndroid;
+
+  /// No description provided for @bridgePortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get bridgePortLabel;
+
+  /// No description provided for @bridgePortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'5555 unless the device shows another'**
+  String get bridgePortHint;
+
+  /// No description provided for @bridgeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and connect'**
+  String get bridgeAdd;
+
+  /// No description provided for @bridgeAcceptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept this phone on the device'**
+  String get bridgeAcceptTitle;
+
+  /// No description provided for @bridgeAcceptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Connect. The device will ask whether to trust this phone: accept, and choose to always trust it so it doesn\'t ask again. You have one minute.'**
+  String get bridgeAcceptMessage;
+
+  /// No description provided for @bridgeAcceptConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get bridgeAcceptConnect;
+
+  /// No description provided for @remoteDebuggingOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network debugging is off on the device'**
+  String get remoteDebuggingOffTitle;
+
+  /// No description provided for @remoteDebuggingOffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn network debugging back on in the device\'s developer options, then try again.'**
+  String get remoteDebuggingOffMessage;
+
+  /// No description provided for @remoteDebuggingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Debugging'**
+  String get remoteDebuggingHelp;
+
+  /// No description provided for @bridgeTurnOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning debugging off'**
+  String get bridgeTurnOffTitle;
 }
 
 class _AppLocalizationsDelegate

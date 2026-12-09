@@ -84,6 +84,7 @@ pub enum Connection {
     Ready { keys: Vec<Key>, extras: Extras },
     NeedsPairing,
     ControlDisabled,
+    DebuggingOff,
     Asleep { can_wake: bool },
     Unreachable { can_wake: bool },
 }

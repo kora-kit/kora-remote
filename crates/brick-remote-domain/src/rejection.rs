@@ -43,9 +43,10 @@ pub enum Rejection {
     ProtocolError,
     PairWithCode,
     UnsupportedCharacter,
+    DebuggingOff,
 }
 
-const ALL: [Rejection; 41] = [
+const ALL: [Rejection; 42] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
@@ -87,6 +88,7 @@ const ALL: [Rejection; 41] = [
     Rejection::ProtocolError,
     Rejection::PairWithCode,
     Rejection::UnsupportedCharacter,
+    Rejection::DebuggingOff,
 ];
 
 impl Rejection {
@@ -133,6 +135,7 @@ impl Rejection {
             Self::ProtocolError => "remote.protocol_error",
             Self::PairWithCode => "remote.pair_with_code",
             Self::UnsupportedCharacter => "remote.unsupported_character",
+            Self::DebuggingOff => "remote.debugging_off",
         }
     }
 

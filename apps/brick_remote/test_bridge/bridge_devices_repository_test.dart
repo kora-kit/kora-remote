@@ -5,10 +5,12 @@ import 'package:brick_remote/features/data/data/bridge_user_data_repository.dart
 import 'package:brick_remote/features/data/domain/user_data.dart';
 import 'package:brick_remote/features/devices/data/bridge_devices_repository.dart';
 import 'package:brick_remote/features/devices/data/bridge_layout_repository.dart';
+import 'package:brick_remote/features/devices/domain/bridge_family.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/key_layout.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
+import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/features/infrared/data/bridge_infrared_repository.dart';
 import 'package:brick_remote/features/infrared/data/infrared_control.dart';
 import 'package:brick_remote/features/infrared/domain/code_set.dart';
@@ -90,6 +92,29 @@ void main() {
   test('an address off the home network is refused by its code', () async {
     final result = await repository(1).add(address: '8.8.8.8', name: 'Far');
     expect(_kindOf(result), DeviceFailureKind.notLocalAddress);
+  });
+
+  test('a streaming device is saved as a bridge device and a port outside '
+      'the debugging range is refused', () async {
+    final refused = await repository(1).addBridge(
+      family: BridgeFamily.fireTv,
+      address: '192.168.1.40',
+      port: 80,
+      name: 'Den',
+    );
+    expect(_kindOf(refused), DeviceFailureKind.invalidAddress);
+    final added = await repository(1).addBridge(
+      family: BridgeFamily.googleTv,
+      address: '192.168.1.40',
+      port: 5585,
+      name: 'Den',
+    );
+    expect(added, isA<Ok<Object?, DeviceFailure>>());
+    final listed = switch (await repository(1).list()) {
+      Ok(:final value) => value,
+      Err() => const <SavedDevice>[],
+    };
+    expect(listed.single.bridge, isTrue);
   });
 
   test('an unknown device is reported as not found', () async {

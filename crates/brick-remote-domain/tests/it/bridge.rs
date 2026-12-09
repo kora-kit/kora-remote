@@ -128,13 +128,38 @@ fn a_corrupt_header_reports_a_protocol_error() {
 }
 
 #[test]
-fn a_device_with_debugging_off_is_unreachable() {
+fn a_device_with_debugging_off_says_so_rather_than_unreachable() {
     let rig = rig(AdbDeviceConfig {
         debugging: false,
         ..AdbDeviceConfig::default()
     });
     assert_eq!(
         rig.engine.open_connection(rig.id.clone()).unwrap(),
+        RemoteConnection::DebuggingOff
+    );
+    assert_eq!(
+        code(rig.engine.complete_pairing(rig.id.clone(), String::new())),
+        "remote.debugging_off"
+    );
+}
+
+#[test]
+fn nothing_listening_is_unreachable() {
+    let rig = rig(AdbDeviceConfig::default());
+    let port = rig.device.address().port();
+    drop(rig.device);
+    let dir = tempfile::tempdir().unwrap();
+    let ports = SonyPorts {
+        bridge_port: Some(port),
+        ..SonyPorts::default()
+    };
+    let engine = RemoteEngine::open_with_ports(&path(&dir), &[1; 32], ports).unwrap();
+    let id = engine
+        .add_bridge_device("Den".into(), "android-tv".into(), "127.0.0.1".into(), 5555)
+        .unwrap()
+        .id;
+    assert_eq!(
+        engine.open_connection(id).unwrap(),
         RemoteConnection::Unreachable { can_wake: false }
     );
 }

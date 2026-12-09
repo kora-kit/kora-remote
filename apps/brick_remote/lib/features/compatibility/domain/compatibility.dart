@@ -18,7 +18,9 @@ enum CompatStep {
   usePreSharedKey('use_pre_shared_key'),
   turnOnRemoteStart('turn_on_remote_start'),
   turnOnWakeFromNetwork('turn_on_wake_from_network'),
-  importCodeFile('import_code_file');
+  importCodeFile('import_code_file'),
+  turnOnDebugging('turn_on_debugging'),
+  acceptOnDevice('accept_on_device');
 
   new(this.id);
 
@@ -33,7 +35,8 @@ enum CompatGap {
   wake('wake'),
   httpsOnlyModels('https_only_models'),
   notYetSupported('not_yet_supported'),
-  noEmitter('no_emitter');
+  noEmitter('no_emitter'),
+  olderAndroidNeedsComputer('older_android_needs_computer');
 
   new(this.id);
 

@@ -313,6 +313,7 @@ sealed class RemoteConnection with _$RemoteConnection {
   const factory RemoteConnection.needsPairing() = RemoteConnection_NeedsPairing;
   const factory RemoteConnection.controlDisabled() =
       RemoteConnection_ControlDisabled;
+  const factory RemoteConnection.debuggingOff() = RemoteConnection_DebuggingOff;
   const factory RemoteConnection.asleep({required bool canWake}) =
       RemoteConnection_Asleep;
   const factory RemoteConnection.unreachable({required bool canWake}) =

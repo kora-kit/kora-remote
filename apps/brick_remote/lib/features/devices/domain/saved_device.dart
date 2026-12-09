@@ -9,5 +9,6 @@ abstract class SavedDevice with _$SavedDevice {
     required String name,
     String? address,
     @Default(false) bool infrared,
+    @Default(false) bool bridge,
   }) = _SavedDevice;
 }

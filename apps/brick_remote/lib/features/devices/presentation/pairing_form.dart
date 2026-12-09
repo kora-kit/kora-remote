@@ -1,4 +1,5 @@
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
+import 'package:brick_remote/features/devices/presentation/bridge_accept_view.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
 import 'package:brick_remote/features/devices/presentation/remote_controller.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
@@ -6,16 +7,28 @@ import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PairingForm extends ConsumerStatefulWidget {
-  const new({required this.deviceId, super.key});
+class PairingForm extends StatelessWidget {
+  const new({required this.deviceId, required this.onDevice, super.key});
+
+  final String deviceId;
+  final bool onDevice;
+
+  @override
+  Widget build(BuildContext context) => onDevice
+      ? BridgeAcceptView(deviceId: deviceId)
+      : _KeyForm(deviceId: deviceId);
+}
+
+class _KeyForm extends ConsumerStatefulWidget {
+  const new({required this.deviceId});
 
   final String deviceId;
 
   @override
-  ConsumerState<PairingForm> createState() => _PairingFormState();
+  ConsumerState<_KeyForm> createState() => _KeyFormState();
 }
 
-class _PairingFormState extends ConsumerState<PairingForm> {
+class _KeyFormState extends ConsumerState<_KeyForm> {
   final _secret = TextEditingController();
   DeviceFailure? _failure;
   bool _pairing = false;

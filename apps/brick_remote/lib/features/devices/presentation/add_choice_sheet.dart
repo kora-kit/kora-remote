@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum AddChoice { address, infrared, compatibility }
+enum AddChoice { address, bridge, infrared, compatibility }
 
 class AddChoiceSheet extends ConsumerWidget {
   const new({super.key});
@@ -23,6 +23,8 @@ class AddChoiceSheet extends ConsumerWidget {
     switch (choice) {
       case AddChoice.address:
         await AddDeviceSheet.show(context);
+      case AddChoice.bridge:
+        await context.push(AppRoutes.bridgeSetup);
       case AddChoice.infrared:
         await context.push(AppRoutes.infraredSetup);
       case AddChoice.compatibility:
@@ -45,6 +47,12 @@ class AddChoiceSheet extends ConsumerWidget {
           subtitle: l10n.devicesAddAddressHint,
           icon: Icons.lan_outlined,
           onTap: () => navigator.pop(AddChoice.address),
+        ),
+        BrickListItem(
+          title: l10n.devicesAddBridge,
+          subtitle: l10n.devicesAddBridgeHint,
+          icon: Icons.cast_outlined,
+          onTap: () => navigator.pop(AddChoice.bridge),
         ),
         if (ref.watch(hasInfraredEmitterProvider).value ?? false)
           BrickListItem(

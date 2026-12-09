@@ -56,13 +56,14 @@ extension RemoteConnectionPatterns on RemoteConnection {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RemoteConnection_Ready value)?  ready,TResult Function( RemoteConnection_NeedsPairing value)?  needsPairing,TResult Function( RemoteConnection_ControlDisabled value)?  controlDisabled,TResult Function( RemoteConnection_Asleep value)?  asleep,TResult Function( RemoteConnection_Unreachable value)?  unreachable,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RemoteConnection_Ready value)?  ready,TResult Function( RemoteConnection_NeedsPairing value)?  needsPairing,TResult Function( RemoteConnection_ControlDisabled value)?  controlDisabled,TResult Function( RemoteConnection_DebuggingOff value)?  debuggingOff,TResult Function( RemoteConnection_Asleep value)?  asleep,TResult Function( RemoteConnection_Unreachable value)?  unreachable,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case RemoteConnection_Ready() when ready != null:
 return ready(_that);case RemoteConnection_NeedsPairing() when needsPairing != null:
 return needsPairing(_that);case RemoteConnection_ControlDisabled() when controlDisabled != null:
-return controlDisabled(_that);case RemoteConnection_Asleep() when asleep != null:
+return controlDisabled(_that);case RemoteConnection_DebuggingOff() when debuggingOff != null:
+return debuggingOff(_that);case RemoteConnection_Asleep() when asleep != null:
 return asleep(_that);case RemoteConnection_Unreachable() when unreachable != null:
 return unreachable(_that);case _:
   return orElse();
@@ -82,13 +83,14 @@ return unreachable(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RemoteConnection_Ready value)  ready,required TResult Function( RemoteConnection_NeedsPairing value)  needsPairing,required TResult Function( RemoteConnection_ControlDisabled value)  controlDisabled,required TResult Function( RemoteConnection_Asleep value)  asleep,required TResult Function( RemoteConnection_Unreachable value)  unreachable,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RemoteConnection_Ready value)  ready,required TResult Function( RemoteConnection_NeedsPairing value)  needsPairing,required TResult Function( RemoteConnection_ControlDisabled value)  controlDisabled,required TResult Function( RemoteConnection_DebuggingOff value)  debuggingOff,required TResult Function( RemoteConnection_Asleep value)  asleep,required TResult Function( RemoteConnection_Unreachable value)  unreachable,}){
 final _that = this;
 switch (_that) {
 case RemoteConnection_Ready():
 return ready(_that);case RemoteConnection_NeedsPairing():
 return needsPairing(_that);case RemoteConnection_ControlDisabled():
-return controlDisabled(_that);case RemoteConnection_Asleep():
+return controlDisabled(_that);case RemoteConnection_DebuggingOff():
+return debuggingOff(_that);case RemoteConnection_Asleep():
 return asleep(_that);case RemoteConnection_Unreachable():
 return unreachable(_that);}
 }
@@ -104,13 +106,14 @@ return unreachable(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RemoteConnection_Ready value)?  ready,TResult? Function( RemoteConnection_NeedsPairing value)?  needsPairing,TResult? Function( RemoteConnection_ControlDisabled value)?  controlDisabled,TResult? Function( RemoteConnection_Asleep value)?  asleep,TResult? Function( RemoteConnection_Unreachable value)?  unreachable,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RemoteConnection_Ready value)?  ready,TResult? Function( RemoteConnection_NeedsPairing value)?  needsPairing,TResult? Function( RemoteConnection_ControlDisabled value)?  controlDisabled,TResult? Function( RemoteConnection_DebuggingOff value)?  debuggingOff,TResult? Function( RemoteConnection_Asleep value)?  asleep,TResult? Function( RemoteConnection_Unreachable value)?  unreachable,}){
 final _that = this;
 switch (_that) {
 case RemoteConnection_Ready() when ready != null:
 return ready(_that);case RemoteConnection_NeedsPairing() when needsPairing != null:
 return needsPairing(_that);case RemoteConnection_ControlDisabled() when controlDisabled != null:
-return controlDisabled(_that);case RemoteConnection_Asleep() when asleep != null:
+return controlDisabled(_that);case RemoteConnection_DebuggingOff() when debuggingOff != null:
+return debuggingOff(_that);case RemoteConnection_Asleep() when asleep != null:
 return asleep(_that);case RemoteConnection_Unreachable() when unreachable != null:
 return unreachable(_that);case _:
   return null;
@@ -129,12 +132,13 @@ return unreachable(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult Function()?  needsPairing,TResult Function()?  controlDisabled,TResult Function( bool canWake)?  asleep,TResult Function( bool canWake)?  unreachable,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult Function()?  needsPairing,TResult Function()?  controlDisabled,TResult Function()?  debuggingOff,TResult Function( bool canWake)?  asleep,TResult Function( bool canWake)?  unreachable,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready() when ready != null:
 return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing() when needsPairing != null:
 return needsPairing();case RemoteConnection_ControlDisabled() when controlDisabled != null:
-return controlDisabled();case RemoteConnection_Asleep() when asleep != null:
+return controlDisabled();case RemoteConnection_DebuggingOff() when debuggingOff != null:
+return debuggingOff();case RemoteConnection_Asleep() when asleep != null:
 return asleep(_that.canWake);case RemoteConnection_Unreachable() when unreachable != null:
 return unreachable(_that.canWake);case _:
   return orElse();
@@ -154,12 +158,13 @@ return unreachable(_that.canWake);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)  ready,required TResult Function()  needsPairing,required TResult Function()  controlDisabled,required TResult Function( bool canWake)  asleep,required TResult Function( bool canWake)  unreachable,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)  ready,required TResult Function()  needsPairing,required TResult Function()  controlDisabled,required TResult Function()  debuggingOff,required TResult Function( bool canWake)  asleep,required TResult Function( bool canWake)  unreachable,}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready():
 return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing():
 return needsPairing();case RemoteConnection_ControlDisabled():
-return controlDisabled();case RemoteConnection_Asleep():
+return controlDisabled();case RemoteConnection_DebuggingOff():
+return debuggingOff();case RemoteConnection_Asleep():
 return asleep(_that.canWake);case RemoteConnection_Unreachable():
 return unreachable(_that.canWake);}
 }
@@ -175,12 +180,13 @@ return unreachable(_that.canWake);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult? Function()?  needsPairing,TResult? Function()?  controlDisabled,TResult? Function( bool canWake)?  asleep,TResult? Function( bool canWake)?  unreachable,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult? Function()?  needsPairing,TResult? Function()?  controlDisabled,TResult? Function()?  debuggingOff,TResult? Function( bool canWake)?  asleep,TResult? Function( bool canWake)?  unreachable,}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready() when ready != null:
 return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing() when needsPairing != null:
 return needsPairing();case RemoteConnection_ControlDisabled() when controlDisabled != null:
-return controlDisabled();case RemoteConnection_Asleep() when asleep != null:
+return controlDisabled();case RemoteConnection_DebuggingOff() when debuggingOff != null:
+return debuggingOff();case RemoteConnection_Asleep() when asleep != null:
 return asleep(_that.canWake);case RemoteConnection_Unreachable() when unreachable != null:
 return unreachable(_that.canWake);case _:
   return null;
@@ -326,6 +332,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'RemoteConnection.controlDisabled()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteConnection_DebuggingOff extends RemoteConnection {
+  const RemoteConnection_DebuggingOff(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_DebuggingOff);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteConnection.debuggingOff()';
 }
 
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:brick_remote/features/data/presentation/data_screen.dart';
 import 'package:brick_remote/features/data/presentation/privacy_screen.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
+import 'package:brick_remote/features/devices/presentation/bridge_setup_screen.dart';
 import 'package:brick_remote/features/devices/presentation/devices_screen.dart';
 import 'package:brick_remote/features/devices/presentation/layout_screen.dart';
 import 'package:brick_remote/features/devices/presentation/remote_screen.dart';
@@ -19,6 +20,7 @@ abstract final class AppRoutes {
   static const _layout = 'layout';
   static const infraredSetup = '/infrared';
   static const numberCodes = '/infrared/codes';
+  static const bridgeSetup = '/bridge';
   static const settings = '/settings';
   static const privacy = '/settings/privacy';
 
@@ -76,5 +78,9 @@ final List<RouteBase> _routes = [
   GoRoute(
     path: AppRoutes.numberCodes,
     builder: (context, state) => const NumberCodesScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.bridgeSetup,
+    builder: (context, state) => const BridgeSetupScreen(),
   ),
 ];

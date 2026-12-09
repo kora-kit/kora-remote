@@ -63,7 +63,8 @@ pub(crate) fn target<C: Command>(store: &SharedStore, device_id: &str) -> Result
 
 pub(crate) fn rejection(failure: AdbFailure) -> Rejection {
     match failure {
-        AdbFailure::Unreachable | AdbFailure::ClosedBeforeConnect => Rejection::Unreachable,
+        AdbFailure::Unreachable => Rejection::Unreachable,
+        AdbFailure::ClosedBeforeConnect => Rejection::DebuggingOff,
         AdbFailure::NotApproved => Rejection::NotApproved,
         AdbFailure::NeedsCodePairing => Rejection::PairWithCode,
         AdbFailure::Rejected | AdbFailure::KeyUnavailable => Rejection::Rejected,
@@ -196,9 +197,8 @@ impl Bridge {
         match self.connect::<C>(store, device_id, target, false)? {
             Ok(_) => Ok(ready()),
             Err(AdbFailure::NotApproved) => Ok(Connection::NeedsPairing),
-            Err(AdbFailure::Unreachable | AdbFailure::ClosedBeforeConnect) => {
-                Ok(Connection::Unreachable { can_wake: false })
-            }
+            Err(AdbFailure::Unreachable) => Ok(Connection::Unreachable { can_wake: false }),
+            Err(AdbFailure::ClosedBeforeConnect) => Ok(Connection::DebuggingOff),
             Err(failure) => Err(rejection(failure).error::<C>()),
         }
     }

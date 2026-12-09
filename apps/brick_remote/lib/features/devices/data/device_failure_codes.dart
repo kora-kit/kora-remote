@@ -37,6 +37,11 @@ DeviceFailure toDeviceFailure(String code) {
     'remote.unsupported_protocol' => DeviceFailureKind.unsupportedProtocol,
     'remote.emitter_unavailable' => DeviceFailureKind.emitterUnavailable,
     'remote.transmit_failed' => DeviceFailureKind.transmitFailed,
+    'remote.not_approved' => DeviceFailureKind.notApproved,
+    'remote.protocol_error' => DeviceFailureKind.protocolError,
+    'remote.pair_with_code' => DeviceFailureKind.pairWithCode,
+    'remote.unsupported_character' => DeviceFailureKind.unsupportedCharacter,
+    'remote.debugging_off' => DeviceFailureKind.debuggingOff,
     _ => null,
   };
   return kind == null ? DeviceUnexpected(code) : DeviceKnownFailure(kind);
@@ -79,6 +84,11 @@ const List<String> _knownCodes = [
   'remote.unsupported_protocol',
   'remote.emitter_unavailable',
   'remote.transmit_failed',
+  'remote.not_approved',
+  'remote.protocol_error',
+  'remote.pair_with_code',
+  'remote.unsupported_character',
+  'remote.debugging_off',
 ];
 
 String failureCode(DeviceFailure failure) => switch (failure) {

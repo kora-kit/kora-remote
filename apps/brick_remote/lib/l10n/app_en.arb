@@ -424,5 +424,36 @@
         "type": "int"
       }
     }
-  }
+  },
+  "failureNotApproved": "The device didn't accept this phone. Accept the prompt on the device within a minute, then try again.",
+  "failureProtocolError": "The device answered in a way the app doesn't understand, so the connection was closed.",
+  "failurePairWithCode": "This device asks for pairing with a six-digit code, which the app can't do yet.",
+  "failureUnsupportedCharacter": "The device can't receive some of this text this way. Use plain letters, digits and punctuation, without ' or %.",
+  "failureDebuggingOff": "Network debugging is turned off on the device.",
+  "compatStepTurnOnDebugging": "Turn on developer options and network debugging on the device",
+  "compatStepAcceptOnDevice": "Accept this phone on the device when it asks",
+  "compatGapOlderAndroid": "Android 12 or older: turning on network debugging needs a computer and a cable, which the app doesn't cover",
+  "devicesAddBridge": "Fire TV, Android TV or Google TV",
+  "devicesAddBridgeHint": "Control a streaming device through its debugging setting",
+  "bridgeSetupTitle": "Set up a streaming device",
+  "bridgeRiskTitle": "Before you start",
+  "bridgeRiskDeveloper": "This works through a debugging setting meant for app developers.",
+  "bridgeRiskTurnOn": "You'll turn on developer options and network debugging on the device.",
+  "bridgeRiskOthers": "While it's on, other apps on the same network could also ask to connect to the device.",
+  "bridgeRiskPrompt": "The device will ask whether to trust this phone. Only accept when you started the connection here.",
+  "bridgeTurnOff": "To stop, turn off network debugging in the device's developer options. You can also turn developer options off altogether.",
+  "bridgeRiskConfirm": "I understand, continue",
+  "bridgeStepsTitle": "On the device",
+  "bridgeStepsFireTv": "Open the device's settings, go to the section about the device itself and open developer options. Turn on network debugging. The device's address is shown with its network details.",
+  "bridgeStepsAndroid": "Turn on developer options, then network debugging or wireless debugging, and note the address it shows. If the device only offers pairing with a code, the app can't connect yet.",
+  "bridgePortLabel": "Port",
+  "bridgePortHint": "5555 unless the device shows another",
+  "bridgeAdd": "Add and connect",
+  "bridgeAcceptTitle": "Accept this phone on the device",
+  "bridgeAcceptMessage": "Press Connect. The device will ask whether to trust this phone: accept, and choose to always trust it so it doesn't ask again. You have one minute.",
+  "bridgeAcceptConnect": "Connect",
+  "remoteDebuggingOffTitle": "Network debugging is off on the device",
+  "remoteDebuggingOffMessage": "Turn network debugging back on in the device's developer options, then try again.",
+  "remoteDebuggingHelp": "Debugging",
+  "bridgeTurnOffTitle": "Turning debugging off"
 }
