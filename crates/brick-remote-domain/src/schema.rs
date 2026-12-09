@@ -18,6 +18,11 @@ pub const REMOTE_SCHEMA: SchemaSet = SchemaSet {
             name: "sleep_timers",
             sql: include_str!("../migrations/remote/0003_sleep_timers.sql"),
         },
+        Migration {
+            version: 4,
+            name: "number_codes",
+            sql: include_str!("../migrations/remote/0004_number_codes.sql"),
+        },
     ],
     lock: include_str!("../migrations/remote/schema.lock"),
 };

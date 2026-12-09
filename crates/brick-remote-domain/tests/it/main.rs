@@ -7,6 +7,7 @@ mod devices;
 mod discovery;
 mod infrared;
 mod layouts;
+mod number_codes;
 mod sleep;
 mod sony;
 mod wake;

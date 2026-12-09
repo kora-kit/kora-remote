@@ -9,6 +9,7 @@ use brick_remote_codec::ir::{
     self, CarrierRange, Code, CodeSetFile, FileProblem, Frame, Protocol, Unsendable, check, transmission,
 };
 use brick_remote_codec::key::Key;
+use brick_remote_codec::pronto::{self, Parsed, ProntoProblem};
 use uuid::Uuid;
 
 use crate::devices::{Device, Transport, valid_name};
@@ -50,6 +51,45 @@ impl Command for ImportCodeSet {
     const NAME: &'static str = "remote.ircodeset.import";
     type Output = ImportOutcome;
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NumberCode {
+    Parsed {
+        protocol: &'static str,
+        carrier_hz: u32,
+        unsendable: Option<Unsendable>,
+    },
+    Invalid {
+        word: u32,
+    },
+    Unsupported,
+}
+
+pub struct ParseNumberCode {
+    pub text: String,
+    pub emitter: Option<Vec<CarrierRange>>,
+}
+
+impl Command for ParseNumberCode {
+    const NAME: &'static str = "remote.ir.pronto_parse";
+    type Output = NumberCode;
+}
+
+pub struct CreateCodeSet {
+    pub name: String,
+    pub device_kind: String,
+    pub source: String,
+    pub licence: String,
+    pub codes: Vec<(String, String)>,
+    pub emitter: Option<Vec<CarrierRange>>,
+}
+
+impl Command for CreateCodeSet {
+    const NAME: &'static str = "remote.ircodeset.create";
+    type Output = ImportOutcome;
+}
+
+pub const ENTERED_SOURCE: &str = "entered by the user";
 
 pub struct ShowCodeSet {
     pub code_set_id: String,
@@ -184,7 +224,61 @@ pub fn register(bus: &mut CommandBus, store: &SharedStore, hold_cap: Duration) -
     })?;
     let s = store.clone();
     bus.register(move |command: AddInfraredDevice| add_device(&s, command))?;
+    bus.register(parse_number_code)?;
+    let s = store.clone();
+    bus.register(move |command: CreateCodeSet| create(&s, command))?;
     Ok(())
+}
+
+fn parse_number_code(command: ParseNumberCode) -> Result<NumberCode, CommandError> {
+    let emitter = command
+        .emitter
+        .ok_or_else(|| Rejection::NoEmitter.error::<ParseNumberCode>())?;
+    let protocol = match pronto::parse(&command.text) {
+        Ok(Parsed::Raw(code)) => Protocol::Pronto(code),
+        Ok(Parsed::Rc5 { address, command }) => Protocol::Rc5 { address, command },
+        Err(ProntoProblem::Invalid { word }) => {
+            return Ok(NumberCode::Invalid {
+                word: u32::try_from(word).unwrap_or(u32::MAX),
+            });
+        }
+        Err(_) => return Ok(NumberCode::Unsupported),
+    };
+    Ok(NumberCode::Parsed {
+        protocol: protocol.name(),
+        carrier_hz: protocol.carrier_hz(),
+        unsendable: check(&protocol, &emitter).err(),
+    })
+}
+
+fn create(store: &SharedStore, command: CreateCodeSet) -> Result<ImportOutcome, CommandError> {
+    let source = if command.source.trim().is_empty() {
+        ENTERED_SOURCE.to_owned()
+    } else {
+        command.source
+    };
+    let codes: Vec<serde_json::Value> = command
+        .codes
+        .iter()
+        .map(|(key, text)| serde_json::json!({ "key": key, "protocol": "pronto", "pronto": text }))
+        .collect();
+    let file = serde_json::json!({
+        "format": ir::FILE_FORMAT,
+        "schema_version": ir::FILE_SCHEMA_VERSION,
+        "name": command.name.trim(),
+        "device_kind": command.device_kind,
+        "source": source,
+        "licence": command.licence,
+        "codes": codes,
+    });
+    let bytes = serde_json::to_vec(&file).map_err(|_| Rejection::Rejected.error::<CreateCodeSet>())?;
+    import(
+        store,
+        ImportCodeSet {
+            bytes,
+            emitter: command.emitter,
+        },
+    )
 }
 
 fn unsendable<C: Command>(reason: Unsendable) -> CommandError {
@@ -255,17 +349,23 @@ pub(crate) fn insert_code_set(tx: &Transaction<'_>, id: &str, file: &CodeSetFile
         ],
     )?;
     for code in &file.codes {
-        let (address, command, raw) = match &code.protocol {
+        let (address, command, raw, pronto) = match &code.protocol {
             Protocol::Nec { address, command } | Protocol::Rc5 { address, command } => {
-                (Some(u32::from(*address)), Some(*command), None)
+                (Some(u32::from(*address)), Some(*command), None, None)
             }
-            Protocol::NecExtended { address, command } => (Some(u32::from(*address)), Some(*command), None),
-            Protocol::Raw { pattern, .. } => (None, None, Some(serde_json::to_string(pattern).unwrap_or_default())),
-            _ => (None, None, None),
+            Protocol::NecExtended { address, command } => (Some(u32::from(*address)), Some(*command), None, None),
+            Protocol::Raw { pattern, .. } => (
+                None,
+                None,
+                Some(serde_json::to_string(pattern).unwrap_or_default()),
+                None,
+            ),
+            Protocol::Pronto(code) => (None, None, None, Some(code.text())),
+            _ => (None, None, None, None),
         };
         tx.execute(
             "INSERT INTO remote_ir_codes (id, code_set_id, key, protocol, address, command, carrier_hz, \
-             raw_pattern) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8);",
+             raw_pattern, pronto) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9);",
             params![
                 Uuid::now_v7().to_string(),
                 id,
@@ -274,7 +374,8 @@ pub(crate) fn insert_code_set(tx: &Transaction<'_>, id: &str, file: &CodeSetFile
                 address,
                 command,
                 code.protocol.carrier_hz(),
-                raw
+                raw,
+                pronto
             ],
         )?;
     }
@@ -299,7 +400,15 @@ pub(crate) fn same_set<C: Command>(store: &SharedStore, file: &CodeSetFile) -> R
     Ok(None)
 }
 
-type StoredCode = (String, String, Option<i64>, Option<i64>, i64, Option<String>);
+type StoredCode = (
+    String,
+    String,
+    Option<i64>,
+    Option<i64>,
+    i64,
+    Option<String>,
+    Option<String>,
+);
 
 fn stored_protocol(
     protocol: &str,
@@ -307,6 +416,7 @@ fn stored_protocol(
     command: Option<i64>,
     carrier: i64,
     raw: Option<&str>,
+    pronto: Option<&str>,
 ) -> Option<Protocol> {
     let address = address.and_then(|a| u16::try_from(a).ok());
     let command = command.and_then(|c| u8::try_from(c).ok());
@@ -327,6 +437,10 @@ fn stored_protocol(
             carrier_hz: u32::try_from(carrier).ok()?,
             pattern: serde_json::from_str(raw?).ok()?,
         }),
+        "pronto" => match pronto::parse(pronto?).ok()? {
+            Parsed::Raw(code) => Some(Protocol::Pronto(code)),
+            Parsed::Rc5 { .. } => None,
+        },
         _ => None,
     }
 }
@@ -342,7 +456,7 @@ pub(crate) fn load_file<C: Command>(store: &SharedStore, code_set_id: &str) -> R
             )
             .optional()?;
         let mut statement = connection.prepare(
-            "SELECT key, protocol, address, command, carrier_hz, raw_pattern FROM remote_ir_codes \
+            "SELECT key, protocol, address, command, carrier_hz, raw_pattern, pronto FROM remote_ir_codes \
              WHERE code_set_id = ?1 ORDER BY rowid;",
         )?;
         let codes = statement
@@ -354,6 +468,7 @@ pub(crate) fn load_file<C: Command>(store: &SharedStore, code_set_id: &str) -> R
                     row.get(3)?,
                     row.get(4)?,
                     row.get(5)?,
+                    row.get(6)?,
                 ))
             })?
             .collect::<Result<Vec<StoredCode>, _>>()?;
@@ -362,10 +477,10 @@ pub(crate) fn load_file<C: Command>(store: &SharedStore, code_set_id: &str) -> R
     let ((name, device_kind, source, licence), rows) = loaded.ok_or_else(|| Rejection::NotFound.error::<C>())?;
     let codes = rows
         .into_iter()
-        .filter_map(|(key, protocol, address, command, carrier, raw)| {
+        .filter_map(|(key, protocol, address, command, carrier, raw, pronto)| {
             Some(Code {
                 key: Key::from_id(&key)?,
-                protocol: stored_protocol(&protocol, address, command, carrier, raw.as_deref())?,
+                protocol: stored_protocol(&protocol, address, command, carrier, raw.as_deref(), pronto.as_deref())?,
             })
         })
         .collect();
@@ -406,6 +521,7 @@ fn hold(store: &SharedStore, infrared: &Infrared, command: HoldInfrared, cap: Du
     let started = Instant::now();
     thread::spawn(move || {
         let mut frame = sent.first;
+        let mut gap = sent.after_first;
         let mut next = started;
         loop {
             {
@@ -415,8 +531,9 @@ fn hold(store: &SharedStore, infrared: &Infrared, command: HoldInfrared, cap: Du
                 }
                 sink(frame.clone());
             }
+            next += gap;
+            gap = sent.interval;
             frame = sent.repeat.clone();
-            next += sent.interval;
             thread::sleep(next.saturating_duration_since(Instant::now()));
         }
     });

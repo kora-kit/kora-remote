@@ -152,7 +152,7 @@ fn separate_rc5_presses_flip_the_toggle_bit() {
     assert_ne!(first.1, second.1);
 }
 
-fn hold_for(engine: &RemoteEngine, set: &str, key: &str, held: Duration) -> (Vec<RemoteIrFrame>, usize) {
+pub(crate) fn hold_for(engine: &RemoteEngine, set: &str, key: &str, held: Duration) -> (Vec<RemoteIrFrame>, usize) {
     let frames = Arc::new(Mutex::new(Vec::new()));
     let sink = frames.clone();
     engine

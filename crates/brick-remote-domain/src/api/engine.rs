@@ -16,8 +16,8 @@ use crate::devices::{self, AddNetworkDevice, Device, ListDevices, RemoveDevice, 
 use crate::discovery::{self, Candidate, DiscoveryEvent, StartDiscovery, StopDiscovery};
 use crate::hold::{self, CloseConnection, HoldKey, ReleaseKey};
 use crate::infrared::{
-    self, AddInfraredDevice, CodeSetView, EncodeKey, ExportCodeSet, HoldInfrared, ImportCodeSet, ImportOutcome,
-    ReleaseInfrared, ShowCodeSet,
+    self, AddInfraredDevice, CodeSetView, CreateCodeSet, EncodeKey, ExportCodeSet, HoldInfrared, ImportCodeSet,
+    ImportOutcome, NumberCode, ParseNumberCode, ReleaseInfrared, ShowCodeSet,
 };
 use crate::layouts::{self, Layout, ResetLayout, SaveLayout, ShowLayout};
 use crate::rejection::Rejection;
@@ -401,6 +401,43 @@ impl From<SleepStatus> for RemoteSleep {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RemoteNumberCode {
+    Parsed {
+        protocol: String,
+        carrier_hz: u32,
+        unsendable: Option<String>,
+    },
+    Invalid {
+        word: u32,
+    },
+    Unsupported,
+}
+
+impl From<NumberCode> for RemoteNumberCode {
+    fn from(code: NumberCode) -> Self {
+        match code {
+            NumberCode::Parsed {
+                protocol,
+                carrier_hz,
+                unsendable,
+            } => Self::Parsed {
+                protocol: protocol.to_owned(),
+                carrier_hz,
+                unsendable: unsendable.map(unsendable_code),
+            },
+            NumberCode::Invalid { word } => Self::Invalid { word },
+            NumberCode::Unsupported => Self::Unsupported,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteEnteredCode {
+    pub key: String,
+    pub text: String,
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
@@ -577,6 +614,42 @@ impl RemoteEngine {
 
     pub fn stop_discovery(&self) -> Result<(), RemoteFailure> {
         Ok(self.engine.dispatch(StopDiscovery)?)
+    }
+
+    pub fn parse_number_code(
+        &self,
+        text: String,
+        emitter: Option<Vec<RemoteCarrierRange>>,
+    ) -> Result<RemoteNumberCode, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(ParseNumberCode {
+                text,
+                emitter: emitter.map(ranges),
+            })?
+            .into())
+    }
+
+    pub fn create_code_set(
+        &self,
+        name: String,
+        device_kind: String,
+        source: String,
+        licence: String,
+        codes: Vec<RemoteEnteredCode>,
+        emitter: Option<Vec<RemoteCarrierRange>>,
+    ) -> Result<RemoteImport, RemoteFailure> {
+        Ok(self
+            .engine
+            .dispatch(CreateCodeSet {
+                name,
+                device_kind,
+                source,
+                licence,
+                codes: codes.into_iter().map(|code| (code.key, code.text)).collect(),
+                emitter: emitter.map(ranges),
+            })?
+            .into())
     }
 
     pub fn import_code_set(

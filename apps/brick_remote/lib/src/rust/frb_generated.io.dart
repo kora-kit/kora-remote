@@ -101,6 +101,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RemoteDevice> dco_decode_list_remote_device(dynamic raw);
 
   @protected
+  List<RemoteEnteredCode> dco_decode_list_remote_entered_code(dynamic raw);
+
+  @protected
   List<RemoteFamily> dco_decode_list_remote_family(dynamic raw);
 
   @protected
@@ -154,6 +157,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteEngineInfo dco_decode_remote_engine_info(dynamic raw);
 
   @protected
+  RemoteEnteredCode dco_decode_remote_entered_code(dynamic raw);
+
+  @protected
   RemoteFailure dco_decode_remote_failure(dynamic raw);
 
   @protected
@@ -179,6 +185,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteListed dco_decode_remote_listed(dynamic raw);
+
+  @protected
+  RemoteNumberCode dco_decode_remote_number_code(dynamic raw);
 
   @protected
   RemoteSleep dco_decode_remote_sleep(dynamic raw);
@@ -289,6 +298,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<RemoteEnteredCode> sse_decode_list_remote_entered_code(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<RemoteFamily> sse_decode_list_remote_family(
     SseDeserializer deserializer,
   );
@@ -354,6 +368,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteEngineInfo sse_decode_remote_engine_info(SseDeserializer deserializer);
 
   @protected
+  RemoteEnteredCode sse_decode_remote_entered_code(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RemoteFailure sse_decode_remote_failure(SseDeserializer deserializer);
 
   @protected
@@ -381,6 +400,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteListed sse_decode_remote_listed(SseDeserializer deserializer);
+
+  @protected
+  RemoteNumberCode sse_decode_remote_number_code(SseDeserializer deserializer);
 
   @protected
   RemoteSleep sse_decode_remote_sleep(SseDeserializer deserializer);
@@ -512,6 +534,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_remote_entered_code(
+    List<RemoteEnteredCode> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_remote_family(
     List<RemoteFamily> self,
     SseSerializer serializer,
@@ -602,6 +630,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_remote_entered_code(
+    RemoteEnteredCode self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_remote_failure(RemoteFailure self, SseSerializer serializer);
 
   @protected
@@ -630,6 +664,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_remote_listed(RemoteListed self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_remote_number_code(
+    RemoteNumberCode self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_remote_sleep(RemoteSleep self, SseSerializer serializer);

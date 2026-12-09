@@ -1743,6 +1743,344 @@ as String,
 }
 
 /// @nodoc
+mixin _$RemoteNumberCode {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteNumberCode);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteNumberCode()';
+}
+
+
+}
+
+/// @nodoc
+class $RemoteNumberCodeCopyWith<$Res>  {
+$RemoteNumberCodeCopyWith(RemoteNumberCode _, $Res Function(RemoteNumberCode) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RemoteNumberCode].
+extension RemoteNumberCodePatterns on RemoteNumberCode {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RemoteNumberCode_Parsed value)?  parsed,TResult Function( RemoteNumberCode_Invalid value)?  invalid,TResult Function( RemoteNumberCode_Unsupported value)?  unsupported,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RemoteNumberCode_Parsed() when parsed != null:
+return parsed(_that);case RemoteNumberCode_Invalid() when invalid != null:
+return invalid(_that);case RemoteNumberCode_Unsupported() when unsupported != null:
+return unsupported(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RemoteNumberCode_Parsed value)  parsed,required TResult Function( RemoteNumberCode_Invalid value)  invalid,required TResult Function( RemoteNumberCode_Unsupported value)  unsupported,}){
+final _that = this;
+switch (_that) {
+case RemoteNumberCode_Parsed():
+return parsed(_that);case RemoteNumberCode_Invalid():
+return invalid(_that);case RemoteNumberCode_Unsupported():
+return unsupported(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RemoteNumberCode_Parsed value)?  parsed,TResult? Function( RemoteNumberCode_Invalid value)?  invalid,TResult? Function( RemoteNumberCode_Unsupported value)?  unsupported,}){
+final _that = this;
+switch (_that) {
+case RemoteNumberCode_Parsed() when parsed != null:
+return parsed(_that);case RemoteNumberCode_Invalid() when invalid != null:
+return invalid(_that);case RemoteNumberCode_Unsupported() when unsupported != null:
+return unsupported(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String protocol,  int carrierHz,  String? unsendable)?  parsed,TResult Function( int word)?  invalid,TResult Function()?  unsupported,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RemoteNumberCode_Parsed() when parsed != null:
+return parsed(_that.protocol,_that.carrierHz,_that.unsendable);case RemoteNumberCode_Invalid() when invalid != null:
+return invalid(_that.word);case RemoteNumberCode_Unsupported() when unsupported != null:
+return unsupported();case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String protocol,  int carrierHz,  String? unsendable)  parsed,required TResult Function( int word)  invalid,required TResult Function()  unsupported,}) {final _that = this;
+switch (_that) {
+case RemoteNumberCode_Parsed():
+return parsed(_that.protocol,_that.carrierHz,_that.unsendable);case RemoteNumberCode_Invalid():
+return invalid(_that.word);case RemoteNumberCode_Unsupported():
+return unsupported();}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String protocol,  int carrierHz,  String? unsendable)?  parsed,TResult? Function( int word)?  invalid,TResult? Function()?  unsupported,}) {final _that = this;
+switch (_that) {
+case RemoteNumberCode_Parsed() when parsed != null:
+return parsed(_that.protocol,_that.carrierHz,_that.unsendable);case RemoteNumberCode_Invalid() when invalid != null:
+return invalid(_that.word);case RemoteNumberCode_Unsupported() when unsupported != null:
+return unsupported();case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RemoteNumberCode_Parsed extends RemoteNumberCode {
+  const RemoteNumberCode_Parsed({required this.protocol, required this.carrierHz, this.unsendable}): super._();
+  
+
+ final  String protocol;
+ final  int carrierHz;
+ final  String? unsendable;
+
+/// Create a copy of RemoteNumberCode
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteNumberCode_ParsedCopyWith<RemoteNumberCode_Parsed> get copyWith => _$RemoteNumberCode_ParsedCopyWithImpl<RemoteNumberCode_Parsed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteNumberCode_Parsed&&(identical(other.protocol, protocol) || other.protocol == protocol)&&(identical(other.carrierHz, carrierHz) || other.carrierHz == carrierHz)&&(identical(other.unsendable, unsendable) || other.unsendable == unsendable));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,protocol,carrierHz,unsendable);
+}
+
+@override
+String toString() {
+    return 'RemoteNumberCode.parsed(protocol: $protocol, carrierHz: $carrierHz, unsendable: $unsendable)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteNumberCode_ParsedCopyWith<$Res> implements $RemoteNumberCodeCopyWith<$Res> {
+  factory $RemoteNumberCode_ParsedCopyWith(RemoteNumberCode_Parsed value, $Res Function(RemoteNumberCode_Parsed) _then) = _$RemoteNumberCode_ParsedCopyWithImpl;
+@useResult
+$Res call({
+ String protocol, int carrierHz, String? unsendable
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteNumberCode_ParsedCopyWithImpl<$Res>
+    implements $RemoteNumberCode_ParsedCopyWith<$Res> {
+  _$RemoteNumberCode_ParsedCopyWithImpl(this._self, this._then);
+
+  final RemoteNumberCode_Parsed _self;
+  final $Res Function(RemoteNumberCode_Parsed) _then;
+
+/// Create a copy of RemoteNumberCode
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? protocol = null,Object? carrierHz = null,Object? unsendable = freezed,}) {
+  return _then(RemoteNumberCode_Parsed(
+protocol: null == protocol ? _self.protocol : protocol // ignore: cast_nullable_to_non_nullable
+as String,carrierHz: null == carrierHz ? _self.carrierHz : carrierHz // ignore: cast_nullable_to_non_nullable
+as int,unsendable: freezed == unsendable ? _self.unsendable : unsendable // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteNumberCode_Invalid extends RemoteNumberCode {
+  const RemoteNumberCode_Invalid({required this.word}): super._();
+  
+
+ final  int word;
+
+/// Create a copy of RemoteNumberCode
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteNumberCode_InvalidCopyWith<RemoteNumberCode_Invalid> get copyWith => _$RemoteNumberCode_InvalidCopyWithImpl<RemoteNumberCode_Invalid>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteNumberCode_Invalid&&(identical(other.word, word) || other.word == word));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,word);
+}
+
+@override
+String toString() {
+    return 'RemoteNumberCode.invalid(word: $word)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteNumberCode_InvalidCopyWith<$Res> implements $RemoteNumberCodeCopyWith<$Res> {
+  factory $RemoteNumberCode_InvalidCopyWith(RemoteNumberCode_Invalid value, $Res Function(RemoteNumberCode_Invalid) _then) = _$RemoteNumberCode_InvalidCopyWithImpl;
+@useResult
+$Res call({
+ int word
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteNumberCode_InvalidCopyWithImpl<$Res>
+    implements $RemoteNumberCode_InvalidCopyWith<$Res> {
+  _$RemoteNumberCode_InvalidCopyWithImpl(this._self, this._then);
+
+  final RemoteNumberCode_Invalid _self;
+  final $Res Function(RemoteNumberCode_Invalid) _then;
+
+/// Create a copy of RemoteNumberCode
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? word = null,}) {
+  return _then(RemoteNumberCode_Invalid(
+word: null == word ? _self.word : word // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteNumberCode_Unsupported extends RemoteNumberCode {
+  const RemoteNumberCode_Unsupported(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteNumberCode_Unsupported);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteNumberCode.unsupported()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
 mixin _$RemoteSleep {
 
 

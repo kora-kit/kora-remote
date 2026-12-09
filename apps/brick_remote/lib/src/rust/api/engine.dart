@@ -10,7 +10,7 @@ import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'engine.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `listed`, `ranges`, `registrar`, `unsendable_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `discover_with`, `hold_infrared_with`, `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
@@ -49,6 +49,15 @@ abstract class RemoteEngine implements RustOpaqueInterface {
   Future<List<String>> completePairing({
     required String deviceId,
     required String secret,
+  });
+
+  Future<RemoteImport> createCodeSet({
+    required String name,
+    required String deviceKind,
+    required String source,
+    required String licence,
+    required List<RemoteEnteredCode> codes,
+    List<RemoteCarrierRange>? emitter,
   });
 
   Stream<RemoteDiscoveryEvent> discover();
@@ -110,6 +119,11 @@ abstract class RemoteEngine implements RustOpaqueInterface {
   );
 
   Future<RemoteConnection> openConnection({required String deviceId});
+
+  Future<RemoteNumberCode> parseNumberCode({
+    required String text,
+    List<RemoteCarrierRange>? emitter,
+  });
 
   Future<void> pressKey({required String deviceId, required String key});
 
@@ -386,6 +400,24 @@ class RemoteEngineInfo {
           schemaVersion == other.schemaVersion;
 }
 
+class RemoteEnteredCode {
+  final String key;
+  final String text;
+
+  const RemoteEnteredCode({required this.key, required this.text});
+
+  @override
+  int get hashCode => key.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteEnteredCode &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          text == other.text;
+}
+
 class RemoteFailure implements FrbException {
   final String code;
   final String message;
@@ -541,6 +573,20 @@ class RemoteListed {
           runtimeType == other.runtimeType &&
           name == other.name &&
           reference == other.reference;
+}
+
+@freezed
+sealed class RemoteNumberCode with _$RemoteNumberCode {
+  const RemoteNumberCode._();
+
+  const factory RemoteNumberCode.parsed({
+    required String protocol,
+    required int carrierHz,
+    String? unsendable,
+  }) = RemoteNumberCode_Parsed;
+  const factory RemoteNumberCode.invalid({required int word}) =
+      RemoteNumberCode_Invalid;
+  const factory RemoteNumberCode.unsupported() = RemoteNumberCode_Unsupported;
 }
 
 @freezed
