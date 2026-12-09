@@ -67,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1183506945;
+  int get rustContentHash => -1013332108;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -231,6 +231,17 @@ abstract class RustLibApi extends BaseApi {
     required String name,
   });
 
+  Future<RemoteLayout> crateApiEngineRemoteEngineResetLayout({
+    required RemoteEngine that,
+    required String deviceId,
+  });
+
+  Future<RemoteLayout> crateApiEngineRemoteEngineSaveLayout({
+    required RemoteEngine that,
+    required String deviceId,
+    required RemoteLayout layout,
+  });
+
   Future<void> crateApiEngineRemoteEngineSendText({
     required RemoteEngine that,
     required String deviceId,
@@ -241,6 +252,11 @@ abstract class RustLibApi extends BaseApi {
     required RemoteEngine that,
     required String codeSetId,
     required List<RemoteCarrierRange> emitter,
+  });
+
+  Future<RemoteLayout> crateApiEngineRemoteEngineShowLayout({
+    required RemoteEngine that,
+    required String deviceId,
   });
 
   Future<void> crateApiEngineRemoteEngineStopDiscovery({
@@ -1375,6 +1391,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<RemoteLayout> crateApiEngineRemoteEngineResetLayout({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 29,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_layout,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineResetLayoutConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineResetLayoutConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_reset_layout",
+        argNames: ["that", "deviceId"],
+      );
+
+  @override
+  Future<RemoteLayout> crateApiEngineRemoteEngineSaveLayout({
+    required RemoteEngine that,
+    required String deviceId,
+    required RemoteLayout layout,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          sse_encode_box_autoadd_remote_layout(layout, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 30,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_layout,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineSaveLayoutConstMeta,
+        argValues: [that, deviceId, layout],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineSaveLayoutConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_save_layout",
+        argNames: ["that", "deviceId", "layout"],
+      );
+
+  @override
   Future<void> crateApiEngineRemoteEngineSendText({
     required RemoteEngine that,
     required String deviceId,
@@ -1393,7 +1487,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1433,7 +1527,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1455,6 +1549,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<RemoteLayout> crateApiEngineRemoteEngineShowLayout({
+    required RemoteEngine that,
+    required String deviceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRemoteEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(deviceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 33,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_layout,
+          decodeErrorData: sse_decode_remote_failure,
+        ),
+        constMeta: kCrateApiEngineRemoteEngineShowLayoutConstMeta,
+        argValues: [that, deviceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineRemoteEngineShowLayoutConstMeta =>
+      const TaskConstMeta(
+        debugName: "RemoteEngine_show_layout",
+        argNames: ["that", "deviceId"],
+      );
+
+  @override
   Future<void> crateApiEngineRemoteEngineStopDiscovery({
     required RemoteEngine that,
   }) {
@@ -1469,7 +1601,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1507,7 +1639,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1612,6 +1744,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RemoteCodeSet dco_decode_box_autoadd_remote_code_set(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_remote_code_set(raw);
+  }
+
+  @protected
+  RemoteLayout dco_decode_box_autoadd_remote_layout(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_remote_layout(raw);
   }
 
   @protected
@@ -1909,6 +2047,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RemoteLayout dco_decode_remote_layout(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return RemoteLayout(
+      base: dco_decode_String(arr[0]),
+      keys: dco_decode_list_String(arr[1]),
+      hidden: dco_decode_list_String(arr[2]),
+    );
+  }
+
+  @protected
   RemoteListed dco_decode_remote_listed(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2049,6 +2200,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_remote_code_set(deserializer));
+  }
+
+  @protected
+  RemoteLayout sse_decode_box_autoadd_remote_layout(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_remote_layout(deserializer));
   }
 
   @protected
@@ -2419,6 +2578,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RemoteLayout sse_decode_remote_layout(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_base = sse_decode_String(deserializer);
+    var var_keys = sse_decode_list_String(deserializer);
+    var var_hidden = sse_decode_list_String(deserializer);
+    return RemoteLayout(base: var_base, keys: var_keys, hidden: var_hidden);
+  }
+
+  @protected
   RemoteListed sse_decode_remote_listed(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_name = sse_decode_String(deserializer);
@@ -2581,6 +2749,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_remote_code_set(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_remote_layout(
+    RemoteLayout self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_remote_layout(self, serializer);
   }
 
   @protected
@@ -2920,6 +3097,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_remote_layout(RemoteLayout self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.base, serializer);
+    sse_encode_list_String(self.keys, serializer);
+    sse_encode_list_String(self.hidden, serializer);
+  }
+
+  @protected
   void sse_encode_remote_listed(RemoteListed self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
@@ -3158,6 +3343,20 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
     name: name,
   );
 
+  Future<RemoteLayout> resetLayout({required String deviceId}) => RustLib
+      .instance
+      .api
+      .crateApiEngineRemoteEngineResetLayout(that: this, deviceId: deviceId);
+
+  Future<RemoteLayout> saveLayout({
+    required String deviceId,
+    required RemoteLayout layout,
+  }) => RustLib.instance.api.crateApiEngineRemoteEngineSaveLayout(
+    that: this,
+    deviceId: deviceId,
+    layout: layout,
+  );
+
   Future<void> sendText({required String deviceId, required String text}) =>
       RustLib.instance.api.crateApiEngineRemoteEngineSendText(
         that: this,
@@ -3173,6 +3372,11 @@ class RemoteEngineImpl extends RustOpaque implements RemoteEngine {
     codeSetId: codeSetId,
     emitter: emitter,
   );
+
+  Future<RemoteLayout> showLayout({required String deviceId}) => RustLib
+      .instance
+      .api
+      .crateApiEngineRemoteEngineShowLayout(that: this, deviceId: deviceId);
 
   Future<void> stopDiscovery() =>
       RustLib.instance.api.crateApiEngineRemoteEngineStopDiscovery(that: this);

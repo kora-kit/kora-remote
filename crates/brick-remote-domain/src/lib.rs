@@ -6,6 +6,7 @@ mod devices;
 mod discovery;
 mod hold;
 mod infrared;
+mod layouts;
 #[allow(
     unsafe_code,
     clippy::unwrap_used,
@@ -24,4 +25,5 @@ mod sony;
 mod wake;
 
 pub use devices::{MAX_DEVICE_NAME_CHARS, NETWORK_FAMILIES};
+pub use layouts::LAYOUT_BASES;
 pub use schema::REMOTE_SCHEMA;

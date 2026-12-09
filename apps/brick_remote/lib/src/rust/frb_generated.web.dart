@@ -73,6 +73,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteCodeSet dco_decode_box_autoadd_remote_code_set(dynamic raw);
 
   @protected
+  RemoteLayout dco_decode_box_autoadd_remote_layout(dynamic raw);
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -162,6 +165,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteLaunch dco_decode_remote_launch(dynamic raw);
 
   @protected
+  RemoteLayout dco_decode_remote_layout(dynamic raw);
+
+  @protected
   RemoteListed dco_decode_remote_listed(dynamic raw);
 
   @protected
@@ -230,6 +236,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteCodeSet sse_decode_box_autoadd_remote_code_set(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RemoteLayout sse_decode_box_autoadd_remote_layout(
     SseDeserializer deserializer,
   );
 
@@ -337,6 +348,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteLaunch sse_decode_remote_launch(SseDeserializer deserializer);
 
   @protected
+  RemoteLayout sse_decode_remote_layout(SseDeserializer deserializer);
+
+  @protected
   RemoteListed sse_decode_remote_listed(SseDeserializer deserializer);
 
   @protected
@@ -417,6 +431,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_remote_code_set(
     RemoteCodeSet self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_remote_layout(
+    RemoteLayout self,
     SseSerializer serializer,
   );
 
@@ -551,6 +571,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_remote_launch(RemoteLaunch self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_remote_layout(RemoteLayout self, SseSerializer serializer);
 
   @protected
   void sse_encode_remote_listed(RemoteListed self, SseSerializer serializer);

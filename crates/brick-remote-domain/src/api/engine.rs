@@ -17,6 +17,7 @@ use crate::infrared::{
     self, AddInfraredDevice, CodeSetView, EncodeKey, ExportCodeSet, HoldInfrared, ImportCodeSet, ImportOutcome,
     ReleaseInfrared, ShowCodeSet,
 };
+use crate::layouts::{self, Layout, ResetLayout, SaveLayout, ShowLayout};
 use crate::rejection::Rejection;
 use crate::schema::REMOTE_SCHEMA;
 pub use crate::sony::SonyPorts;
@@ -294,6 +295,23 @@ impl From<ImportOutcome> for RemoteImport {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteLayout {
+    pub base: String,
+    pub keys: Vec<String>,
+    pub hidden: Vec<String>,
+}
+
+impl From<Layout> for RemoteLayout {
+    fn from(layout: Layout) -> Self {
+        Self {
+            base: layout.base,
+            keys: layout.keys,
+            hidden: layout.hidden,
+        }
+    }
+}
+
 #[frb(opaque)]
 pub struct RemoteEngine {
     engine: Engine,
@@ -307,6 +325,7 @@ fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> 
         content::register(bus, store, ports)?;
         wake::register(bus, store, ports)?;
         discovery::register(bus, store, ports)?;
+        layouts::register(bus, store)?;
         infrared::register(bus, store, ports.hold_cap)
     }
 }
@@ -551,6 +570,23 @@ impl RemoteEngine {
 
     pub fn add_infrared_device(&self, name: String, code_set_id: String) -> Result<RemoteDevice, RemoteFailure> {
         Ok(self.engine.dispatch(AddInfraredDevice { name, code_set_id })?.into())
+    }
+
+    pub fn show_layout(&self, device_id: String) -> Result<RemoteLayout, RemoteFailure> {
+        Ok(self.engine.dispatch(ShowLayout { device_id })?.into())
+    }
+
+    pub fn save_layout(&self, device_id: String, layout: RemoteLayout) -> Result<RemoteLayout, RemoteFailure> {
+        let layout = Layout {
+            base: layout.base,
+            keys: layout.keys,
+            hidden: layout.hidden,
+        };
+        Ok(self.engine.dispatch(SaveLayout { device_id, layout })?.into())
+    }
+
+    pub fn reset_layout(&self, device_id: String) -> Result<RemoteLayout, RemoteFailure> {
+        Ok(self.engine.dispatch(ResetLayout { device_id })?.into())
     }
 
     pub fn last_used_device(&self) -> Result<Option<String>, RemoteFailure> {

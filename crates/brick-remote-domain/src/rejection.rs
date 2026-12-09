@@ -36,9 +36,10 @@ pub enum Rejection {
     PatternTooLong,
     UnsupportedProtocol,
     EmitterUnavailable,
+    InvalidLayout,
 }
 
-const ALL: [Rejection; 34] = [
+const ALL: [Rejection; 35] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
@@ -73,6 +74,7 @@ const ALL: [Rejection; 34] = [
     Rejection::PatternTooLong,
     Rejection::UnsupportedProtocol,
     Rejection::EmitterUnavailable,
+    Rejection::InvalidLayout,
 ];
 
 impl Rejection {
@@ -112,6 +114,7 @@ impl Rejection {
             Self::PatternTooLong => "remote.pattern_too_long",
             Self::UnsupportedProtocol => "remote.unsupported_protocol",
             Self::EmitterUnavailable => "remote.emitter_unavailable",
+            Self::InvalidLayout => "remote.invalid_layout",
         }
     }
 
@@ -133,6 +136,7 @@ impl Rejection {
                 | Self::NotFound
                 | Self::InvalidText
                 | Self::NotListed
+                | Self::InvalidLayout
         )
     }
 

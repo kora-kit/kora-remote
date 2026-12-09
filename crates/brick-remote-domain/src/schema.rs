@@ -2,10 +2,17 @@ use brick_engine::{Migration, SchemaSet};
 
 pub const REMOTE_SCHEMA: SchemaSet = SchemaSet {
     namespace: "remote",
-    migrations: &[Migration {
-        version: 1,
-        name: "devices",
-        sql: include_str!("../migrations/remote/0001_devices.sql"),
-    }],
+    migrations: &[
+        Migration {
+            version: 1,
+            name: "devices",
+            sql: include_str!("../migrations/remote/0001_devices.sql"),
+        },
+        Migration {
+            version: 2,
+            name: "layout_choice",
+            sql: include_str!("../migrations/remote/0002_layout_choice.sql"),
+        },
+    ],
     lock: include_str!("../migrations/remote/schema.lock"),
 };

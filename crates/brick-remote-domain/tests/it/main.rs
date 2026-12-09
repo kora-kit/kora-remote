@@ -4,6 +4,7 @@ mod controls;
 mod devices;
 mod discovery;
 mod infrared;
+mod layouts;
 mod sony;
 mod wake;
 
