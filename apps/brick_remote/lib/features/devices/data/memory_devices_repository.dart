@@ -34,6 +34,8 @@ class MemoryDevicesRepository implements DevicesRepository {
   DeviceFailure? failure;
   DeviceConnection? connection;
   String? lastOpened;
+  final List<DeviceConnection> nextOpens = [];
+  DeviceFailure? pressFailure;
   int opens = 0;
   int _next = 0;
 
@@ -81,6 +83,7 @@ class MemoryDevicesRepository implements DevicesRepository {
       _or(() {
         opens++;
         lastOpened = id;
+        if (nextOpens.isNotEmpty) return nextOpens.removeAt(0);
         return connection ??
             (paired.contains(id)
                 ? ConnectionReady(keys, text: true, apps: true, inputs: true)
@@ -100,8 +103,10 @@ class MemoryDevicesRepository implements DevicesRepository {
       _or(() => paired.remove(id));
 
   @override
-  Future<Result<void, DeviceFailure>> press(String id, RemoteKey key) async =>
-      _or(() => pressed.add((id, key)));
+  Future<Result<void, DeviceFailure>> press(String id, RemoteKey key) async {
+    if (pressFailure case final failure?) return Err(failure);
+    return _or(() => pressed.add((id, key)));
+  }
 
   @override
   Future<Result<void, DeviceFailure>> hold(String id, RemoteKey key) async =>

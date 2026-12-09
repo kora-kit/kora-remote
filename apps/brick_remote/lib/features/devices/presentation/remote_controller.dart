@@ -1,34 +1,97 @@
+import 'dart:async';
+
+import 'package:brick_remote/app/foreground.dart';
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/local_network.dart';
+import 'package:brick_remote/features/devices/domain/reconnect.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'remote_controller.g.dart';
 
+typedef _Opened = Result<DeviceConnection, DeviceFailure>;
+
+bool _lost(_Opened result) => switch (result) {
+  Ok(value: ConnectionUnreachable()) => true,
+  Err(
+    failure: DeviceKnownFailure(
+      kind: DeviceFailureKind.unreachable || DeviceFailureKind.timeout,
+    ),
+  ) =>
+    true,
+  _ => false,
+};
+
 @riverpod
 class RemoteController extends _$RemoteController {
+  bool _retrying = false;
+  bool _retryOnReturn = false;
+
   @override
   Future<Result<DeviceConnection, DeviceFailure>> build(String deviceId) async {
     final repository = ref.watch(devicesRepositoryProvider);
-    ref.onDispose(() => repository.close(deviceId));
-    final result = await repository.open(deviceId);
-    final unreachable = switch (result) {
-      Ok(value: ConnectionUnreachable()) => true,
-      Err(failure: DeviceKnownFailure(kind: DeviceFailureKind.unreachable)) =>
-        true,
-      _ => false,
-    };
-    if (unreachable &&
+    ref
+      ..onDispose(() => repository.close(deviceId))
+      ..listen(appForegroundProvider, (before, now) {
+        if (now && before == false) _returned();
+      });
+    return await _explain(await repository.open(deviceId));
+  }
+
+  Future<_Opened> _explain(_Opened result) async {
+    if (_lost(result) &&
         await ref.read(localNetworkProvider).access() == NetworkAccess.denied) {
       return const Err(
         DeviceKnownFailure(DeviceFailureKind.localNetworkDenied),
       );
     }
     return result;
+  }
+
+  void _returned() {
+    final current = state.value;
+    if (_retryOnReturn || (current != null && _lost(current))) {
+      unawaited(_retry());
+    }
+  }
+
+  DeviceFailure? _dropped(DeviceFailure? failure) {
+    final ready = switch (state.value) {
+      Ok(value: ConnectionReady(infrared: false)) => true,
+      _ => false,
+    };
+    if (ready && failure != null && _lost(Err(failure))) unawaited(_retry());
+    return failure;
+  }
+
+  Future<void> _retry() async {
+    if (_retrying) return;
+    _retrying = true;
+    _retryOnReturn = false;
+    _Opened last = const Ok(ConnectionUnreachable());
+    try {
+      for (final delay in reconnectDelays) {
+        state = const AsyncLoading();
+        await Future<void>.delayed(delay);
+        if (!ref.mounted) return;
+        if (!ref.read(appForegroundProvider)) {
+          _retryOnReturn = true;
+          break;
+        }
+        last = await _explain(
+          await ref.read(devicesRepositoryProvider).open(deviceId),
+        );
+        if (!ref.mounted) return;
+        if (!_lost(last)) break;
+      }
+      state = AsyncData(last);
+    } finally {
+      _retrying = false;
+    }
   }
 
   Future<DeviceFailure?> pair(String secret) async {
@@ -45,14 +108,14 @@ class RemoteController extends _$RemoteController {
   }
 
   Future<DeviceFailure?> press(RemoteKey key) async {
-    return _failure(
-      await ref.read(devicesRepositoryProvider).press(deviceId, key),
+    return _dropped(
+      _failure(await ref.read(devicesRepositoryProvider).press(deviceId, key)),
     );
   }
 
   Future<DeviceFailure?> hold(RemoteKey key) async {
-    return _failure(
-      await ref.read(devicesRepositoryProvider).hold(deviceId, key),
+    return _dropped(
+      _failure(await ref.read(devicesRepositoryProvider).hold(deviceId, key)),
     );
   }
 
