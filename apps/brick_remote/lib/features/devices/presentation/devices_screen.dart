@@ -28,6 +28,12 @@ class DevicesScreen extends ConsumerWidget {
           variant: BrickButtonVariant.quiet,
           onPressed: () => AddChoiceSheet.show(context),
         ),
+        BrickButton(
+          label: l10n.settingsOpen,
+          icon: Icons.settings_outlined,
+          variant: BrickButtonVariant.quiet,
+          onPressed: () => context.push(AppRoutes.settings),
+        ),
       ],
       primaryAction: BrickButton(
         label: l10n.devicesFind,

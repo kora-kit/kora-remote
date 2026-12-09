@@ -1293,6 +1293,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not listed'**
   String get familyOther;
+
+  /// No description provided for @settingsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsOpen;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @dataExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export your data'**
+  String get dataExportTitle;
+
+  /// No description provided for @dataExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves your devices, key layouts and infrared code files to one file. Pairing keys are never included.'**
+  String get dataExportHint;
+
+  /// No description provided for @dataImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get dataImportTitle;
+
+  /// No description provided for @dataImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds devices from an export file. TVs need pairing again.'**
+  String get dataImportHint;
+
+  /// No description provided for @dataExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was saved.'**
+  String get dataExported;
+
+  /// No description provided for @dataImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {devices, plural, =0{no devices} =1{1 device} other{{devices} devices}}, {skipped, plural, =0{none already saved} =1{1 already saved} other{{skipped} already saved}}, {codeSets, plural, =0{no new code files} =1{1 new code file} other{{codeSets} new code files}}.'**
+  String dataImported(int devices, int skipped, int codeSets);
+
+  /// No description provided for @dataTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too large to be an export from this app. Nothing was changed.'**
+  String get dataTooLarge;
+
+  /// No description provided for @dataNotReadable.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t an export from this app. Nothing was changed.'**
+  String get dataNotReadable;
+
+  /// No description provided for @dataNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was written by {writer} (export version {version}). Update the app to import it. Nothing was changed.'**
+  String dataNewer(int version, String writer);
+
+  /// No description provided for @dataNewerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This file uses export version {version}, newer than this app reads. Update the app to import it. Nothing was changed.'**
+  String dataNewerUnknown(int version);
+
+  /// No description provided for @dataInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has a problem at {field}. Nothing was changed.'**
+  String dataInvalid(String field);
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyTitle;
+
+  /// No description provided for @privacySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this phone. Nothing is sent to us or anyone else.'**
+  String get privacySummary;
+
+  /// No description provided for @privacyNetworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your network'**
+  String get privacyNetworkTitle;
+
+  /// No description provided for @privacyNetworkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app talks only to devices on your own network, to find them and send them keys. It doesn\'t use the internet.'**
+  String get privacyNetworkBody;
+
+  /// No description provided for @privacyStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this phone'**
+  String get privacyStorageTitle;
+
+  /// No description provided for @privacyStorageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your devices, pairing keys and code files are kept in an encrypted database on this phone.'**
+  String get privacyStorageBody;
+
+  /// No description provided for @privacyExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports'**
+  String get privacyExportTitle;
+
+  /// No description provided for @privacyExportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An export holds device names, addresses, key layouts and code files. It never holds pairing keys or a device\'s hardware address.'**
+  String get privacyExportBody;
+
+  /// No description provided for @privacyTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracking'**
+  String get privacyTrackingTitle;
+
+  /// No description provided for @privacyTrackingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No analytics, ads, crash reports or accounts.'**
+  String get privacyTrackingBody;
+
+  /// No description provided for @privacyPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get privacyPermissionsTitle;
+
+  /// No description provided for @privacyPermissionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Local network access, asked when you first search, and the infrared emitter where the phone has one.'**
+  String get privacyPermissionsBody;
 }
 
 class _AppLocalizationsDelegate

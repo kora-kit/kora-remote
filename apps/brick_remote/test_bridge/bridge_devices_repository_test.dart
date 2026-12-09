@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:brick_remote/app/result.dart';
+import 'package:brick_remote/features/data/data/bridge_user_data_repository.dart';
+import 'package:brick_remote/features/data/domain/user_data.dart';
 import 'package:brick_remote/features/devices/data/bridge_devices_repository.dart';
 import 'package:brick_remote/features/devices/data/bridge_layout_repository.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
@@ -165,5 +167,48 @@ void main() {
       Err() => null,
     }, layout);
     expect(_kindOf(await layouts.show('missing')), DeviceFailureKind.notFound);
+  });
+
+  test('an export read back through the bridge finds every device already '
+      'saved', () async {
+    final shared = engine(1);
+    final emitter = _RecordingEmitter();
+    final infrared = BridgeInfraredRepository(
+      () => shared,
+      emitter,
+      InfraredControl(emitter),
+    );
+    final codeSet = switch (await infrared.import(
+      Uint8List.fromList(_codeFile.codeUnits),
+    )) {
+      Ok(value: CodeSetImported(:final codeSet)) => codeSet,
+      final other => fail('import failed: $other'),
+    };
+    await infrared.addDevice(name: 'Fan', codeSetId: codeSet.id);
+    final data = BridgeUserDataRepository(() => shared);
+    final exported = switch (await data.export()) {
+      Ok(:final value) => value,
+      Err() => fail('export failed'),
+    };
+    final again = await data.import(exported);
+    expect(
+      switch (again) {
+        Ok(value: DataImported(:final devicesAdded, :final devicesSkipped)) => (
+          devicesAdded,
+          devicesSkipped,
+        ),
+        _ => null,
+      },
+      (0, 1),
+    );
+    final newer = await data.import(
+      Uint8List.fromList(
+        '{"format":"brick-remote-export","schema_version":5}'.codeUnits,
+      ),
+    );
+    expect(switch (newer) {
+      Ok(value: DataFileNewer(:final version)) => version,
+      _ => null,
+    }, 5);
   });
 }

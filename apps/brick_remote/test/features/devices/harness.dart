@@ -1,6 +1,8 @@
 import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/compatibility/data/compatibility_providers.dart';
 import 'package:brick_remote/features/compatibility/data/memory_compatibility_repository.dart';
+import 'package:brick_remote/features/data/data/data_providers.dart';
+import 'package:brick_remote/features/data/data/memory_user_data_repository.dart';
 import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/data/memory_devices_repository.dart';
 import 'package:brick_remote/features/devices/data/memory_layout_repository.dart';
@@ -56,6 +58,8 @@ Future<void> pumpApp(
   MemoryLocalNetwork? network,
   MemoryLayoutRepository? layouts,
   MemoryCompatibilityRepository? compatibility,
+  MemoryUserDataRepository? userData,
+  MemoryDataFileStore? dataFiles,
   Look look = const Look(),
 }) async {
   await tester.pumpWidget(
@@ -67,6 +71,12 @@ Future<void> pumpApp(
         ),
         codeFileSourceProvider.overrideWithValue(files ?? FixedCodeFile()),
         localNetworkProvider.overrideWithValue(network ?? MemoryLocalNetwork()),
+        userDataRepositoryProvider.overrideWithValue(
+          userData ?? MemoryUserDataRepository(),
+        ),
+        dataFileStoreProvider.overrideWithValue(
+          dataFiles ?? MemoryDataFileStore(),
+        ),
         compatibilityRepositoryProvider.overrideWithValue(
           compatibility ?? MemoryCompatibilityRepository(),
         ),

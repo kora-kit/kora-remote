@@ -680,4 +680,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyOther => 'Not listed';
+
+  @override
+  String get settingsOpen => 'Settings';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get dataExportTitle => 'Export your data';
+
+  @override
+  String get dataExportHint =>
+      'Saves your devices, key layouts and infrared code files to one file. Pairing keys are never included.';
+
+  @override
+  String get dataImportTitle => 'Import data';
+
+  @override
+  String get dataImportHint =>
+      'Adds devices from an export file. TVs need pairing again.';
+
+  @override
+  String get dataExported => 'Your data was saved.';
+
+  @override
+  String dataImported(int devices, int skipped, int codeSets) {
+    String _temp0 = intl.Intl.pluralLogic(
+      devices,
+      locale: localeName,
+      other: '$devices devices',
+      one: '1 device',
+      zero: 'no devices',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped already saved',
+      one: '1 already saved',
+      zero: 'none already saved',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      codeSets,
+      locale: localeName,
+      other: '$codeSets new code files',
+      one: '1 new code file',
+      zero: 'no new code files',
+    );
+    return 'Added $_temp0, $_temp1, $_temp2.';
+  }
+
+  @override
+  String get dataTooLarge =>
+      'That file is too large to be an export from this app. Nothing was changed.';
+
+  @override
+  String get dataNotReadable =>
+      'That file isn\'t an export from this app. Nothing was changed.';
+
+  @override
+  String dataNewer(int version, String writer) {
+    return 'This file was written by $writer (export version $version). Update the app to import it. Nothing was changed.';
+  }
+
+  @override
+  String dataNewerUnknown(int version) {
+    return 'This file uses export version $version, newer than this app reads. Update the app to import it. Nothing was changed.';
+  }
+
+  @override
+  String dataInvalid(String field) {
+    return 'This file has a problem at $field. Nothing was changed.';
+  }
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacySummary =>
+      'Everything stays on this phone. Nothing is sent to us or anyone else.';
+
+  @override
+  String get privacyNetworkTitle => 'Your network';
+
+  @override
+  String get privacyNetworkBody =>
+      'The app talks only to devices on your own network, to find them and send them keys. It doesn\'t use the internet.';
+
+  @override
+  String get privacyStorageTitle => 'Stored on this phone';
+
+  @override
+  String get privacyStorageBody =>
+      'Your devices, pairing keys and code files are kept in an encrypted database on this phone.';
+
+  @override
+  String get privacyExportTitle => 'Exports';
+
+  @override
+  String get privacyExportBody =>
+      'An export holds device names, addresses, key layouts and code files. It never holds pairing keys or a device\'s hardware address.';
+
+  @override
+  String get privacyTrackingTitle => 'No tracking';
+
+  @override
+  String get privacyTrackingBody =>
+      'No analytics, ads, crash reports or accounts.';
+
+  @override
+  String get privacyPermissionsTitle => 'Permissions';
+
+  @override
+  String get privacyPermissionsBody =>
+      'Local network access, asked when you first search, and the infrared emitter where the phone has one.';
 }

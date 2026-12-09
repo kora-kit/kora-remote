@@ -82,6 +82,16 @@ void main() {
         await _meetsGuidelines(tester, look);
       });
 
+      testWidgets('settings and privacy', (tester) async {
+        await pumpApp(tester, MemoryDevicesRepository(), look: look);
+        await tester.tap(find.text(l10n.settingsOpen));
+        await tester.pumpAndSettle();
+        await _meetsGuidelines(tester, look);
+        await tester.tap(find.text(l10n.privacyTitle));
+        await tester.pumpAndSettle();
+        await _meetsGuidelines(tester, look);
+      });
+
       testWidgets('what will work', (tester) async {
         await pumpApp(tester, MemoryDevicesRepository(), look: look);
         await tester.tap(find.text(l10n.compatOpen));

@@ -275,5 +275,67 @@
   "familyAndroidTv": "Android TV",
   "familyGoogleTv": "Google TV",
   "familyRoku": "Roku",
-  "familyOther": "Not listed"
+  "familyOther": "Not listed",
+  "settingsOpen": "Settings",
+  "settingsTitle": "Settings",
+  "dataExportTitle": "Export your data",
+  "dataExportHint": "Saves your devices, key layouts and infrared code files to one file. Pairing keys are never included.",
+  "dataImportTitle": "Import data",
+  "dataImportHint": "Adds devices from an export file. TVs need pairing again.",
+  "dataExported": "Your data was saved.",
+  "dataImported": "Added {devices, plural, =0{no devices} =1{1 device} other{{devices} devices}}, {skipped, plural, =0{none already saved} =1{1 already saved} other{{skipped} already saved}}, {codeSets, plural, =0{no new code files} =1{1 new code file} other{{codeSets} new code files}}.",
+  "@dataImported": {
+    "placeholders": {
+      "devices": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "codeSets": {
+        "type": "int"
+      }
+    }
+  },
+  "dataTooLarge": "That file is too large to be an export from this app. Nothing was changed.",
+  "dataNotReadable": "That file isn't an export from this app. Nothing was changed.",
+  "dataNewer": "This file was written by {writer} (export version {version}). Update the app to import it. Nothing was changed.",
+  "@dataNewer": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "writer": {
+        "type": "String"
+      }
+    }
+  },
+  "dataNewerUnknown": "This file uses export version {version}, newer than this app reads. Update the app to import it. Nothing was changed.",
+  "@dataNewerUnknown": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "dataInvalid": "This file has a problem at {field}. Nothing was changed.",
+  "@dataInvalid": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyTitle": "Privacy",
+  "privacySummary": "Everything stays on this phone. Nothing is sent to us or anyone else.",
+  "privacyNetworkTitle": "Your network",
+  "privacyNetworkBody": "The app talks only to devices on your own network, to find them and send them keys. It doesn't use the internet.",
+  "privacyStorageTitle": "Stored on this phone",
+  "privacyStorageBody": "Your devices, pairing keys and code files are kept in an encrypted database on this phone.",
+  "privacyExportTitle": "Exports",
+  "privacyExportBody": "An export holds device names, addresses, key layouts and code files. It never holds pairing keys or a device's hardware address.",
+  "privacyTrackingTitle": "No tracking",
+  "privacyTrackingBody": "No analytics, ads, crash reports or accounts.",
+  "privacyPermissionsTitle": "Permissions",
+  "privacyPermissionsBody": "Local network access, asked when you first search, and the infrared emitter where the phone has one."
 }
