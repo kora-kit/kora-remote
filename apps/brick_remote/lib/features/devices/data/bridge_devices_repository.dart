@@ -35,6 +35,15 @@ class BridgeDevicesRepository implements DevicesRepository {
   );
 
   @override
+  Future<String?> lastUsed() async {
+    try {
+      return await (await _engine()).lastUsedDevice();
+    } on rust.RemoteFailure {
+      return null;
+    }
+  }
+
+  @override
   Future<Result<SavedDevice, DeviceFailure>> add({
     required String address,
     required String name,

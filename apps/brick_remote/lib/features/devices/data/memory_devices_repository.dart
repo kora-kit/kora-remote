@@ -33,6 +33,8 @@ class MemoryDevicesRepository implements DevicesRepository {
   ];
   DeviceFailure? failure;
   DeviceConnection? connection;
+  String? lastOpened;
+  int opens = 0;
   int _next = 0;
 
   @override
@@ -66,17 +68,24 @@ class MemoryDevicesRepository implements DevicesRepository {
   Future<void> stopDiscovery() async => events.add('stop discovery');
 
   @override
-  Future<Result<void, DeviceFailure>> remove(String id) async =>
-      _or(() => devices.removeWhere((device) => device.id == id));
+  Future<String?> lastUsed() async => lastOpened;
 
   @override
-  Future<Result<DeviceConnection, DeviceFailure>> open(String id) async => _or(
-    () =>
-        connection ??
-        (paired.contains(id)
-            ? ConnectionReady(keys, text: true, apps: true, inputs: true)
-            : const ConnectionNeedsPairing()),
-  );
+  Future<Result<void, DeviceFailure>> remove(String id) async => _or(() {
+    devices.removeWhere((device) => device.id == id);
+    if (lastOpened == id) lastOpened = null;
+  });
+
+  @override
+  Future<Result<DeviceConnection, DeviceFailure>> open(String id) async =>
+      _or(() {
+        opens++;
+        lastOpened = id;
+        return connection ??
+            (paired.contains(id)
+                ? ConnectionReady(keys, text: true, apps: true, inputs: true)
+                : const ConnectionNeedsPairing());
+      });
 
   @override
   Future<Result<void, DeviceFailure>> pair(String id, String secret) async {

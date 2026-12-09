@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/presentation/devices_screen.dart';
 import 'package:brick_remote/features/devices/presentation/remote_screen.dart';
 import 'package:brick_remote/features/infrared/presentation/infrared_setup_screen.dart';
@@ -15,20 +18,34 @@ abstract final class AppRoutes {
 }
 
 @Riverpod(keepAlive: true)
-GoRouter appRouter(Ref ref) => GoRouter(
-  routes: [
-    GoRoute(
-      path: AppRoutes.home,
-      builder: (context, state) => const DevicesScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes._remote,
-      builder: (context, state) =>
-          RemoteScreen(deviceId: state.pathParameters['id'] ?? ''),
-    ),
-    GoRoute(
-      path: AppRoutes.infraredSetup,
-      builder: (context, state) => const InfraredSetupScreen(),
-    ),
-  ],
-);
+GoRouter appRouter(Ref ref) {
+  final router = GoRouter(routes: _routes);
+  ref.onDispose(router.dispose);
+  unawaited(_openLastUsed(ref, router));
+  return router;
+}
+
+Future<void> _openLastUsed(Ref ref, GoRouter router) async {
+  final id = await ref.read(devicesRepositoryProvider).lastUsed();
+  final atHome =
+      router.routerDelegate.currentConfiguration.uri.path == AppRoutes.home;
+  if (id != null && ref.mounted && atHome) {
+    unawaited(router.push<void>(AppRoutes.remote(id)));
+  }
+}
+
+final List<RouteBase> _routes = [
+  GoRoute(
+    path: AppRoutes.home,
+    builder: (context, state) => const DevicesScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes._remote,
+    builder: (context, state) =>
+        RemoteScreen(deviceId: state.pathParameters['id'] ?? ''),
+  ),
+  GoRoute(
+    path: AppRoutes.infraredSetup,
+    builder: (context, state) => const InfraredSetupScreen(),
+  ),
+];

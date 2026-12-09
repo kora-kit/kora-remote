@@ -9,6 +9,8 @@ import 'package:brick_remote/features/devices/domain/saved_device.dart';
 abstract interface class DevicesRepository {
   Future<Result<List<SavedDevice>, DeviceFailure>> list();
 
+  Future<String?> lastUsed();
+
   Future<Result<SavedDevice, DeviceFailure>> add({
     required String address,
     required String name,
