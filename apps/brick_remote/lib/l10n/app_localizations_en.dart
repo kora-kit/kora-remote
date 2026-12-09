@@ -497,4 +497,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get devicesAddInfraredHint =>
       'For a device with an infrared remote, from a code file';
+
+  @override
+  String get discoveryPermissionWhy =>
+      'To find TVs, Brick Remote needs to look for devices on this Wi-Fi network. It only talks to devices at home, never to the internet. Android will ask you to allow this.';
+
+  @override
+  String get discoveryPermissionContinue => 'Continue';
+
+  @override
+  String get discoveryOpenSettings => 'Open settings';
 }

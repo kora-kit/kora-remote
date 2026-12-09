@@ -3,6 +3,7 @@ import 'package:brick_remote/features/devices/data/devices_providers.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/listed_item.dart';
+import 'package:brick_remote/features/devices/domain/local_network.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -11,10 +12,23 @@ part 'remote_controller.g.dart';
 @riverpod
 class RemoteController extends _$RemoteController {
   @override
-  Future<Result<DeviceConnection, DeviceFailure>> build(String deviceId) {
+  Future<Result<DeviceConnection, DeviceFailure>> build(String deviceId) async {
     final repository = ref.watch(devicesRepositoryProvider);
     ref.onDispose(() => repository.close(deviceId));
-    return repository.open(deviceId);
+    final result = await repository.open(deviceId);
+    final unreachable = switch (result) {
+      Ok(value: ConnectionUnreachable()) => true,
+      Err(failure: DeviceKnownFailure(kind: DeviceFailureKind.unreachable)) =>
+        true,
+      _ => false,
+    };
+    if (unreachable &&
+        await ref.read(localNetworkProvider).access() == NetworkAccess.denied) {
+      return const Err(
+        DeviceKnownFailure(DeviceFailureKind.localNetworkDenied),
+      );
+    }
+    return result;
   }
 
   Future<DeviceFailure?> pair(String secret) async {

@@ -1,5 +1,6 @@
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/app/router.dart';
+import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/discovery.dart';
 import 'package:brick_remote/features/devices/presentation/add_device_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
@@ -69,6 +70,7 @@ class _DiscoverySheetState extends ConsumerState<DiscoverySheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (state.askPermission) const _PermissionAsk(),
         if (failure != null)
           BrickStatusBanner(
             message: l10n.deviceFailure(failure),
@@ -112,7 +114,7 @@ class _Summary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    if (state.searching) return const SizedBox.shrink();
+    if (state.searching || state.askPermission) return const SizedBox.shrink();
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,6 +125,16 @@ class _Summary extends ConsumerWidget {
             title: l10n.discoveryNoneTitle,
             message: l10n.discoveryNoneMessage,
           ),
+        if (state.failure case DeviceKnownFailure(
+          kind: DeviceFailureKind.localNetworkDenied,
+        ))
+          BrickButton(
+            label: l10n.discoveryOpenSettings,
+            variant: BrickButtonVariant.secondary,
+            onPressed: ref
+                .read(discoveryControllerProvider.notifier)
+                .openSettings,
+          ),
         if (state.others > 0)
           BrickListItem(title: l10n.discoveryOthers(state.others)),
         if (state.limitReached) BrickListItem(title: l10n.discoveryLimit),
@@ -131,6 +143,28 @@ class _Summary extends ConsumerWidget {
           variant: BrickButtonVariant.secondary,
           onPressed: () =>
               ref.read(discoveryControllerProvider.notifier).restart(),
+        ),
+      ],
+    );
+  }
+}
+
+class _PermissionAsk extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final spacing = context.brick.spacing;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BrickStatusBanner(message: l10n.discoveryPermissionWhy),
+        SizedBox(height: spacing.sm),
+        BrickButton(
+          label: l10n.discoveryPermissionContinue,
+          onPressed: ref.read(discoveryControllerProvider.notifier).allow,
         ),
       ],
     );

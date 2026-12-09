@@ -42,7 +42,7 @@ final class DiscoveryControllerProvider
 }
 
 String _$discoveryControllerHash() =>
-    r'c5fc9b3521676704f0f68d09e9bc7876aacf72c5';
+    r'ecc4322f7f2a611cb8c82b6d8a24bed0ac53edf6';
 
 abstract class _$DiscoveryController extends $Notifier<DiscoveryState> {
   DiscoveryState build();

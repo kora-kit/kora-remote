@@ -288,7 +288,7 @@ as bool,
 /// @nodoc
 mixin _$DiscoveryState {
 
- List<Candidate> get candidates; bool get searching; int get others; bool get limitReached; DeviceFailure? get failure;
+ List<Candidate> get candidates; bool get searching; bool get askPermission; int get others; bool get limitReached; DeviceFailure? get failure;
 /// Create a copy of DiscoveryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -300,20 +300,20 @@ $DiscoveryStateCopyWith<DiscoveryState> get copyWith => _$DiscoveryStateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as DiscoveryState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoveryState&&const DeepCollectionEquality().equals(other.candidates, _this.candidates)&&(identical(other.searching, _this.searching) || other.searching == _this.searching)&&(identical(other.others, _this.others) || other.others == _this.others)&&(identical(other.limitReached, _this.limitReached) || other.limitReached == _this.limitReached)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoveryState&&const DeepCollectionEquality().equals(other.candidates, _this.candidates)&&(identical(other.searching, _this.searching) || other.searching == _this.searching)&&(identical(other.askPermission, _this.askPermission) || other.askPermission == _this.askPermission)&&(identical(other.others, _this.others) || other.others == _this.others)&&(identical(other.limitReached, _this.limitReached) || other.limitReached == _this.limitReached)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DiscoveryState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.candidates),_this.searching,_this.others,_this.limitReached,_this.failure);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.candidates),_this.searching,_this.askPermission,_this.others,_this.limitReached,_this.failure);
 }
 
 @override
 String toString() {
   final _this = this as DiscoveryState;
-  return 'DiscoveryState(candidates: ${_this.candidates}, searching: ${_this.searching}, others: ${_this.others}, limitReached: ${_this.limitReached}, failure: ${_this.failure})';
+  return 'DiscoveryState(candidates: ${_this.candidates}, searching: ${_this.searching}, askPermission: ${_this.askPermission}, others: ${_this.others}, limitReached: ${_this.limitReached}, failure: ${_this.failure})';
 }
 
 
@@ -324,7 +324,7 @@ abstract mixin class $DiscoveryStateCopyWith<$Res>  {
   factory $DiscoveryStateCopyWith(DiscoveryState value, $Res Function(DiscoveryState) _then) = _$DiscoveryStateCopyWithImpl;
 @useResult
 $Res call({
- List<Candidate> candidates, bool searching, int others, bool limitReached, DeviceFailure? failure
+ List<Candidate> candidates, bool searching, bool askPermission, int others, bool limitReached, DeviceFailure? failure
 });
 
 
@@ -341,10 +341,11 @@ class _$DiscoveryStateCopyWithImpl<$Res>
 
 /// Create a copy of DiscoveryState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? candidates = null,Object? searching = null,Object? others = null,Object? limitReached = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? candidates = null,Object? searching = null,Object? askPermission = null,Object? others = null,Object? limitReached = null,Object? failure = freezed,}) {
   return _then(DiscoveryState(
 candidates: null == candidates ? _self.candidates : candidates // ignore: cast_nullable_to_non_nullable
 as List<Candidate>,searching: null == searching ? _self.searching : searching // ignore: cast_nullable_to_non_nullable
+as bool,askPermission: null == askPermission ? _self.askPermission : askPermission // ignore: cast_nullable_to_non_nullable
 as bool,others: null == others ? _self.others : others // ignore: cast_nullable_to_non_nullable
 as int,limitReached: null == limitReached ? _self.limitReached : limitReached // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
@@ -433,10 +434,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Candidate> candidates,  bool searching,  int others,  bool limitReached,  DeviceFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Candidate> candidates,  bool searching,  bool askPermission,  int others,  bool limitReached,  DeviceFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DiscoveryState() when $default != null:
-return $default(_that.candidates,_that.searching,_that.others,_that.limitReached,_that.failure);case _:
+return $default(_that.candidates,_that.searching,_that.askPermission,_that.others,_that.limitReached,_that.failure);case _:
   return orElse();
 
 }
@@ -454,10 +455,10 @@ return $default(_that.candidates,_that.searching,_that.others,_that.limitReached
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Candidate> candidates,  bool searching,  int others,  bool limitReached,  DeviceFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Candidate> candidates,  bool searching,  bool askPermission,  int others,  bool limitReached,  DeviceFailure? failure)  $default,) {final _that = this;
 switch (_that) {
 case _DiscoveryState():
-return $default(_that.candidates,_that.searching,_that.others,_that.limitReached,_that.failure);case _:
+return $default(_that.candidates,_that.searching,_that.askPermission,_that.others,_that.limitReached,_that.failure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -474,10 +475,10 @@ return $default(_that.candidates,_that.searching,_that.others,_that.limitReached
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Candidate> candidates,  bool searching,  int others,  bool limitReached,  DeviceFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Candidate> candidates,  bool searching,  bool askPermission,  int others,  bool limitReached,  DeviceFailure? failure)?  $default,) {final _that = this;
 switch (_that) {
 case _DiscoveryState() when $default != null:
-return $default(_that.candidates,_that.searching,_that.others,_that.limitReached,_that.failure);case _:
+return $default(_that.candidates,_that.searching,_that.askPermission,_that.others,_that.limitReached,_that.failure);case _:
   return null;
 
 }
@@ -489,7 +490,7 @@ return $default(_that.candidates,_that.searching,_that.others,_that.limitReached
 
 
 class _DiscoveryState implements DiscoveryState {
-  const _DiscoveryState({ List<Candidate> candidates = const <Candidate>[], this.searching = true, this.others = 0, this.limitReached = false, this.failure}): _candidates = candidates;
+  const _DiscoveryState({ List<Candidate> candidates = const <Candidate>[], this.searching = true, this.askPermission = false, this.others = 0, this.limitReached = false, this.failure}): _candidates = candidates;
   
 
  final  List<Candidate> _candidates;
@@ -500,6 +501,7 @@ class _DiscoveryState implements DiscoveryState {
 }
 
 @override@JsonKey() final  bool searching;
+@override@JsonKey() final  bool askPermission;
 @override@JsonKey() final  int others;
 @override@JsonKey() final  bool limitReached;
 @override final  DeviceFailure? failure;
@@ -514,18 +516,18 @@ _$DiscoveryStateCopyWith<_DiscoveryState> get copyWith => __$DiscoveryStateCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiscoveryState&&const DeepCollectionEquality().equals(other.candidates, _candidates)&&(identical(other.searching, searching) || other.searching == searching)&&(identical(other.others, others) || other.others == others)&&(identical(other.limitReached, limitReached) || other.limitReached == limitReached)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiscoveryState&&const DeepCollectionEquality().equals(other.candidates, _candidates)&&(identical(other.searching, searching) || other.searching == searching)&&(identical(other.askPermission, askPermission) || other.askPermission == askPermission)&&(identical(other.others, others) || other.others == others)&&(identical(other.limitReached, limitReached) || other.limitReached == limitReached)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_candidates),searching,others,limitReached,failure);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_candidates),searching,askPermission,others,limitReached,failure);
 }
 
 @override
 String toString() {
-    return 'DiscoveryState(candidates: $candidates, searching: $searching, others: $others, limitReached: $limitReached, failure: $failure)';
+    return 'DiscoveryState(candidates: $candidates, searching: $searching, askPermission: $askPermission, others: $others, limitReached: $limitReached, failure: $failure)';
 }
 
 
@@ -536,7 +538,7 @@ abstract mixin class _$DiscoveryStateCopyWith<$Res> implements $DiscoveryStateCo
   factory _$DiscoveryStateCopyWith(_DiscoveryState value, $Res Function(_DiscoveryState) _then) = __$DiscoveryStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<Candidate> candidates, bool searching, int others, bool limitReached, DeviceFailure? failure
+ List<Candidate> candidates, bool searching, bool askPermission, int others, bool limitReached, DeviceFailure? failure
 });
 
 
@@ -553,10 +555,11 @@ class __$DiscoveryStateCopyWithImpl<$Res>
 
 /// Create a copy of DiscoveryState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? candidates = null,Object? searching = null,Object? others = null,Object? limitReached = null,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? candidates = null,Object? searching = null,Object? askPermission = null,Object? others = null,Object? limitReached = null,Object? failure = freezed,}) {
   return _then(_DiscoveryState(
 candidates: null == candidates ? _self._candidates : candidates // ignore: cast_nullable_to_non_nullable
 as List<Candidate>,searching: null == searching ? _self.searching : searching // ignore: cast_nullable_to_non_nullable
+as bool,askPermission: null == askPermission ? _self.askPermission : askPermission // ignore: cast_nullable_to_non_nullable
 as bool,others: null == others ? _self.others : others // ignore: cast_nullable_to_non_nullable
 as int,limitReached: null == limitReached ? _self.limitReached : limitReached // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable

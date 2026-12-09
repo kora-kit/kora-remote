@@ -55,3 +55,44 @@ final class DevicesRepositoryProvider
 }
 
 String _$devicesRepositoryHash() => r'7cdc9686da359740d31c1d1a440310725e81cd55';
+
+@ProviderFor(localNetwork)
+final localNetworkProvider = LocalNetworkProvider._();
+
+final class LocalNetworkProvider
+    extends $FunctionalProvider<LocalNetwork, LocalNetwork, LocalNetwork>
+    with $Provider<LocalNetwork> {
+  LocalNetworkProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'localNetworkProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$localNetworkHash();
+
+  @$internal
+  @override
+  $ProviderElement<LocalNetwork> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LocalNetwork create(Ref ref) {
+    return localNetwork(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LocalNetwork value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LocalNetwork>(value),
+    );
+  }
+}
+
+String _$localNetworkHash() => r'c4d9133a01336d2efc4c1ec813b689b1f54ed4f8';

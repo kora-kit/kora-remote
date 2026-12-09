@@ -957,6 +957,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For a device with an infrared remote, from a code file'**
   String get devicesAddInfraredHint;
+
+  /// No description provided for @discoveryPermissionWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'To find TVs, Brick Remote needs to look for devices on this Wi-Fi network. It only talks to devices at home, never to the internet. Android will ask you to allow this.'**
+  String get discoveryPermissionWhy;
+
+  /// No description provided for @discoveryPermissionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get discoveryPermissionContinue;
+
+  /// No description provided for @discoveryOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get discoveryOpenSettings;
 }
 
 class _AppLocalizationsDelegate

@@ -41,6 +41,7 @@ abstract class DiscoveryState with _$DiscoveryState {
   const factory({
     @Default(<Candidate>[]) List<Candidate> candidates,
     @Default(true) bool searching,
+    @Default(false) bool askPermission,
     @Default(0) int others,
     @Default(false) bool limitReached,
     DeviceFailure? failure,

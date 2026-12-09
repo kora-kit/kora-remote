@@ -13,9 +13,12 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity() {
     private val transmitter = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    private val localNetwork = LocalNetwork(this)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.brick.remote/network")
+            .setMethodCallHandler(localNetwork)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.brick.remote/infrared")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -58,7 +61,14 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (!localNetwork.onPermissionResult(requestCode, grantResults)) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
+    }
+
     override fun onDestroy() {
+        localNetwork.endSearch()
         transmitter.shutdown()
         super.onDestroy()
     }

@@ -212,5 +212,8 @@
   },
   "devicesAddMenu": "Add device",
   "devicesAddAddressHint": "For a TV on this Wi-Fi network, by its IP address or name",
-  "devicesAddInfraredHint": "For a device with an infrared remote, from a code file"
+  "devicesAddInfraredHint": "For a device with an infrared remote, from a code file",
+  "discoveryPermissionWhy": "To find TVs, Brick Remote needs to look for devices on this Wi-Fi network. It only talks to devices at home, never to the internet. Android will ask you to allow this.",
+  "discoveryPermissionContinue": "Continue",
+  "discoveryOpenSettings": "Open settings"
 }

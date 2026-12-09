@@ -1,6 +1,9 @@
 import 'package:brick_remote/features/devices/data/memory_devices_repository.dart';
+import 'package:brick_remote/features/devices/data/memory_local_network.dart';
+import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/discovery.dart';
+import 'package:brick_remote/features/devices/domain/local_network.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
@@ -12,8 +15,12 @@ const _bedroom = Candidate(
   saved: false,
 );
 
-Future<void> _openSearch(WidgetTester tester, MemoryDevicesRepository r) async {
-  await pumpApp(tester, r);
+Future<void> _openSearch(
+  WidgetTester tester,
+  MemoryDevicesRepository r, {
+  MemoryLocalNetwork? network,
+}) async {
+  await pumpApp(tester, r, network: network);
   await tester.tap(find.text(l10n.devicesFind));
   await tester.pumpAndSettle();
 }
@@ -73,5 +80,69 @@ void main() {
     expect(find.text(l10n.failureLocalNetworkDenied), findsOneWidget);
     expect(find.text(l10n.discoveryNoneTitle), findsNothing);
     expect(find.text(l10n.discoveryManual), findsOneWidget);
+  });
+
+  testWidgets('a search holds the multicast lock only while it runs', (
+    tester,
+  ) async {
+    final network = MemoryLocalNetwork();
+    await _openSearch(tester, MemoryDevicesRepository(), network: network);
+    expect(network.events, ['begin', 'end']);
+  });
+
+  testWidgets('the app explains before Android asks for local network access', (
+    tester,
+  ) async {
+    final repository = MemoryDevicesRepository()
+      ..discoveryEvents = const [
+        CandidateFound(_bedroom),
+        DiscoveryFinished(others: 0, limitReached: false),
+      ];
+    final network = MemoryLocalNetwork(
+      current: NetworkAccess.ask,
+      answer: NetworkAccess.granted,
+    );
+    await _openSearch(tester, repository, network: network);
+    expect(find.text(l10n.discoveryPermissionWhy), findsOneWidget);
+    expect(find.text(l10n.discoveryNoneTitle), findsNothing);
+    expect(network.events, isEmpty);
+    await tester.tap(find.text(l10n.discoveryPermissionContinue));
+    await tester.pumpAndSettle();
+    expect(network.events.first, 'request');
+    expect(find.text('Bedroom TV'), findsOneWidget);
+  });
+
+  testWidgets('refusing local network access offers settings and manual add', (
+    tester,
+  ) async {
+    final network = MemoryLocalNetwork(
+      current: NetworkAccess.ask,
+      answer: NetworkAccess.denied,
+    );
+    await _openSearch(tester, MemoryDevicesRepository(), network: network);
+    await tester.tap(find.text(l10n.discoveryPermissionContinue));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.failureLocalNetworkDenied), findsOneWidget);
+    await tester.tap(find.text(l10n.discoveryOpenSettings));
+    expect(network.events, ['request', 'settings']);
+    expect(find.text(l10n.discoveryManual), findsOneWidget);
+  });
+
+  testWidgets('a TV blocked by a denied permission is not shown as off', (
+    tester,
+  ) async {
+    final repository = MemoryDevicesRepository()
+      ..devices.add(lounge)
+      ..paired.add('lounge')
+      ..connection = const ConnectionUnreachable();
+    await pumpApp(
+      tester,
+      repository,
+      network: MemoryLocalNetwork(current: NetworkAccess.denied),
+    );
+    await tester.tap(find.text('Lounge'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.failureLocalNetworkDenied), findsOneWidget);
+    expect(find.text(l10n.remoteUnreachableTitle), findsNothing);
   });
 }
