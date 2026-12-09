@@ -561,6 +561,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Captions'**
   String get keyCaptions;
+
+  /// No description provided for @failureNoTextField.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no text box open on the TV.'**
+  String get failureNoTextField;
+
+  /// No description provided for @failureInvalidText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 1,000 characters.'**
+  String get failureInvalidText;
+
+  /// No description provided for @failureLaunchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV couldn\'t open that app.'**
+  String get failureLaunchFailed;
+
+  /// No description provided for @failureNotListed.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s no longer on the TV\'s list. Open the list again.'**
+  String get failureNotListed;
+
+  /// No description provided for @failureNotHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'That button was already released.'**
+  String get failureNotHeld;
+
+  /// No description provided for @remoteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get remoteText;
+
+  /// No description provided for @remoteApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get remoteApps;
+
+  /// No description provided for @remoteInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs'**
+  String get remoteInputs;
+
+  /// No description provided for @textSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type on the TV'**
+  String get textSheetTitle;
+
+  /// No description provided for @textSheetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get textSheetLabel;
+
+  /// No description provided for @textSheetNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Text is sent to the TV without encryption. Don\'t type passwords that matter.'**
+  String get textSheetNotice;
+
+  /// No description provided for @textSheetSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get textSheetSend;
+
+  /// No description provided for @appsSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps on the TV'**
+  String get appsSheetTitle;
+
+  /// No description provided for @inputsSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs'**
+  String get inputsSheetTitle;
+
+  /// No description provided for @listedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV didn\'t list anything.'**
+  String get listedEmpty;
+
+  /// No description provided for @appRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'The TV is opening the app.'**
+  String get appRequested;
 }
 
 class _AppLocalizationsDelegate

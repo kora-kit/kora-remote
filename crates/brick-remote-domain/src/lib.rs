@@ -1,7 +1,9 @@
 mod address;
 pub mod api;
+mod content;
 mod control;
 mod devices;
+mod hold;
 #[allow(
     unsafe_code,
     clippy::unwrap_used,

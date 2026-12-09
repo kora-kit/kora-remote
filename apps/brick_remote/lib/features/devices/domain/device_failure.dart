@@ -16,6 +16,11 @@ enum DeviceFailureKind {
   asleep,
   timeout,
   rejected,
+  noTextField,
+  invalidText,
+  launchFailed,
+  notListed,
+  notHeld,
 }
 
 sealed class DeviceFailure {

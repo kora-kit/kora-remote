@@ -129,10 +129,10 @@ return unreachable(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<String> keys)?  ready,TResult Function()?  needsPairing,TResult Function()?  controlDisabled,TResult Function()?  asleep,TResult Function()?  unreachable,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult Function()?  needsPairing,TResult Function()?  controlDisabled,TResult Function()?  asleep,TResult Function()?  unreachable,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready() when ready != null:
-return ready(_that.keys);case RemoteConnection_NeedsPairing() when needsPairing != null:
+return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing() when needsPairing != null:
 return needsPairing();case RemoteConnection_ControlDisabled() when controlDisabled != null:
 return controlDisabled();case RemoteConnection_Asleep() when asleep != null:
 return asleep();case RemoteConnection_Unreachable() when unreachable != null:
@@ -154,10 +154,10 @@ return unreachable();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<String> keys)  ready,required TResult Function()  needsPairing,required TResult Function()  controlDisabled,required TResult Function()  asleep,required TResult Function()  unreachable,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<String> keys,  bool text,  bool apps,  bool inputs)  ready,required TResult Function()  needsPairing,required TResult Function()  controlDisabled,required TResult Function()  asleep,required TResult Function()  unreachable,}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready():
-return ready(_that.keys);case RemoteConnection_NeedsPairing():
+return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing():
 return needsPairing();case RemoteConnection_ControlDisabled():
 return controlDisabled();case RemoteConnection_Asleep():
 return asleep();case RemoteConnection_Unreachable():
@@ -175,10 +175,10 @@ return unreachable();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<String> keys)?  ready,TResult? Function()?  needsPairing,TResult? Function()?  controlDisabled,TResult? Function()?  asleep,TResult? Function()?  unreachable,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<String> keys,  bool text,  bool apps,  bool inputs)?  ready,TResult? Function()?  needsPairing,TResult? Function()?  controlDisabled,TResult? Function()?  asleep,TResult? Function()?  unreachable,}) {final _that = this;
 switch (_that) {
 case RemoteConnection_Ready() when ready != null:
-return ready(_that.keys);case RemoteConnection_NeedsPairing() when needsPairing != null:
+return ready(_that.keys,_that.text,_that.apps,_that.inputs);case RemoteConnection_NeedsPairing() when needsPairing != null:
 return needsPairing();case RemoteConnection_ControlDisabled() when controlDisabled != null:
 return controlDisabled();case RemoteConnection_Asleep() when asleep != null:
 return asleep();case RemoteConnection_Unreachable() when unreachable != null:
@@ -194,7 +194,7 @@ return unreachable();case _:
 
 
 class RemoteConnection_Ready extends RemoteConnection {
-  const RemoteConnection_Ready({required  List<String> keys}): _keys = keys,super._();
+  const RemoteConnection_Ready({required  List<String> keys, required this.text, required this.apps, required this.inputs}): _keys = keys,super._();
   
 
  final  List<String> _keys;
@@ -204,6 +204,9 @@ class RemoteConnection_Ready extends RemoteConnection {
   return EqualUnmodifiableListView(_keys);
 }
 
+ final  bool text;
+ final  bool apps;
+ final  bool inputs;
 
 /// Create a copy of RemoteConnection
 /// with the given fields replaced by the non-null parameter values.
@@ -215,18 +218,18 @@ $RemoteConnection_ReadyCopyWith<RemoteConnection_Ready> get copyWith => _$Remote
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Ready&&const DeepCollectionEquality().equals(other.keys, _keys));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConnection_Ready&&const DeepCollectionEquality().equals(other.keys, _keys)&&(identical(other.text, text) || other.text == text)&&(identical(other.apps, apps) || other.apps == apps)&&(identical(other.inputs, inputs) || other.inputs == inputs));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_keys));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_keys),text,apps,inputs);
 }
 
 @override
 String toString() {
-    return 'RemoteConnection.ready(keys: $keys)';
+    return 'RemoteConnection.ready(keys: $keys, text: $text, apps: $apps, inputs: $inputs)';
 }
 
 
@@ -237,7 +240,7 @@ abstract mixin class $RemoteConnection_ReadyCopyWith<$Res> implements $RemoteCon
   factory $RemoteConnection_ReadyCopyWith(RemoteConnection_Ready value, $Res Function(RemoteConnection_Ready) _then) = _$RemoteConnection_ReadyCopyWithImpl;
 @useResult
 $Res call({
- List<String> keys
+ List<String> keys, bool text, bool apps, bool inputs
 });
 
 
@@ -254,10 +257,13 @@ class _$RemoteConnection_ReadyCopyWithImpl<$Res>
 
 /// Create a copy of RemoteConnection
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? keys = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? keys = null,Object? text = null,Object? apps = null,Object? inputs = null,}) {
   return _then(RemoteConnection_Ready(
 keys: null == keys ? _self._keys : keys // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as bool,apps: null == apps ? _self.apps : apps // ignore: cast_nullable_to_non_nullable
+as bool,inputs: null == inputs ? _self.inputs : inputs // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

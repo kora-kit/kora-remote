@@ -260,4 +260,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyCaptions => 'Captions';
+
+  @override
+  String get failureNoTextField => 'There\'s no text box open on the TV.';
+
+  @override
+  String get failureInvalidText => 'Enter 1 to 1,000 characters.';
+
+  @override
+  String get failureLaunchFailed => 'The TV couldn\'t open that app.';
+
+  @override
+  String get failureNotListed =>
+      'That\'s no longer on the TV\'s list. Open the list again.';
+
+  @override
+  String get failureNotHeld => 'That button was already released.';
+
+  @override
+  String get remoteText => 'Type';
+
+  @override
+  String get remoteApps => 'Apps';
+
+  @override
+  String get remoteInputs => 'Inputs';
+
+  @override
+  String get textSheetTitle => 'Type on the TV';
+
+  @override
+  String get textSheetLabel => 'Text';
+
+  @override
+  String get textSheetNotice =>
+      'Text is sent to the TV without encryption. Don\'t type passwords that matter.';
+
+  @override
+  String get textSheetSend => 'Send';
+
+  @override
+  String get appsSheetTitle => 'Apps on the TV';
+
+  @override
+  String get inputsSheetTitle => 'Inputs';
+
+  @override
+  String get listedEmpty => 'The TV didn\'t list anything.';
+
+  @override
+  String get appRequested => 'The TV is opening the app.';
 }

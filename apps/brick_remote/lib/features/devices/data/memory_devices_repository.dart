@@ -2,6 +2,7 @@ import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/devices_repository.dart';
+import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
 
@@ -16,6 +17,15 @@ class MemoryDevicesRepository implements DevicesRepository {
   final List<SavedDevice> devices = [];
   final Set<String> paired = {};
   final List<(String, RemoteKey)> pressed = [];
+  final List<String> events = [];
+  final List<String> texts = [];
+  List<ListedItem> apps = const [
+    ListedItem(name: 'Video', reference: 'app:video'),
+  ];
+  List<ListedItem> inputs = const [
+    ListedItem(name: 'Console', reference: 'input:1'),
+  ];
+  LaunchOutcome launchOutcome = LaunchOutcome.launched;
   DeviceFailure? failure;
   DeviceConnection? connection;
   int _next = 0;
@@ -52,7 +62,7 @@ class MemoryDevicesRepository implements DevicesRepository {
     () =>
         connection ??
         (paired.contains(id)
-            ? ConnectionReady(keys)
+            ? ConnectionReady(keys, text: true, apps: true, inputs: true)
             : const ConnectionNeedsPairing()),
   );
 
@@ -71,6 +81,45 @@ class MemoryDevicesRepository implements DevicesRepository {
   @override
   Future<Result<void, DeviceFailure>> press(String id, RemoteKey key) async =>
       _or(() => pressed.add((id, key)));
+
+  @override
+  Future<Result<void, DeviceFailure>> hold(String id, RemoteKey key) async =>
+      _or(() => events.add('hold ${key.id}'));
+
+  @override
+  Future<Result<void, DeviceFailure>> release(String id, RemoteKey key) async =>
+      _or(() => events.add('release ${key.id}'));
+
+  @override
+  Future<Result<void, DeviceFailure>> close(String id) async =>
+      _or(() => events.add('close'));
+
+  @override
+  Future<Result<void, DeviceFailure>> sendText(String id, String text) async =>
+      _or(() => texts.add(text));
+
+  @override
+  Future<Result<List<ListedItem>, DeviceFailure>> listApps(String id) async =>
+      _or(() => apps);
+
+  @override
+  Future<Result<LaunchOutcome, DeviceFailure>> launchApp(
+    String id,
+    String reference,
+  ) async => _or(() {
+    events.add('launch $reference');
+    return launchOutcome;
+  });
+
+  @override
+  Future<Result<List<ListedItem>, DeviceFailure>> listInputs(String id) async =>
+      _or(() => inputs);
+
+  @override
+  Future<Result<void, DeviceFailure>> chooseInput(
+    String id,
+    String reference,
+  ) async => _or(() => events.add('input $reference'));
 
   Result<T, DeviceFailure> _or<T>(T Function() work) {
     final failure = this.failure;

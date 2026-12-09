@@ -31,6 +31,13 @@ pub struct SonyDisplayConfig {
     pub ircc: IrccPublication,
     pub buttons: Vec<(String, String)>,
     pub methods: Vec<(String, String)>,
+    pub keyboard_active: bool,
+    pub apps: Vec<(String, String)>,
+    pub inputs: Vec<(String, String, String)>,
+    pub launch_error: Option<i64>,
+    pub text_received: Vec<String>,
+    pub launched: Vec<String>,
+    pub chosen_input: Option<String>,
 }
 
 impl Default for SonyDisplayConfig {
@@ -53,6 +60,11 @@ impl Default for SonyDisplayConfig {
             ("audio", "setAudioVolume"),
             ("audio", "getVolumeInformation"),
             ("audio", "setAudioMute"),
+            ("appControl", "setTextForm"),
+            ("appControl", "getApplicationList"),
+            ("appControl", "setActiveApp"),
+            ("avContent", "getCurrentExternalInputsStatus"),
+            ("avContent", "setPlayContent"),
         ];
         Self {
             model: "SIM-DISPLAY-1".into(),
@@ -64,6 +76,19 @@ impl Default for SonyDisplayConfig {
             ircc: IrccPublication::Argument("CodeArgument".into()),
             buttons: buttons.iter().map(|(n, v)| ((*n).into(), (*v).into())).collect(),
             methods: methods.iter().map(|(s, m)| ((*s).into(), (*m).into())).collect(),
+            keyboard_active: true,
+            apps: vec![
+                ("Sim Video".into(), "localapp://sim?auid=video".into()),
+                ("Sim Music".into(), "localapp://sim?auid=music".into()),
+            ],
+            inputs: vec![
+                ("Console".into(), "HDMI 1".into(), "extInput:hdmi?port=1".into()),
+                (String::new(), "HDMI 2".into(), "extInput:hdmi?port=2".into()),
+            ],
+            launch_error: None,
+            text_received: Vec::new(),
+            launched: Vec::new(),
+            chosen_input: None,
         }
     }
 }
@@ -244,7 +269,14 @@ fn rpc(request: &Incoming, service: &str, config: &mut SonyDisplayConfig) -> (u1
     }
     let needs_auth = matches!(
         method.as_str(),
-        "getSystemInformation" | "setPowerStatus" | "setAudioVolume" | "setAudioMute"
+        "getSystemInformation"
+            | "setPowerStatus"
+            | "setAudioVolume"
+            | "setAudioMute"
+            | "setTextForm"
+            | "getApplicationList"
+            | "setActiveApp"
+            | "setPlayContent"
     );
     if needs_auth && let Err(status) = authorized(request, config) {
         return reply(json!({ "error": [status, "denied"], "id": id }));
@@ -275,6 +307,48 @@ fn rpc(request: &Incoming, service: &str, config: &mut SonyDisplayConfig) -> (u1
         "setAudioMute" => {
             config.muted = params.get("status").and_then(Value::as_bool).unwrap_or(config.muted);
             json!([0])
+        }
+        "setTextForm" => {
+            if !config.keyboard_active {
+                return reply(json!({ "error": [7, "Software keyboard is not active."], "id": id }));
+            }
+            config.text_received.push(
+                call.get("params")
+                    .and_then(|p| p.get(0))
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+            );
+            json!([0])
+        }
+        "getApplicationList" => {
+            let apps: Vec<Value> = config
+                .apps
+                .iter()
+                .map(|(title, uri)| json!({ "title": title, "uri": uri, "icon": "" }))
+                .collect();
+            json!([apps])
+        }
+        "setActiveApp" => {
+            if let Some(code) = config.launch_error {
+                return reply(json!({ "error": [code, "launch"], "id": id }));
+            }
+            config
+                .launched
+                .push(params.get("uri").and_then(Value::as_str).unwrap_or_default().to_owned());
+            json!([])
+        }
+        "getCurrentExternalInputsStatus" => {
+            let inputs: Vec<Value> = config
+                .inputs
+                .iter()
+                .map(|(label, title, uri)| json!({ "label": label, "title": title, "uri": uri, "connection": true, "icon": "meta:hdmi" }))
+                .collect();
+            json!([inputs])
+        }
+        "setPlayContent" => {
+            config.chosen_input = params.get("uri").and_then(Value::as_str).map(str::to_owned);
+            json!([])
         }
         _ => json!([0]),
     };

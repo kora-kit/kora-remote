@@ -39,9 +39,9 @@ class RemoteScreen extends ConsumerWidget {
       body: BrickAsyncView<DeviceConnection>(
         state: loadState(connection),
         data: (_, connection) => switch (connection) {
-          ConnectionReady(:final keys) => RemoteKeypad(
+          final ConnectionReady ready => RemoteKeypad(
             deviceId: deviceId,
-            keys: keys,
+            connection: ready,
           ),
           ConnectionNeedsPairing() => PairingForm(deviceId: deviceId),
           ConnectionControlDisabled() => _Unavailable(

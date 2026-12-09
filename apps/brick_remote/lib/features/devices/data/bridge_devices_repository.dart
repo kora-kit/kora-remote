@@ -2,6 +2,7 @@ import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/devices_repository.dart';
+import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/src/rust/api/engine.dart' as rust;
@@ -41,9 +42,18 @@ class BridgeDevicesRepository implements DevicesRepository {
   @override
   Future<Result<DeviceConnection, DeviceFailure>> open(String id) => _run(
     (engine) async => switch (await engine.openConnection(deviceId: id)) {
-      rust.RemoteConnection_Ready(:final keys) => ConnectionReady({
-        for (final id in keys) ?RemoteKey.fromId(id),
-      }),
+      rust.RemoteConnection_Ready(
+        :final keys,
+        :final text,
+        :final apps,
+        :final inputs,
+      ) =>
+        ConnectionReady(
+          {for (final id in keys) ?RemoteKey.fromId(id)},
+          text: text,
+          apps: apps,
+          inputs: inputs,
+        ),
       rust.RemoteConnection_NeedsPairing() => const ConnectionNeedsPairing(),
       rust.RemoteConnection_ControlDisabled() =>
         const ConnectionControlDisabled(),
@@ -63,6 +73,53 @@ class BridgeDevicesRepository implements DevicesRepository {
   @override
   Future<Result<void, DeviceFailure>> press(String id, RemoteKey key) =>
       _run((engine) => engine.pressKey(deviceId: id, key: key.id));
+
+  @override
+  Future<Result<void, DeviceFailure>> hold(String id, RemoteKey key) =>
+      _run((engine) => engine.holdKey(deviceId: id, key: key.id));
+
+  @override
+  Future<Result<void, DeviceFailure>> release(String id, RemoteKey key) =>
+      _run((engine) => engine.releaseKey(deviceId: id, key: key.id));
+
+  @override
+  Future<Result<void, DeviceFailure>> close(String id) =>
+      _run((engine) => engine.closeConnection(deviceId: id));
+
+  @override
+  Future<Result<void, DeviceFailure>> sendText(String id, String text) =>
+      _run((engine) => engine.sendText(deviceId: id, text: text));
+
+  @override
+  Future<Result<List<ListedItem>, DeviceFailure>> listApps(String id) =>
+      _run((engine) async => _items(await engine.listApps(deviceId: id)));
+
+  @override
+  Future<Result<LaunchOutcome, DeviceFailure>> launchApp(
+    String id,
+    String reference,
+  ) => _run(
+    (engine) async =>
+        switch (await engine.launchApp(deviceId: id, reference: reference)) {
+          rust.RemoteLaunch.launched => LaunchOutcome.launched,
+          rust.RemoteLaunch.requested => LaunchOutcome.requested,
+        },
+  );
+
+  @override
+  Future<Result<List<ListedItem>, DeviceFailure>> listInputs(String id) =>
+      _run((engine) async => _items(await engine.listInputs(deviceId: id)));
+
+  @override
+  Future<Result<void, DeviceFailure>> chooseInput(
+    String id,
+    String reference,
+  ) => _run((engine) => engine.chooseInput(deviceId: id, reference: reference));
+
+  static List<ListedItem> _items(List<rust.RemoteListed> listed) => [
+    for (final entry in listed)
+      ListedItem(name: entry.name, reference: entry.reference),
+  ];
 
   Future<Result<T, DeviceFailure>> _run<T>(
     Future<T> Function(rust.RemoteEngine engine) work,
@@ -101,6 +158,11 @@ DeviceFailure toDeviceFailure(String code) {
     'remote.asleep' => DeviceFailureKind.asleep,
     'remote.timeout' => DeviceFailureKind.timeout,
     'remote.rejected' => DeviceFailureKind.rejected,
+    'remote.no_text_field' => DeviceFailureKind.noTextField,
+    'remote.invalid_text' => DeviceFailureKind.invalidText,
+    'remote.launch_failed' => DeviceFailureKind.launchFailed,
+    'remote.not_listed' => DeviceFailureKind.notListed,
+    'remote.not_held' => DeviceFailureKind.notHeld,
     _ => null,
   };
   return kind == null ? DeviceUnexpected(code) : DeviceKnownFailure(kind);

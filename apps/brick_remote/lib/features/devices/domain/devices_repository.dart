@@ -1,6 +1,7 @@
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
+import 'package:brick_remote/features/devices/domain/listed_item.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
 
@@ -21,4 +22,23 @@ abstract interface class DevicesRepository {
   Future<Result<void, DeviceFailure>> forget(String id);
 
   Future<Result<void, DeviceFailure>> press(String id, RemoteKey key);
+
+  Future<Result<void, DeviceFailure>> hold(String id, RemoteKey key);
+
+  Future<Result<void, DeviceFailure>> release(String id, RemoteKey key);
+
+  Future<Result<void, DeviceFailure>> close(String id);
+
+  Future<Result<void, DeviceFailure>> sendText(String id, String text);
+
+  Future<Result<List<ListedItem>, DeviceFailure>> listApps(String id);
+
+  Future<Result<LaunchOutcome, DeviceFailure>> launchApp(
+    String id,
+    String reference,
+  );
+
+  Future<Result<List<ListedItem>, DeviceFailure>> listInputs(String id);
+
+  Future<Result<void, DeviceFailure>> chooseInput(String id, String reference);
 }

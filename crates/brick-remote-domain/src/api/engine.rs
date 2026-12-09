@@ -3,11 +3,13 @@ use std::path::Path;
 use brick_engine::{CommandBus, CommandError, Engine, EngineError, GetEngineInfo, SharedStore, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::content::{self, ChooseInput, Launch, LaunchApp, ListApps, ListInputs, SendText};
 use crate::control::{
     self, BeginPairing, Challenge, CompletePairing, Connection, ForgetPairing, IdentifyDevice, LastUsedDevice,
     OpenConnection, PressKey,
 };
 use crate::devices::{self, AddNetworkDevice, Device, ListDevices, RemoveDevice, RenameDevice, Transport};
+use crate::hold::{self, CloseConnection, HoldKey, ReleaseKey};
 use crate::rejection::Rejection;
 use crate::schema::REMOTE_SCHEMA;
 pub use crate::sony::SonyPorts;
@@ -82,7 +84,12 @@ pub enum RemoteChallenge {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RemoteConnection {
-    Ready { keys: Vec<String> },
+    Ready {
+        keys: Vec<String>,
+        text: bool,
+        apps: bool,
+        inputs: bool,
+    },
     NeedsPairing,
     ControlDisabled,
     Asleep,
@@ -92,8 +99,11 @@ pub enum RemoteConnection {
 impl From<Connection> for RemoteConnection {
     fn from(connection: Connection) -> Self {
         match connection {
-            Connection::Ready { keys } => Self::Ready {
+            Connection::Ready { keys, extras } => Self::Ready {
                 keys: keys.into_iter().map(|key| key.id().to_owned()).collect(),
+                text: extras.text,
+                apps: extras.apps,
+                inputs: extras.inputs,
             },
             Connection::NeedsPairing => Self::NeedsPairing,
             Connection::ControlDisabled => Self::ControlDisabled,
@@ -101,6 +111,28 @@ impl From<Connection> for RemoteConnection {
             Connection::Unreachable => Self::Unreachable,
         }
     }
+}
+
+#[derive(Debug, Clone)]
+pub struct RemoteListed {
+    pub name: String,
+    pub reference: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemoteLaunch {
+    Launched,
+    Requested,
+}
+
+fn listed(entries: Vec<brick_remote_codec::sony::Listed>) -> Vec<RemoteListed> {
+    entries
+        .into_iter()
+        .map(|entry| RemoteListed {
+            name: entry.name,
+            reference: entry.uri,
+        })
+        .collect()
 }
 
 #[frb(opaque)]
@@ -111,7 +143,9 @@ pub struct RemoteEngine {
 fn registrar(ports: SonyPorts) -> impl FnOnce(&mut CommandBus, &SharedStore) -> Result<(), CommandError> + 'static {
     move |bus, store| {
         devices::register(bus, store)?;
-        control::register(bus, store, ports)
+        control::register(bus, store, ports)?;
+        hold::register(bus, store, ports)?;
+        content::register(bus, store, ports)
     }
 }
 
@@ -209,6 +243,41 @@ impl RemoteEngine {
 
     pub fn press_key(&self, device_id: String, key: String) -> Result<(), RemoteFailure> {
         Ok(self.engine.dispatch(PressKey { device_id, key })?)
+    }
+
+    pub fn hold_key(&self, device_id: String, key: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(HoldKey { device_id, key })?)
+    }
+
+    pub fn release_key(&self, device_id: String, key: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(ReleaseKey { device_id, key })?)
+    }
+
+    pub fn close_connection(&self, device_id: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(CloseConnection { device_id })?)
+    }
+
+    pub fn send_text(&self, device_id: String, text: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(SendText { device_id, text })?)
+    }
+
+    pub fn list_apps(&self, device_id: String) -> Result<Vec<RemoteListed>, RemoteFailure> {
+        Ok(listed(self.engine.dispatch(ListApps { device_id })?))
+    }
+
+    pub fn launch_app(&self, device_id: String, reference: String) -> Result<RemoteLaunch, RemoteFailure> {
+        Ok(match self.engine.dispatch(LaunchApp { device_id, reference })? {
+            Launch::Launched => RemoteLaunch::Launched,
+            Launch::Requested => RemoteLaunch::Requested,
+        })
+    }
+
+    pub fn list_inputs(&self, device_id: String) -> Result<Vec<RemoteListed>, RemoteFailure> {
+        Ok(listed(self.engine.dispatch(ListInputs { device_id })?))
+    }
+
+    pub fn choose_input(&self, device_id: String, reference: String) -> Result<(), RemoteFailure> {
+        Ok(self.engine.dispatch(ChooseInput { device_id, reference })?)
     }
 
     pub fn last_used_device(&self) -> Result<Option<String>, RemoteFailure> {

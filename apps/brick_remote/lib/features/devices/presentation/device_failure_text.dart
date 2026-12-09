@@ -26,5 +26,10 @@ extension DeviceFailureText on AppLocalizations {
     DeviceFailureKind.asleep => failureAsleep,
     DeviceFailureKind.timeout => failureTimeout,
     DeviceFailureKind.rejected => failureRejected,
+    DeviceFailureKind.noTextField => failureNoTextField,
+    DeviceFailureKind.invalidText => failureInvalidText,
+    DeviceFailureKind.launchFailed => failureLaunchFailed,
+    DeviceFailureKind.notListed => failureNotListed,
+    DeviceFailureKind.notHeld => failureNotHeld,
   };
 }

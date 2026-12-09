@@ -98,5 +98,21 @@
   "keyGreen": "Green",
   "keyYellow": "Yellow",
   "keyBlue": "Blue",
-  "keyCaptions": "Captions"
+  "keyCaptions": "Captions",
+  "failureNoTextField": "There's no text box open on the TV.",
+  "failureInvalidText": "Enter 1 to 1,000 characters.",
+  "failureLaunchFailed": "The TV couldn't open that app.",
+  "failureNotListed": "That's no longer on the TV's list. Open the list again.",
+  "failureNotHeld": "That button was already released.",
+  "remoteText": "Type",
+  "remoteApps": "Apps",
+  "remoteInputs": "Inputs",
+  "textSheetTitle": "Type on the TV",
+  "textSheetLabel": "Text",
+  "textSheetNotice": "Text is sent to the TV without encryption. Don't type passwords that matter.",
+  "textSheetSend": "Send",
+  "appsSheetTitle": "Apps on the TV",
+  "inputsSheetTitle": "Inputs",
+  "listedEmpty": "The TV didn't list anything.",
+  "appRequested": "The TV is opening the app."
 }

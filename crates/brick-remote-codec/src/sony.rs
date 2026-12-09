@@ -90,6 +90,26 @@ impl Rpc {
         Self::new("audio", "setAudioMute", json!([{ "status": on }]), true)
     }
 
+    pub fn set_text_form(text: &str) -> Self {
+        Self::new("appControl", "setTextForm", json!([text]), true)
+    }
+
+    pub fn application_list() -> Self {
+        Self::new("appControl", "getApplicationList", json!([]), true)
+    }
+
+    pub fn set_active_app(uri: &str) -> Self {
+        Self::new("appControl", "setActiveApp", json!([{ "uri": uri }]), true)
+    }
+
+    pub fn external_inputs() -> Self {
+        Self::new("avContent", "getCurrentExternalInputsStatus", json!([]), false)
+    }
+
+    pub fn set_play_content(uri: &str) -> Self {
+        Self::new("avContent", "setPlayContent", json!([{ "uri": uri }]), true)
+    }
+
     pub fn requirement(&self) -> (&'static str, &'static str) {
         (self.service, self.method)
     }
@@ -133,6 +153,8 @@ pub enum Failure {
     Unsupported,
     Busy,
     NoTextField,
+    LaunchFailed,
+    LaunchRequested,
     Asleep,
     Timeout,
     Rejected,
@@ -174,6 +196,8 @@ pub fn error_failure(code: i64, stage: Stage, call: Call) -> Failure {
         403 => Failure::ControlDisabled,
         12 | 14 | 15 | 40800 => Failure::Unsupported,
         40003 | 41400 => Failure::Busy,
+        41401 => Failure::LaunchFailed,
+        41402 => Failure::LaunchRequested,
         7 => match call {
             Call::Text => Failure::NoTextField,
             Call::Power => Failure::Asleep,
@@ -236,6 +260,47 @@ pub fn supported_methods(result: &[Value]) -> Vec<(String, String)> {
         }
     }
     methods
+}
+
+pub const MAX_LISTED: usize = 256;
+pub const MAX_LISTED_TEXT_CHARS: usize = 512;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Listed {
+    pub name: String,
+    pub uri: String,
+}
+
+fn bounded(value: Option<&Value>) -> Option<String> {
+    let text = value?.as_str()?.trim();
+    (!text.is_empty() && text.chars().count() <= MAX_LISTED_TEXT_CHARS && !text.chars().any(char::is_control))
+        .then(|| text.to_owned())
+}
+
+fn listed(result: &[Value], name_of: impl Fn(&Value) -> Option<String>) -> Vec<Listed> {
+    let Some(entries) = result.first().and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    entries
+        .iter()
+        .take(MAX_LISTED)
+        .filter_map(|entry| {
+            Some(Listed {
+                name: name_of(entry)?,
+                uri: bounded(entry.get("uri"))?,
+            })
+        })
+        .collect()
+}
+
+pub fn applications(result: &[Value]) -> Vec<Listed> {
+    listed(result, |entry| bounded(entry.get("title")))
+}
+
+pub fn inputs(result: &[Value]) -> Vec<Listed> {
+    listed(result, |entry| {
+        bounded(entry.get("label")).or_else(|| bounded(entry.get("title")))
+    })
 }
 
 pub fn button_codes(result: &[Value]) -> BTreeMap<String, String> {

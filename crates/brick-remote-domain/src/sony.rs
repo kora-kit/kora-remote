@@ -22,6 +22,8 @@ pub struct SonyPorts {
     pub http: u16,
     pub search: u16,
     pub search_wait: Duration,
+    pub hold_interval: Duration,
+    pub hold_cap: Duration,
 }
 
 impl Default for SonyPorts {
@@ -30,6 +32,8 @@ impl Default for SonyPorts {
             http: 80,
             search: 1900,
             search_wait: Duration::from_millis(1500),
+            hold_interval: Duration::from_millis(200),
+            hold_cap: Duration::from_secs(15),
         }
     }
 }
@@ -42,7 +46,7 @@ pub struct Capabilities {
 }
 
 impl Capabilities {
-    fn has(&self, rpc: &Rpc) -> bool {
+    pub(crate) fn has(&self, rpc: &Rpc) -> bool {
         let (service, method) = rpc.requirement();
         self.methods.iter().any(|(s, m)| s == service && m == method)
     }
@@ -145,6 +149,8 @@ pub fn rejection(failure: Failure) -> Rejection {
         Failure::Unsupported => Rejection::Unsupported,
         Failure::Asleep => Rejection::Asleep,
         Failure::Timeout => Rejection::Timeout,
+        Failure::NoTextField => Rejection::NoTextField,
+        Failure::LaunchFailed => Rejection::LaunchFailed,
         _ => Rejection::Rejected,
     }
 }

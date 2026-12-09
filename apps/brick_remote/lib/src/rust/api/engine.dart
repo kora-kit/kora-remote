@@ -9,8 +9,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'engine.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `registrar`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `listed`, `registrar`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `open_with_ports`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteEngine>>
@@ -25,6 +25,13 @@ abstract class RemoteEngine implements RustOpaqueInterface {
 
   Future<RemoteChallenge> beginPairing({required String deviceId});
 
+  Future<void> chooseInput({
+    required String deviceId,
+    required String reference,
+  });
+
+  Future<void> closeConnection({required String deviceId});
+
   List<String> commandNames();
 
   Future<List<String>> completePairing({
@@ -36,11 +43,22 @@ abstract class RemoteEngine implements RustOpaqueInterface {
 
   Future<void> forgetPairing({required String deviceId});
 
+  Future<void> holdKey({required String deviceId, required String key});
+
   Future<RemoteIdentification> identifyDevice({required String address});
 
   Future<String?> lastUsedDevice();
 
+  Future<RemoteLaunch> launchApp({
+    required String deviceId,
+    required String reference,
+  });
+
+  Future<List<RemoteListed>> listApps({required String deviceId});
+
   Future<List<RemoteDevice>> listDevices();
+
+  Future<List<RemoteListed>> listInputs({required String deviceId});
 
   static Future<RemoteEngine> open({
     required String databasePath,
@@ -54,9 +72,13 @@ abstract class RemoteEngine implements RustOpaqueInterface {
 
   Future<void> pressKey({required String deviceId, required String key});
 
+  Future<void> releaseKey({required String deviceId, required String key});
+
   Future<void> removeDevice({required String id});
 
   Future<RemoteDevice> renameDevice({required String id, required String name});
+
+  Future<void> sendText({required String deviceId, required String text});
 }
 
 enum RemoteChallenge { preSharedKey }
@@ -65,8 +87,12 @@ enum RemoteChallenge { preSharedKey }
 sealed class RemoteConnection with _$RemoteConnection {
   const RemoteConnection._();
 
-  const factory RemoteConnection.ready({required List<String> keys}) =
-      RemoteConnection_Ready;
+  const factory RemoteConnection.ready({
+    required List<String> keys,
+    required bool text,
+    required bool apps,
+    required bool inputs,
+  }) = RemoteConnection_Ready;
   const factory RemoteConnection.needsPairing() = RemoteConnection_NeedsPairing;
   const factory RemoteConnection.controlDisabled() =
       RemoteConnection_ControlDisabled;
@@ -176,4 +202,24 @@ class RemoteIdentification {
           family == other.family &&
           address == other.address &&
           proposedName == other.proposedName;
+}
+
+enum RemoteLaunch { launched, requested }
+
+class RemoteListed {
+  final String name;
+  final String reference;
+
+  const RemoteListed({required this.name, required this.reference});
+
+  @override
+  int get hashCode => name.hashCode ^ reference.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteListed &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          reference == other.reference;
 }

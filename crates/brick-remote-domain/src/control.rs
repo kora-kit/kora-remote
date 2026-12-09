@@ -3,7 +3,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use brick_engine::sql::{OptionalExtension, params};
 use brick_engine::{Command, CommandBus, CommandError, SharedStore};
 use brick_remote_codec::key::Key;
-use brick_remote_codec::sony::{self, Failure, Stage};
+use brick_remote_codec::sony::{self, Failure, Rpc, Stage};
 
 use crate::address::{AddressRejection, normalize_hardware_address, normalize_local_address};
 use crate::rejection::Rejection;
@@ -60,9 +60,26 @@ impl Command for ForgetPairing {
     type Output = ();
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Extras {
+    pub text: bool,
+    pub apps: bool,
+    pub inputs: bool,
+}
+
+impl Extras {
+    fn of(capabilities: &Capabilities) -> Self {
+        Self {
+            text: capabilities.has(&Rpc::set_text_form("")),
+            apps: capabilities.has(&Rpc::application_list()) && capabilities.has(&Rpc::set_active_app("")),
+            inputs: capabilities.has(&Rpc::external_inputs()) && capabilities.has(&Rpc::set_play_content("")),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Connection {
-    Ready { keys: Vec<Key> },
+    Ready { keys: Vec<Key>, extras: Extras },
     NeedsPairing,
     ControlDisabled,
     Asleep,
@@ -95,10 +112,10 @@ impl Command for LastUsedDevice {
     type Output = Option<String>;
 }
 
-struct Target {
-    address: String,
-    capabilities: Capabilities,
-    secret: Option<String>,
+pub(crate) struct Target {
+    pub(crate) address: String,
+    pub(crate) capabilities: Capabilities,
+    pub(crate) secret: Option<String>,
 }
 
 pub fn register(bus: &mut CommandBus, store: &SharedStore, ports: SonyPorts) -> Result<(), CommandError> {
@@ -142,7 +159,7 @@ fn identify(command: &IdentifyDevice, ports: SonyPorts) -> Result<Identification
     }
 }
 
-fn load<C: Command>(store: &SharedStore, device_id: &str) -> Result<Target, CommandError> {
+pub(crate) fn load<C: Command>(store: &SharedStore, device_id: &str) -> Result<Target, CommandError> {
     let found = store.command::<C, _>(|store| {
         Ok(store
             .connection()
@@ -251,6 +268,7 @@ fn open_connection(store: &SharedStore, device_id: &str, ports: SonyPorts) -> Re
     }
     Ok(Connection::Ready {
         keys: capabilities.supported_keys(),
+        extras: Extras::of(&capabilities),
     })
 }
 

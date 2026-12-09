@@ -11,7 +11,9 @@ part 'remote_controller.g.dart';
 class RemoteController extends _$RemoteController {
   @override
   Future<Result<DeviceConnection, DeviceFailure>> build(String deviceId) {
-    return ref.watch(devicesRepositoryProvider).open(deviceId);
+    final repository = ref.watch(devicesRepositoryProvider);
+    ref.onDispose(() => repository.close(deviceId));
+    return repository.open(deviceId);
   }
 
   Future<DeviceFailure?> pair(String secret) async {
@@ -30,6 +32,22 @@ class RemoteController extends _$RemoteController {
   Future<DeviceFailure?> press(RemoteKey key) async {
     return _failure(
       await ref.read(devicesRepositoryProvider).press(deviceId, key),
+    );
+  }
+
+  Future<DeviceFailure?> hold(RemoteKey key) async {
+    return _failure(
+      await ref.read(devicesRepositoryProvider).hold(deviceId, key),
+    );
+  }
+
+  Future<void> release(RemoteKey key) async {
+    await ref.read(devicesRepositoryProvider).release(deviceId, key);
+  }
+
+  Future<DeviceFailure?> sendText(String text) async {
+    return _failure(
+      await ref.read(devicesRepositoryProvider).sendText(deviceId, text),
     );
   }
 

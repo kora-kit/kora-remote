@@ -8,10 +8,10 @@ use crate::path;
 
 const LOCAL: &str = "127.0.0.1";
 
-struct Rig {
+pub(crate) struct Rig {
     _dir: tempfile::TempDir,
-    display: SonyDisplay,
-    engine: RemoteEngine,
+    pub(crate) display: SonyDisplay,
+    pub(crate) engine: RemoteEngine,
 }
 
 fn ports(display: &SonyDisplay) -> SonyPorts {
@@ -19,10 +19,12 @@ fn ports(display: &SonyDisplay) -> SonyPorts {
         http: display.http_port(),
         search: display.search_port(),
         search_wait: Duration::from_millis(300),
+        hold_interval: Duration::from_millis(50),
+        hold_cap: Duration::from_millis(600),
     }
 }
 
-fn rig(config: SonyDisplayConfig) -> Rig {
+pub(crate) fn rig(config: SonyDisplayConfig) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let display = SonyDisplay::start(config).unwrap();
     let engine = RemoteEngine::open_with_ports(&path(&dir), &[1; 32], ports(&display)).unwrap();
@@ -40,7 +42,7 @@ fn add(rig: &Rig) -> String {
         .id
 }
 
-fn paired(config: SonyDisplayConfig) -> (Rig, String) {
+pub(crate) fn paired(config: SonyDisplayConfig) -> (Rig, String) {
     let rig = rig(config);
     let id = add(&rig);
     rig.engine.complete_pairing(id.clone(), "4321".into()).unwrap();
@@ -53,7 +55,7 @@ fn press(rig: &Rig, id: &str, key: &str) -> Result<(), String> {
         .map_err(|failure| failure.code)
 }
 
-fn sent_after(rig: &Rig, before: usize) -> Vec<Recorded> {
+pub(crate) fn sent_after(rig: &Rig, before: usize) -> Vec<Recorded> {
     rig.display.recorded().into_iter().skip(before).collect()
 }
 
@@ -176,7 +178,7 @@ fn a_control_the_display_does_not_list_is_not_offered_and_sends_nothing() {
     let mut config = SonyDisplayConfig::default();
     config.methods.retain(|(_, method)| method != "setAudioVolume");
     let (rig, id) = paired(config);
-    let RemoteConnection::Ready { keys } = rig.engine.open_connection(id.clone()).unwrap() else {
+    let RemoteConnection::Ready { keys, .. } = rig.engine.open_connection(id.clone()).unwrap() else {
         panic!("not ready");
     };
     assert!(!keys.iter().any(|key| key == "volume_up"));
@@ -201,7 +203,7 @@ fn without_a_published_infrared_service_arrow_keys_are_unsupported_and_send_noth
             ..SonyDisplayConfig::default()
         };
         let (rig, id) = paired(config);
-        let RemoteConnection::Ready { keys } = rig.engine.open_connection(id.clone()).unwrap() else {
+        let RemoteConnection::Ready { keys, .. } = rig.engine.open_connection(id.clone()).unwrap() else {
             panic!("not ready");
         };
         assert!(!keys.iter().any(|key| key == "select"), "{publication:?}");
@@ -284,6 +286,7 @@ fn a_closed_port_is_unreachable() {
         http: closed_port(),
         search: closed_port(),
         search_wait: Duration::from_millis(100),
+        ..SonyPorts::default()
     };
     let engine = RemoteEngine::open_with_ports(&path(&dir), &[1; 32], ports).unwrap();
     assert_eq!(

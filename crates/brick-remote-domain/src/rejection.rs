@@ -21,9 +21,14 @@ pub enum Rejection {
     Asleep,
     Rejected,
     Timeout,
+    NoTextField,
+    InvalidText,
+    LaunchFailed,
+    NotHeld,
+    NotListed,
 }
 
-const ALL: [Rejection; 19] = [
+const ALL: [Rejection; 24] = [
     Rejection::InvalidName,
     Rejection::InvalidAddress,
     Rejection::NotLocalAddress,
@@ -43,6 +48,11 @@ const ALL: [Rejection; 19] = [
     Rejection::Asleep,
     Rejection::Rejected,
     Rejection::Timeout,
+    Rejection::NoTextField,
+    Rejection::InvalidText,
+    Rejection::LaunchFailed,
+    Rejection::NotHeld,
+    Rejection::NotListed,
 ];
 
 impl Rejection {
@@ -67,6 +77,11 @@ impl Rejection {
             Self::Asleep => "remote.asleep",
             Self::Rejected => "remote.rejected",
             Self::Timeout => "remote.timeout",
+            Self::NoTextField => "remote.no_text_field",
+            Self::InvalidText => "remote.invalid_text",
+            Self::LaunchFailed => "remote.launch_failed",
+            Self::NotHeld => "remote.not_held",
+            Self::NotListed => "remote.not_listed",
         }
     }
 
@@ -86,6 +101,8 @@ impl Rejection {
                 | Self::UnknownKey
                 | Self::Duplicate
                 | Self::NotFound
+                | Self::InvalidText
+                | Self::NotListed
         )
     }
 

@@ -5,9 +5,17 @@ sealed class DeviceConnection {
 }
 
 final class ConnectionReady extends DeviceConnection {
-  const new(this.keys);
+  const new(
+    this.keys, {
+    this.text = false,
+    this.apps = false,
+    this.inputs = false,
+  });
 
   final Set<RemoteKey> keys;
+  final bool text;
+  final bool apps;
+  final bool inputs;
 }
 
 final class ConnectionNeedsPairing extends DeviceConnection {

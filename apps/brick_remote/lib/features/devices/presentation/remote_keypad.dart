@@ -1,7 +1,9 @@
+import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
 import 'package:brick_remote/features/devices/presentation/remote_controller.dart';
+import 'package:brick_remote/features/devices/presentation/remote_extras.dart';
 import 'package:brick_remote/features/devices/presentation/remote_key_text.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -45,10 +47,10 @@ const List<List<RemoteKey>> _groups = [
 ];
 
 class RemoteKeypad extends ConsumerStatefulWidget {
-  const new({required this.deviceId, required this.keys, super.key});
+  const new({required this.deviceId, required this.connection, super.key});
 
   final String deviceId;
-  final Set<RemoteKey> keys;
+  final ConnectionReady connection;
 
   @override
   ConsumerState<RemoteKeypad> createState() => _RemoteKeypadState();
@@ -57,19 +59,27 @@ class RemoteKeypad extends ConsumerStatefulWidget {
 class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
   DeviceFailure? _failure;
 
+  RemoteController get _remote =>
+      ref.read(remoteControllerProvider(widget.deviceId).notifier);
+
   Future<void> _press(RemoteKey key) async {
-    final failure = await ref
-        .read(remoteControllerProvider(widget.deviceId).notifier)
-        .press(key);
+    final failure = await _remote.press(key);
     if (mounted) setState(() => _failure = failure);
   }
+
+  Future<void> _hold(RemoteKey key) async {
+    final failure = await _remote.hold(key);
+    if (mounted) setState(() => _failure = failure);
+  }
+
+  void _release(RemoteKey key) => _remote.release(key);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final spacing = context.brick.spacing;
     final failure = _failure;
-    final keys = widget.keys;
+    final keys = widget.connection.keys;
     if (keys.isEmpty) {
       return BrickEmptyState(
         icon: Icons.settings_remote_outlined,
@@ -84,6 +94,7 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
             if (keys.contains(key)) key,
         ],
     ].where((group) => group.isNotEmpty);
+    final actions = _KeyActions(press: _press, hold: _hold, release: _release);
     return ListView(
       children: [
         if (failure != null)
@@ -91,10 +102,11 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
             message: l10n.deviceFailure(failure),
             tone: BrickTone.warning,
           ),
-        _DirectionPad(keys: keys, onPress: _press),
+        RemoteExtras(deviceId: widget.deviceId, connection: widget.connection),
+        _DirectionPad(keys: keys, actions: actions),
         for (final group in groups) ...[
           SizedBox(height: spacing.md),
-          _KeyRow(keys: group, onPress: _press),
+          _KeyRow(keys: group, actions: actions),
         ],
       ],
     );
@@ -102,10 +114,10 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
 }
 
 class _DirectionPad extends StatelessWidget {
-  const new({required this.keys, required this.onPress});
+  const new({required this.keys, required this.actions});
 
   final Set<RemoteKey> keys;
-  final ValueChanged<RemoteKey> onPress;
+  final _KeyActions actions;
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +142,7 @@ class _DirectionPad extends StatelessWidget {
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
                       child: key != null && keys.contains(key)
-                          ? _KeyButton(remoteKey: key, onPress: onPress)
+                          ? _KeyButton(remoteKey: key, actions: actions)
                           : const SizedBox.shrink(),
                     ),
                   ),
@@ -143,10 +155,10 @@ class _DirectionPad extends StatelessWidget {
 }
 
 class _KeyRow extends StatelessWidget {
-  const new({required this.keys, required this.onPress});
+  const new({required this.keys, required this.actions});
 
   final List<RemoteKey> keys;
-  final ValueChanged<RemoteKey> onPress;
+  final _KeyActions actions;
 
   @override
   Widget build(BuildContext context) {
@@ -156,27 +168,40 @@ class _KeyRow extends StatelessWidget {
       runSpacing: spacing.xs,
       alignment: WrapAlignment.center,
       children: [
-        for (final key in keys) _KeyButton(remoteKey: key, onPress: onPress),
+        for (final key in keys) _KeyButton(remoteKey: key, actions: actions),
       ],
     );
   }
 }
 
+class _KeyActions {
+  const new({required this.press, required this.hold, required this.release});
+
+  final ValueChanged<RemoteKey> press;
+  final ValueChanged<RemoteKey> hold;
+  final ValueChanged<RemoteKey> release;
+}
+
 class _KeyButton extends StatelessWidget {
-  const new({required this.remoteKey, required this.onPress});
+  const new({required this.remoteKey, required this.actions});
 
   final RemoteKey remoteKey;
-  final ValueChanged<RemoteKey> onPress;
+  final _KeyActions actions;
 
   @override
   Widget build(BuildContext context) {
-    return BrickButton(
-      label: AppLocalizations.of(context).remoteKey(remoteKey),
-      icon: remoteKeyIcon(remoteKey),
-      variant: remoteKey == RemoteKey.select
-          ? BrickButtonVariant.primary
-          : BrickButtonVariant.secondary,
-      onPressed: () => onPress(remoteKey),
+    return GestureDetector(
+      onLongPressStart: (_) => actions.hold(remoteKey),
+      onLongPressEnd: (_) => actions.release(remoteKey),
+      onLongPressCancel: () => actions.release(remoteKey),
+      child: BrickButton(
+        label: AppLocalizations.of(context).remoteKey(remoteKey),
+        icon: remoteKeyIcon(remoteKey),
+        variant: remoteKey == RemoteKey.select
+            ? BrickButtonVariant.primary
+            : BrickButtonVariant.secondary,
+        onPressed: () => actions.press(remoteKey),
+      ),
     );
   }
 }
