@@ -29,6 +29,7 @@ pub struct SeenMessage {
 #[derive(Debug, Clone)]
 pub struct AdbDeviceConfig {
     pub serial: String,
+    pub version: u32,
     pub debugging: bool,
     pub approve: bool,
     pub tls: bool,
@@ -48,6 +49,7 @@ impl Default for AdbDeviceConfig {
     fn default() -> Self {
         Self {
             serial: "SIM0001".into(),
+            version: SKIPS_SUM,
             debugging: true,
             approve: true,
             tls: false,
@@ -79,23 +81,17 @@ fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     }
 }
 
-fn crc32(payload: &[u8]) -> u32 {
-    let mut crc = u32::MAX;
-    for &byte in payload {
-        crc ^= u32::from(byte);
-        for _ in 0..8 {
-            let mask = (crc & 1).wrapping_neg();
-            crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
-        }
-    }
-    !crc
+const SKIPS_SUM: u32 = 0x0100_0001;
+
+fn byte_sum(payload: &[u8]) -> u32 {
+    payload.iter().map(|&byte| u32::from(byte)).sum()
 }
 
 fn message(command: u32, arg0: u32, arg1: u32, payload: &[u8], corrupt: bool) -> Vec<u8> {
     let length = u32::try_from(payload.len()).unwrap_or(0);
     let check = if corrupt { command } else { !command };
     let mut bytes = Vec::new();
-    for value in [command, arg0, arg1, length, crc32(payload), check] {
+    for value in [command, arg0, arg1, length, 0x5A5A_5A5A, check] {
         bytes.extend_from_slice(&value.to_le_bytes());
     }
     bytes.extend_from_slice(payload);
@@ -183,8 +179,11 @@ impl Session<'_> {
 
     fn accept(&mut self) -> bool {
         self.connected = true;
-        let identity = format!("device:{}:ro.product.name=sim;", locked(self.config).serial);
-        self.send(CNXN, 0x0100_0001, 262_144, identity.as_bytes())
+        let config = locked(self.config);
+        let identity = format!("device:{}:ro.product.name=sim;", config.serial);
+        let version = config.version;
+        drop(config);
+        self.send(CNXN, version, 262_144, identity.as_bytes())
     }
 
     fn read(&mut self) -> Option<(u32, u32, u32, Vec<u8>)> {
@@ -200,11 +199,14 @@ impl Session<'_> {
         self.stream.read_exact(&mut payload).ok()?;
         let command = word(0);
         let writes_without_ready = command == WRTE && self.awaiting_ready;
-        locked(self.config).seen.push(SeenMessage {
+        let mut config = locked(self.config);
+        let sums = !self.connected || config.version < SKIPS_SUM;
+        let expected = if sums { byte_sum(&payload) } else { 0 };
+        config.seen.push(SeenMessage {
             command: command.to_le_bytes(),
             length,
             check_word_ok: word(5) == !command,
-            checksum_ok: word(4) == crc32(&payload),
+            checksum_ok: word(4) == expected,
             before_connect: !self.connected,
             stream_writes_without_ready: writes_without_ready,
         });

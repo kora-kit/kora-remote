@@ -1,7 +1,7 @@
 use brick_remote_codec::adb::{
-    AppList, HEADER_BYTES, Kind, MAX_APPS, MODULUS_BYTES, ProtocolError, TextProblem, check_payload, checksum, encode,
-    key_command, key_record, launch_command, public_key_payload, read_app_list, read_header, read_identity, shell,
-    text_commands,
+    AppList, HEADER_BYTES, Kind, MAX_APPS, MODULUS_BYTES, ORIGINAL_VERSION, ProtocolError, TextProblem, VERSION,
+    check_payload, checksum, encode, key_command, key_record, launch_command, public_key_payload, read_app_list,
+    read_header, read_identity, shell, text_commands,
 };
 use brick_remote_codec::key::ALL_KEYS;
 
@@ -12,46 +12,48 @@ fn header(message: &[u8]) -> [u8; HEADER_BYTES] {
 }
 
 #[test]
-fn every_message_carries_its_inverted_command_and_payload_checksum() {
+fn every_message_carries_its_inverted_command_and_the_original_version_sum() {
     for kind in Kind::ALL {
-        let message = encode(kind, 7, 9, b"shell:input keyevent 3\0");
+        let message = encode(kind, 7, 9, b"shell:input keyevent 3\0", ORIGINAL_VERSION);
         let read = read_header(&header(&message), 4096).unwrap();
         assert_eq!((read.kind, read.arg0, read.arg1), (kind, 7, 9));
         assert_eq!(read.checksum, checksum(&message[HEADER_BYTES..]));
         check_payload(&read, &message[HEADER_BYTES..]).unwrap();
     }
-    assert_eq!(&encode(Kind::Connect, 0, 0, b"")[..4], b"CNXN");
+    assert_eq!(&encode(Kind::Connect, 0, 0, b"", ORIGINAL_VERSION)[..4], b"CNXN");
 }
 
 #[test]
-fn the_checksum_is_the_standard_crc32() {
-    assert_eq!(checksum(b"123456789"), 0xCBF4_3926);
+fn the_checksum_is_the_sum_of_the_payload_bytes() {
+    assert_eq!(checksum(b"123456789"), 477);
+    assert_eq!(checksum(&[0xFF; 4]), 1020);
     assert_eq!(checksum(b""), 0);
 }
 
 #[test]
+fn newer_versions_write_zero_in_place_of_the_sum() {
+    let message = encode(Kind::Write, 1, 2, b"abc", VERSION);
+    assert_eq!(read_header(&header(&message), 4096).unwrap().checksum, 0);
+}
+
+#[test]
 fn a_damaged_or_oversized_message_is_a_protocol_error() {
-    let mut message = encode(Kind::Write, 1, 2, b"abc");
+    let mut message = encode(Kind::Write, 1, 2, b"abc", ORIGINAL_VERSION);
     let mut bad_check = header(&message);
     bad_check[20] ^= 1;
     assert_eq!(read_header(&bad_check, 4096), Err(ProtocolError::BadCheckWord));
-    let mut unknown = header(&encode(Kind::Write, 1, 2, b""));
+    let mut unknown = header(&encode(Kind::Write, 1, 2, b"", VERSION));
     unknown[0..4].copy_from_slice(b"XXXX");
     unknown[20..24].copy_from_slice(&(!u32::from_le_bytes(*b"XXXX")).to_le_bytes());
     assert_eq!(read_header(&unknown, 4096), Err(ProtocolError::UnknownCommand));
     assert_eq!(
-        read_header(&header(&encode(Kind::Write, 1, 2, &[0; 5000])), 4096),
+        read_header(&header(&encode(Kind::Write, 1, 2, &[0; 5000], VERSION)), 4096),
         Err(ProtocolError::TooLarge)
     );
     let read = read_header(&header(&message), 4096).unwrap();
     message[HEADER_BYTES] ^= 1;
-    assert_eq!(
-        check_payload(&read, &message[HEADER_BYTES..]),
-        Err(ProtocolError::BadChecksum)
-    );
-    let mut unchecked = read;
-    unchecked.checksum = 0;
-    check_payload(&unchecked, &message[HEADER_BYTES..]).unwrap();
+    check_payload(&read, &message[HEADER_BYTES..]).unwrap();
+    assert_eq!(check_payload(&read, b"ab"), Err(ProtocolError::TooLarge));
 }
 
 #[test]

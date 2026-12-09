@@ -41,6 +41,7 @@ pub struct AdbLink {
     stream: TcpStream,
     max_payload: u32,
     next_id: u32,
+    version: u32,
     identity: DeviceIdentity,
 }
 
@@ -59,9 +60,9 @@ fn io_failure(error: &std::io::Error, waiting: AdbFailure) -> AdbFailure {
     }
 }
 
-fn send(stream: &mut TcpStream, kind: Kind, arg0: u32, arg1: u32, payload: &[u8]) -> Result<(), AdbFailure> {
+fn send(stream: &mut TcpStream, kind: Kind, args: (u32, u32), payload: &[u8], version: u32) -> Result<(), AdbFailure> {
     stream
-        .write_all(&adb::encode(kind, arg0, arg1, payload))
+        .write_all(&adb::encode(kind, args.0, args.1, payload, version))
         .map_err(|_| AdbFailure::Unreachable)
 }
 
@@ -85,12 +86,13 @@ impl AdbLink {
         stream.set_nodelay(true).map_err(|_| AdbFailure::Unreachable)?;
         let mut deadline = Instant::now() + CONNECT_TIMEOUT;
         let mut waiting = AdbFailure::Unreachable;
+        let before = adb::ORIGINAL_VERSION;
         send(
             &mut stream,
             Kind::Connect,
-            adb::VERSION,
-            MAX_PAYLOAD,
+            (adb::VERSION, MAX_PAYLOAD),
             adb::HOST_IDENTITY,
+            before,
         )?;
         let (mut signed, mut offered) = (false, false);
         loop {
@@ -110,7 +112,7 @@ impl AdbLink {
                     if !signed {
                         signed = true;
                         let signature = signer.sign(&message.payload).ok_or(AdbFailure::KeyUnavailable)?;
-                        send(&mut stream, Kind::Auth, AUTH_SIGNATURE, 0, &signature)?;
+                        send(&mut stream, Kind::Auth, (AUTH_SIGNATURE, 0), &signature, before)?;
                     } else if !offered {
                         let Some(approval) = approval else {
                             return Err(AdbFailure::NotApproved);
@@ -120,7 +122,7 @@ impl AdbLink {
                         if key.len() > MAX_PAYLOAD_BEFORE_CONNECT {
                             return Err(AdbFailure::KeyUnavailable);
                         }
-                        send(&mut stream, Kind::Auth, AUTH_PUBLIC_KEY, 0, &key)?;
+                        send(&mut stream, Kind::Auth, (AUTH_PUBLIC_KEY, 0), &key, before)?;
                         deadline = Instant::now() + approval;
                         waiting = AdbFailure::NotApproved;
                     } else {
@@ -137,6 +139,7 @@ impl AdbLink {
                         stream,
                         max_payload: max_payload.min(MAX_PAYLOAD),
                         next_id: 1,
+                        version: adb::version_in_use(version),
                         identity,
                     });
                 }
@@ -160,7 +163,7 @@ impl AdbLink {
         self.stream
             .set_read_timeout(Some(COMMAND_TIMEOUT))
             .map_err(|_| AdbFailure::Unreachable)?;
-        send(&mut self.stream, Kind::Open, local, 0, &service)?;
+        send(&mut self.stream, Kind::Open, (local, 0), &service, self.version)?;
         let mut remote = None;
         let mut output = Vec::new();
         loop {
@@ -180,7 +183,7 @@ impl AdbLink {
                         return Err(AdbFailure::Protocol);
                     }
                     output.extend_from_slice(&message.payload);
-                    send(&mut self.stream, Kind::Ready, local, id, &[])?;
+                    send(&mut self.stream, Kind::Ready, (local, id), &[], self.version)?;
                 }
                 (Kind::Close, Some(id)) if id == header.arg0 => return Ok(output),
                 _ => {}

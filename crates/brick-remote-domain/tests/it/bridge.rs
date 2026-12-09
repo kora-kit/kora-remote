@@ -176,6 +176,19 @@ fn every_message_is_well_formed_and_small_before_the_device_connects() {
 }
 
 #[test]
+fn an_original_version_device_gets_the_byte_sum_on_every_message() {
+    let rig = rig(AdbDeviceConfig {
+        version: 0x0100_0000,
+        ..AdbDeviceConfig::default()
+    });
+    rig.engine.complete_pairing(rig.id.clone(), String::new()).unwrap();
+    rig.engine.press_key(rig.id.clone(), "home".into()).unwrap();
+    let seen = rig.device.config().seen;
+    assert!(seen.iter().any(|m| !m.before_connect));
+    assert!(seen.iter().all(|m| m.checksum_ok));
+}
+
+#[test]
 fn keys_text_and_launches_send_only_listed_shell_commands() {
     let rig = approved();
     rig.engine.press_key(rig.id.clone(), "volume_up".into()).unwrap();

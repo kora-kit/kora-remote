@@ -1,6 +1,7 @@
 use crate::key::Key;
 
-pub const VERSION: u32 = 0x0100_0000;
+pub const ORIGINAL_VERSION: u32 = 0x0100_0000;
+pub const VERSION: u32 = 0x0100_0001;
 pub const MAX_DEVICE_VERSION: u32 = 0x01FF_FFFF;
 pub const MAX_PAYLOAD: u32 = 262_144;
 pub const MAX_PAYLOAD_BEFORE_CONNECT: usize = 4096;
@@ -76,26 +77,24 @@ pub enum ProtocolError {
     BadCheckWord,
     UnknownCommand,
     TooLarge,
-    BadChecksum,
 }
 
 pub fn checksum(payload: &[u8]) -> u32 {
-    let mut crc = u32::MAX;
-    for &byte in payload {
-        crc ^= u32::from(byte);
-        for _ in 0..8 {
-            let mask = (crc & 1).wrapping_neg();
-            crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
-        }
-    }
-    !crc
+    payload
+        .iter()
+        .fold(0u32, |total, &byte| total.wrapping_add(u32::from(byte)))
 }
 
-pub fn encode(kind: Kind, arg0: u32, arg1: u32, payload: &[u8]) -> Vec<u8> {
+pub fn version_in_use(device_version: u32) -> u32 {
+    device_version.min(VERSION)
+}
+
+pub fn encode(kind: Kind, arg0: u32, arg1: u32, payload: &[u8], version: u32) -> Vec<u8> {
     let word = kind.word();
     let length = u32::try_from(payload.len()).unwrap_or(u32::MAX);
+    let sum = if version < VERSION { checksum(payload) } else { 0 };
     let mut message = Vec::with_capacity(HEADER_BYTES + payload.len());
-    for value in [word, arg0, arg1, length, checksum(payload), !word] {
+    for value in [word, arg0, arg1, length, sum, !word] {
         message.extend_from_slice(&value.to_le_bytes());
     }
     message.extend_from_slice(payload);
@@ -129,9 +128,6 @@ pub fn check_payload(header: &Header, payload: &[u8]) -> Result<(), ProtocolErro
     if usize::try_from(header.length).ok() != Some(payload.len()) {
         return Err(ProtocolError::TooLarge);
     }
-    if header.checksum != 0 && header.checksum != checksum(payload) {
-        return Err(ProtocolError::BadChecksum);
-    }
     Ok(())
 }
 
@@ -154,7 +150,7 @@ pub fn read_identity(payload: &[u8]) -> Option<DeviceIdentity> {
 }
 
 pub fn supported_device(version: u32, max_payload: u32) -> bool {
-    (VERSION..=MAX_DEVICE_VERSION).contains(&version) && max_payload >= MAX_PAYLOAD_BEFORE_CONNECT as u32
+    (ORIGINAL_VERSION..=MAX_DEVICE_VERSION).contains(&version) && max_payload >= MAX_PAYLOAD_BEFORE_CONNECT as u32
 }
 
 fn words_le(bytes_be: &[u8; MODULUS_BYTES]) -> [u32; 64] {
