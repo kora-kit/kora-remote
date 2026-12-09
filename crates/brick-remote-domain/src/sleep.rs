@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use brick_engine::sql::{OptionalExtension, params};
 use brick_engine::{Command, CommandBus, CommandError, SharedStore, StorageError};
@@ -10,12 +10,14 @@ use brick_remote_codec::sony::{Failure, Stage};
 use uuid::Uuid;
 
 use crate::control::{Target, load};
+use crate::infrared::load_file;
 use crate::rejection::Rejection;
 use crate::sony::{KeyAction, SonyClient, SonyPorts, rejection};
 
 pub const MIN_SLEEP_MINUTES: u32 = 1;
 pub const MAX_SLEEP_MINUTES: u32 = 240;
 const STEP: Duration = Duration::from_millis(250);
+const LATE_MS: i64 = 30_000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SleepOutcome {
@@ -28,7 +30,7 @@ pub enum SleepOutcome {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SleepStatus {
     None,
-    Running { ends_at_ms: i64 },
+    Running { ends_at_ms: i64, by_app: bool },
     Ended(SleepOutcome),
 }
 
@@ -60,6 +62,23 @@ impl Command for ShowSleepTimer {
     type Output = SleepStatus;
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SleepEnd {
+    Sent,
+    Failed(String),
+    Left,
+}
+
+pub struct FinishSleepTimer {
+    pub device_id: String,
+    pub end: SleepEnd,
+}
+
+impl Command for FinishSleepTimer {
+    const NAME: &'static str = "remote.sleep.finish";
+    type Output = ();
+}
+
 pub struct DismissSleepOutcome {
     pub device_id: String,
 }
@@ -89,6 +108,8 @@ pub fn register(bus: &mut CommandBus, store: &SharedStore, ports: SonyPorts) -> 
     bus.register(move |command: CancelSleepTimer| cancel(&s, &o, &command.device_id))?;
     let (s, o) = (store.clone(), outcomes.clone());
     bus.register(move |command: ShowSleepTimer| show(&s, &o, &command.device_id))?;
+    let (s, o) = (store.clone(), outcomes.clone());
+    bus.register(move |command: FinishSleepTimer| finish_from_app(&s, &o, command))?;
     let o = outcomes;
     bus.register(move |command: DismissSleepOutcome| {
         locked(&o).remove(&command.device_id);
@@ -125,6 +146,22 @@ fn set(
     if !(MIN_SLEEP_MINUTES..=MAX_SLEEP_MINUTES).contains(&command.minutes) {
         return Err(Rejection::InvalidTime.error::<C>());
     }
+    let length = ports.sleep_minute.saturating_mul(command.minutes);
+    let ends_at_ms = now_ms().saturating_add(i64::try_from(length.as_millis()).unwrap_or(i64::MAX));
+    if let Some(code_set_id) = infrared_code_set::<C>(store, &command.device_id)? {
+        let file = load_file::<C>(store, &code_set_id)?;
+        if !file.codes.iter().any(|code| code.key == Key::PowerOff) {
+            return Err(Rejection::UnsupportedKey.error::<C>());
+        }
+        record(
+            store,
+            outcomes,
+            &command.device_id,
+            &Uuid::now_v7().to_string(),
+            ends_at_ms,
+        )?;
+        return Ok(ends_at_ms);
+    }
     let target = load::<C>(store, &command.device_id)?;
     power_off(&target).ok_or_else(|| Rejection::UnsupportedKey.error::<C>())?;
     let secret = target
@@ -137,27 +174,16 @@ fn set(
         Ok(false) => return Err(Rejection::Asleep.error::<C>()),
         Err(failure) => return Err(rejection(failure).error::<C>()),
     }
-    let length = ports.sleep_minute.saturating_mul(command.minutes);
-    let ends_at_ms = now_ms().saturating_add(i64::try_from(length.as_millis()).unwrap_or(i64::MAX));
     let timer_id = Uuid::now_v7().to_string();
-    store.command::<C, _>(|store| {
-        store.connection().execute(
-            "INSERT INTO remote_sleep_timers (device_id, timer_id, ends_at_ms, created_at) VALUES (?1, ?2, ?3, ?4) \
-             ON CONFLICT (device_id) DO UPDATE SET timer_id = ?2, ends_at_ms = ?3, created_at = ?4;",
-            params![command.device_id, timer_id, ends_at_ms, now_ms() / 1000],
-        )?;
-        Ok(())
-    })?;
-    locked(outcomes).remove(&command.device_id);
+    record(store, outcomes, &command.device_id, &timer_id, ends_at_ms)?;
     let (store, outcomes, device_id) = (store.clone(), outcomes.clone(), command.device_id);
-    let ends = Instant::now() + length;
     thread::spawn(move || {
         loop {
-            let left = ends.saturating_duration_since(Instant::now());
-            if left.is_zero() {
+            let left = ends_at_ms.saturating_sub(now_ms());
+            if left <= 0 {
                 break;
             }
-            thread::sleep(left.min(STEP));
+            thread::sleep(Duration::from_millis(u64::try_from(left).unwrap_or(0)).min(STEP));
             if !still_set(&store, &device_id, &timer_id).unwrap_or(false) {
                 return;
             }
@@ -165,7 +191,11 @@ fn set(
         if !still_set(&store, &device_id, &timer_id).unwrap_or(false) {
             return;
         }
-        let outcome = finish(&store, &device_id, ports);
+        let outcome = if now_ms() > ends_at_ms.saturating_add(LATE_MS) {
+            SleepOutcome::AppClosed
+        } else {
+            finish(&store, &device_id, ports)
+        };
         let mut known = locked(&outcomes);
         known.insert(device_id.clone(), outcome);
         if !take(&store, &device_id, &timer_id).unwrap_or(false) {
@@ -173,6 +203,65 @@ fn set(
         }
     });
     Ok(ends_at_ms)
+}
+
+fn record(
+    store: &SharedStore,
+    outcomes: &Outcomes,
+    device_id: &str,
+    timer_id: &str,
+    ends_at_ms: i64,
+) -> Result<(), CommandError> {
+    store.command::<SetSleepTimer, _>(|store| {
+        store.connection().execute(
+            "INSERT INTO remote_sleep_timers (device_id, timer_id, ends_at_ms, created_at) VALUES (?1, ?2, ?3, ?4) \
+             ON CONFLICT (device_id) DO UPDATE SET timer_id = ?2, ends_at_ms = ?3, created_at = ?4;",
+            params![device_id, timer_id, ends_at_ms, now_ms() / 1000],
+        )?;
+        Ok(())
+    })?;
+    locked(outcomes).remove(device_id);
+    Ok(())
+}
+
+fn infrared_code_set<C: Command>(store: &SharedStore, device_id: &str) -> Result<Option<String>, CommandError> {
+    let found = store.command::<C, _>(|store| {
+        Ok(store
+            .connection()
+            .query_row(
+                "SELECT transport, ir_code_set_id FROM remote_devices WHERE id = ?1;",
+                params![device_id],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?)),
+            )
+            .optional()?)
+    })?;
+    match found {
+        None => Err(Rejection::NotFound.error::<C>()),
+        Some((transport, code_set)) if transport == "infrared" => {
+            code_set.map(Some).ok_or_else(|| Rejection::NotFound.error::<C>())
+        }
+        Some(_) => Ok(None),
+    }
+}
+
+fn finish_from_app(store: &SharedStore, outcomes: &Outcomes, command: FinishSleepTimer) -> Result<(), CommandError> {
+    type C = FinishSleepTimer;
+    let removed = store.command::<C, _>(|store| {
+        Ok(store.connection().execute(
+            "DELETE FROM remote_sleep_timers WHERE device_id = ?1;",
+            params![command.device_id],
+        )?)
+    })?;
+    if removed == 0 {
+        return Err(Rejection::NoTimer.error::<C>());
+    }
+    let outcome = match command.end {
+        SleepEnd::Sent => SleepOutcome::Sent,
+        SleepEnd::Failed(code) => SleepOutcome::Failed(code),
+        SleepEnd::Left => SleepOutcome::AppClosed,
+    };
+    locked(outcomes).insert(command.device_id, outcome);
+    Ok(())
 }
 
 fn still_set(store: &SharedStore, device_id: &str, timer_id: &str) -> Result<bool, CommandError> {
@@ -241,15 +330,14 @@ fn cancel(store: &SharedStore, outcomes: &Outcomes, device_id: &str) -> Result<(
 fn show(store: &SharedStore, outcomes: &Outcomes, device_id: &str) -> Result<SleepStatus, CommandError> {
     type C = ShowSleepTimer;
     let running = store.command::<C, _>(|store| {
-        let exists = store
+        let transport = store
             .connection()
             .query_row(
-                "SELECT 1 FROM remote_devices WHERE id = ?1;",
+                "SELECT transport FROM remote_devices WHERE id = ?1;",
                 params![device_id],
-                |_| Ok(()),
+                |row| row.get::<_, String>(0),
             )
-            .optional()?
-            .is_some();
+            .optional()?;
         let ends = store
             .connection()
             .query_row(
@@ -258,12 +346,15 @@ fn show(store: &SharedStore, outcomes: &Outcomes, device_id: &str) -> Result<Sle
                 |row| row.get::<_, i64>(0),
             )
             .optional()?;
-        Ok::<_, StorageError>((exists, ends))
+        Ok::<_, StorageError>((transport, ends))
     })?;
     match running {
-        (false, _) => Err(Rejection::NotFound.error::<C>()),
-        (true, Some(ends_at_ms)) => Ok(SleepStatus::Running { ends_at_ms }),
-        (true, None) => Ok(locked(outcomes)
+        (None, _) => Err(Rejection::NotFound.error::<C>()),
+        (Some(transport), Some(ends_at_ms)) => Ok(SleepStatus::Running {
+            ends_at_ms,
+            by_app: transport == "infrared",
+        }),
+        (Some(_), None) => Ok(locked(outcomes)
             .get(device_id)
             .cloned()
             .map_or(SleepStatus::None, SleepStatus::Ended)),

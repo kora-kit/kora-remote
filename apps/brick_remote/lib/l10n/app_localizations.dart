@@ -1459,7 +1459,7 @@ abstract class AppLocalizations {
   /// No description provided for @sleepKeepOpen.
   ///
   /// In en, this message translates to:
-  /// **'Keep Brick Remote open, even in the background. The TV is turned off only while the app is still running.'**
+  /// **'Keep this remote open. The screen stays on while the timer runs. If you leave the app, the timer ends without turning anything off.'**
   String get sleepKeepOpen;
 
   /// No description provided for @sleepMinutes.
@@ -1507,25 +1507,25 @@ abstract class AppLocalizations {
   /// No description provided for @sleepSent.
   ///
   /// In en, this message translates to:
-  /// **'The sleep timer turned the TV off.'**
+  /// **'The sleep timer turned the device off.'**
   String get sleepSent;
 
   /// No description provided for @sleepAlreadyOff.
   ///
   /// In en, this message translates to:
-  /// **'The sleep timer ended. The TV was already off, so nothing was sent.'**
+  /// **'The sleep timer ended. The device was already off, so nothing was sent.'**
   String get sleepAlreadyOff;
 
   /// No description provided for @sleepAppClosed.
   ///
   /// In en, this message translates to:
-  /// **'The sleep timer ended without turning the TV off, because the app was closed.'**
+  /// **'The sleep timer ended without turning the device off, because the app was left or closed.'**
   String get sleepAppClosed;
 
   /// No description provided for @sleepFailed.
   ///
   /// In en, this message translates to:
-  /// **'The sleep timer couldn\'t turn the TV off: {reason}'**
+  /// **'The sleep timer couldn\'t turn the device off: {reason}'**
   String sleepFailed(String reason);
 
   /// No description provided for @irEnterCodes.

@@ -74,6 +74,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteLayout dco_decode_box_autoadd_remote_layout(dynamic raw);
 
   @protected
+  RemoteSleepEnd dco_decode_box_autoadd_remote_sleep_end(dynamic raw);
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -193,6 +196,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteSleep dco_decode_remote_sleep(dynamic raw);
 
   @protected
+  RemoteSleepEnd dco_decode_remote_sleep_end(dynamic raw);
+
+  @protected
   RemoteWake dco_decode_remote_wake(dynamic raw);
 
   @protected
@@ -263,6 +269,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemoteLayout sse_decode_box_autoadd_remote_layout(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RemoteSleepEnd sse_decode_box_autoadd_remote_sleep_end(
     SseDeserializer deserializer,
   );
 
@@ -408,6 +419,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteSleep sse_decode_remote_sleep(SseDeserializer deserializer);
 
   @protected
+  RemoteSleepEnd sse_decode_remote_sleep_end(SseDeserializer deserializer);
+
+  @protected
   RemoteWake sse_decode_remote_wake(SseDeserializer deserializer);
 
   @protected
@@ -491,6 +505,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_remote_layout(
     RemoteLayout self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_remote_sleep_end(
+    RemoteSleepEnd self,
     SseSerializer serializer,
   );
 
@@ -673,6 +693,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_remote_sleep(RemoteSleep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_remote_sleep_end(
+    RemoteSleepEnd self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_remote_wake(RemoteWake self, SseSerializer serializer);

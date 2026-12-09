@@ -31,7 +31,7 @@ fn a_timer_that_ends_turns_the_display_off_with_exactly_one_command() {
     let (rig, id) = paired(SonyDisplayConfig::default());
     let ends = rig.engine.set_sleep_timer(id.clone(), 1).unwrap();
     assert!(
-        matches!(rig.engine.show_sleep_timer(id.clone()).unwrap(), RemoteSleep::Running { ends_at_ms } if ends_at_ms == ends)
+        matches!(rig.engine.show_sleep_timer(id.clone()).unwrap(), RemoteSleep::Running { ends_at_ms, by_app: false } if ends_at_ms == ends)
     );
     assert_eq!(wait_for_end(&rig.engine, &id), RemoteSleep::Sent);
     thread::sleep(Duration::from_millis(300));
@@ -92,5 +92,62 @@ fn a_timer_left_when_the_app_closed_is_reported_as_not_sent() {
     assert_eq!(reopened.show_sleep_timer(id.clone()).unwrap(), RemoteSleep::AppClosed);
     reopened.dismiss_sleep_outcome(id.clone()).unwrap();
     assert_eq!(reopened.show_sleep_timer(id).unwrap(), RemoteSleep::None);
+    assert_eq!(power_commands(&rig.display), 0);
+}
+
+fn infrared_device(engine: &RemoteEngine, key: &str) -> String {
+    use brick_remote_domain::api::engine::{RemoteCarrierRange, RemoteEnteredCode, RemoteImport};
+    let codes = vec![RemoteEnteredCode {
+        key: key.into(),
+        text: "5000 0000 0000 0001 0003 0010".into(),
+    }];
+    let emitter = vec![RemoteCarrierRange {
+        min_hz: 30_000,
+        max_hz: 40_000,
+    }];
+    let RemoteImport::Imported { code_set } = engine
+        .create_code_set(
+            "Fan".into(),
+            "other".into(),
+            String::new(),
+            String::new(),
+            codes,
+            Some(emitter),
+        )
+        .unwrap()
+    else {
+        panic!("not created");
+    };
+    engine.add_infrared_device("Fan".into(), code_set.id).unwrap().id
+}
+
+#[test]
+fn an_infrared_timer_runs_until_the_app_reports_how_it_ended() {
+    use brick_remote_domain::api::engine::RemoteSleepEnd;
+    let dir = tempfile::tempdir().unwrap();
+    let engine = crate::open(&dir, 1).unwrap();
+    let fan = infrared_device(&engine, "power_off");
+    engine.set_sleep_timer(fan.clone(), 1).unwrap();
+    assert!(matches!(
+        engine.show_sleep_timer(fan.clone()).unwrap(),
+        RemoteSleep::Running { by_app: true, .. }
+    ));
+    engine.finish_sleep_timer(fan.clone(), RemoteSleepEnd::Sent).unwrap();
+    assert_eq!(engine.show_sleep_timer(fan.clone()).unwrap(), RemoteSleep::Sent);
+    let again = engine.finish_sleep_timer(fan, RemoteSleepEnd::Sent).unwrap_err();
+    assert_eq!(again.code, "remote.no_timer");
+    let toggle_only = infrared_device(&engine, "power_toggle");
+    let refused = engine.set_sleep_timer(toggle_only, 1).unwrap_err();
+    assert_eq!(refused.code, "remote.unsupported_key");
+}
+
+#[test]
+fn leaving_the_remote_ends_the_timer_without_sending() {
+    use brick_remote_domain::api::engine::RemoteSleepEnd;
+    let (rig, id) = paired(SonyDisplayConfig::default());
+    rig.engine.set_sleep_timer(id.clone(), 1).unwrap();
+    rig.engine.finish_sleep_timer(id.clone(), RemoteSleepEnd::Left).unwrap();
+    assert_eq!(rig.engine.show_sleep_timer(id).unwrap(), RemoteSleep::AppClosed);
+    thread::sleep(Duration::from_millis(500));
     assert_eq!(power_commands(&rig.display), 0);
 }

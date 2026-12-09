@@ -33,8 +33,7 @@ class RemoteExtras extends StatelessWidget {
             variant: BrickButtonVariant.quiet,
             onPressed: () => context.push(AppRoutes.layout(deviceId)),
           ),
-          if (!connection.infrared &&
-              connection.keys.contains(RemoteKey.powerOff))
+          if (connection.keys.contains(RemoteKey.powerOff))
             BrickButton(
               label: l10n.sleepOpen,
               icon: Icons.bedtime_outlined,

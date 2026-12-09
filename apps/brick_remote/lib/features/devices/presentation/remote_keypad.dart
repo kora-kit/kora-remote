@@ -70,7 +70,7 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
             message: l10n.deviceFailure(failure),
             tone: BrickTone.warning,
           ),
-        if (!widget.connection.infrared) SleepBanner(deviceId: widget.deviceId),
+        SleepBanner(deviceId: widget.deviceId),
         RemoteExtras(deviceId: widget.deviceId, connection: widget.connection),
         if (keys.any(touchpadKeys.contains)) ...[
           BrickSegmentedChoice<bool>(

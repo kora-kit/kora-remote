@@ -6,13 +6,36 @@ import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SleepBanner extends ConsumerWidget {
+class SleepBanner extends ConsumerStatefulWidget {
   const new({required this.deviceId, super.key});
 
   final String deviceId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SleepBanner> createState() => _SleepBannerState();
+}
+
+class _SleepBannerState extends ConsumerState<SleepBanner> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () =>
+          ref.read(sleepControllerProvider(widget.deviceId).notifier).leave(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deviceId = widget.deviceId;
     final l10n = AppLocalizations.of(context);
     final provider = sleepControllerProvider(deviceId);
     final controller = ref.read(provider.notifier);

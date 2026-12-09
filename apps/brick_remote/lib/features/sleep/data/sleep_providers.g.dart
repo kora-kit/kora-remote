@@ -56,3 +56,44 @@ final class SleepTimerRepositoryProvider
 
 String _$sleepTimerRepositoryHash() =>
     r'a0441830c31989daa59005d21609694ede97873b';
+
+@ProviderFor(screenAwake)
+final screenAwakeProvider = ScreenAwakeProvider._();
+
+final class ScreenAwakeProvider
+    extends $FunctionalProvider<ScreenAwake, ScreenAwake, ScreenAwake>
+    with $Provider<ScreenAwake> {
+  ScreenAwakeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'screenAwakeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$screenAwakeHash();
+
+  @$internal
+  @override
+  $ProviderElement<ScreenAwake> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ScreenAwake create(Ref ref) {
+    return screenAwake(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ScreenAwake value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ScreenAwake>(value),
+    );
+  }
+}
+
+String _$screenAwakeHash() => r'e976a11f427954091cb147d514d588bb0928c413';

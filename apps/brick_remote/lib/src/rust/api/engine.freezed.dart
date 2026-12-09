@@ -2200,11 +2200,11 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  none,TResult Function( PlatformInt64 endsAtMs)?  running,TResult Function()?  sent,TResult Function()?  alreadyOff,TResult Function()?  appClosed,TResult Function( String code)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  none,TResult Function( PlatformInt64 endsAtMs,  bool byApp)?  running,TResult Function()?  sent,TResult Function()?  alreadyOff,TResult Function()?  appClosed,TResult Function( String code)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RemoteSleep_None() when none != null:
 return none();case RemoteSleep_Running() when running != null:
-return running(_that.endsAtMs);case RemoteSleep_Sent() when sent != null:
+return running(_that.endsAtMs,_that.byApp);case RemoteSleep_Sent() when sent != null:
 return sent();case RemoteSleep_AlreadyOff() when alreadyOff != null:
 return alreadyOff();case RemoteSleep_AppClosed() when appClosed != null:
 return appClosed();case RemoteSleep_Failed() when failed != null:
@@ -2226,11 +2226,11 @@ return failed(_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  none,required TResult Function( PlatformInt64 endsAtMs)  running,required TResult Function()  sent,required TResult Function()  alreadyOff,required TResult Function()  appClosed,required TResult Function( String code)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  none,required TResult Function( PlatformInt64 endsAtMs,  bool byApp)  running,required TResult Function()  sent,required TResult Function()  alreadyOff,required TResult Function()  appClosed,required TResult Function( String code)  failed,}) {final _that = this;
 switch (_that) {
 case RemoteSleep_None():
 return none();case RemoteSleep_Running():
-return running(_that.endsAtMs);case RemoteSleep_Sent():
+return running(_that.endsAtMs,_that.byApp);case RemoteSleep_Sent():
 return sent();case RemoteSleep_AlreadyOff():
 return alreadyOff();case RemoteSleep_AppClosed():
 return appClosed();case RemoteSleep_Failed():
@@ -2248,11 +2248,11 @@ return failed(_that.code);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  none,TResult? Function( PlatformInt64 endsAtMs)?  running,TResult? Function()?  sent,TResult? Function()?  alreadyOff,TResult? Function()?  appClosed,TResult? Function( String code)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  none,TResult? Function( PlatformInt64 endsAtMs,  bool byApp)?  running,TResult? Function()?  sent,TResult? Function()?  alreadyOff,TResult? Function()?  appClosed,TResult? Function( String code)?  failed,}) {final _that = this;
 switch (_that) {
 case RemoteSleep_None() when none != null:
 return none();case RemoteSleep_Running() when running != null:
-return running(_that.endsAtMs);case RemoteSleep_Sent() when sent != null:
+return running(_that.endsAtMs,_that.byApp);case RemoteSleep_Sent() when sent != null:
 return sent();case RemoteSleep_AlreadyOff() when alreadyOff != null:
 return alreadyOff();case RemoteSleep_AppClosed() when appClosed != null:
 return appClosed();case RemoteSleep_Failed() when failed != null:
@@ -2300,10 +2300,11 @@ String toString() {
 
 
 class RemoteSleep_Running extends RemoteSleep {
-  const RemoteSleep_Running({required this.endsAtMs}): super._();
+  const RemoteSleep_Running({required this.endsAtMs, required this.byApp}): super._();
   
 
  final  PlatformInt64 endsAtMs;
+ final  bool byApp;
 
 /// Create a copy of RemoteSleep
 /// with the given fields replaced by the non-null parameter values.
@@ -2315,18 +2316,18 @@ $RemoteSleep_RunningCopyWith<RemoteSleep_Running> get copyWith => _$RemoteSleep_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep_Running&&(identical(other.endsAtMs, endsAtMs) || other.endsAtMs == endsAtMs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleep_Running&&(identical(other.endsAtMs, endsAtMs) || other.endsAtMs == endsAtMs)&&(identical(other.byApp, byApp) || other.byApp == byApp));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,endsAtMs);
+    return Object.hash(runtimeType,endsAtMs,byApp);
 }
 
 @override
 String toString() {
-    return 'RemoteSleep.running(endsAtMs: $endsAtMs)';
+    return 'RemoteSleep.running(endsAtMs: $endsAtMs, byApp: $byApp)';
 }
 
 
@@ -2337,7 +2338,7 @@ abstract mixin class $RemoteSleep_RunningCopyWith<$Res> implements $RemoteSleepC
   factory $RemoteSleep_RunningCopyWith(RemoteSleep_Running value, $Res Function(RemoteSleep_Running) _then) = _$RemoteSleep_RunningCopyWithImpl;
 @useResult
 $Res call({
- PlatformInt64 endsAtMs
+ PlatformInt64 endsAtMs, bool byApp
 });
 
 
@@ -2354,10 +2355,11 @@ class _$RemoteSleep_RunningCopyWithImpl<$Res>
 
 /// Create a copy of RemoteSleep
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? endsAtMs = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? endsAtMs = null,Object? byApp = null,}) {
   return _then(RemoteSleep_Running(
 endsAtMs: null == endsAtMs ? _self.endsAtMs : endsAtMs // ignore: cast_nullable_to_non_nullable
-as PlatformInt64,
+as PlatformInt64,byApp: null == byApp ? _self.byApp : byApp // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -2527,5 +2529,303 @@ as String,
 
 
 }
+
+/// @nodoc
+mixin _$RemoteSleepEnd {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleepEnd);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteSleepEnd()';
+}
+
+
+}
+
+/// @nodoc
+class $RemoteSleepEndCopyWith<$Res>  {
+$RemoteSleepEndCopyWith(RemoteSleepEnd _, $Res Function(RemoteSleepEnd) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RemoteSleepEnd].
+extension RemoteSleepEndPatterns on RemoteSleepEnd {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RemoteSleepEnd_Sent value)?  sent,TResult Function( RemoteSleepEnd_Failed value)?  failed,TResult Function( RemoteSleepEnd_Left value)?  left,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RemoteSleepEnd_Sent() when sent != null:
+return sent(_that);case RemoteSleepEnd_Failed() when failed != null:
+return failed(_that);case RemoteSleepEnd_Left() when left != null:
+return left(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RemoteSleepEnd_Sent value)  sent,required TResult Function( RemoteSleepEnd_Failed value)  failed,required TResult Function( RemoteSleepEnd_Left value)  left,}){
+final _that = this;
+switch (_that) {
+case RemoteSleepEnd_Sent():
+return sent(_that);case RemoteSleepEnd_Failed():
+return failed(_that);case RemoteSleepEnd_Left():
+return left(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RemoteSleepEnd_Sent value)?  sent,TResult? Function( RemoteSleepEnd_Failed value)?  failed,TResult? Function( RemoteSleepEnd_Left value)?  left,}){
+final _that = this;
+switch (_that) {
+case RemoteSleepEnd_Sent() when sent != null:
+return sent(_that);case RemoteSleepEnd_Failed() when failed != null:
+return failed(_that);case RemoteSleepEnd_Left() when left != null:
+return left(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  sent,TResult Function( String code)?  failed,TResult Function()?  left,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RemoteSleepEnd_Sent() when sent != null:
+return sent();case RemoteSleepEnd_Failed() when failed != null:
+return failed(_that.code);case RemoteSleepEnd_Left() when left != null:
+return left();case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  sent,required TResult Function( String code)  failed,required TResult Function()  left,}) {final _that = this;
+switch (_that) {
+case RemoteSleepEnd_Sent():
+return sent();case RemoteSleepEnd_Failed():
+return failed(_that.code);case RemoteSleepEnd_Left():
+return left();}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  sent,TResult? Function( String code)?  failed,TResult? Function()?  left,}) {final _that = this;
+switch (_that) {
+case RemoteSleepEnd_Sent() when sent != null:
+return sent();case RemoteSleepEnd_Failed() when failed != null:
+return failed(_that.code);case RemoteSleepEnd_Left() when left != null:
+return left();case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RemoteSleepEnd_Sent extends RemoteSleepEnd {
+  const RemoteSleepEnd_Sent(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleepEnd_Sent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteSleepEnd.sent()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RemoteSleepEnd_Failed extends RemoteSleepEnd {
+  const RemoteSleepEnd_Failed({required this.code}): super._();
+  
+
+ final  String code;
+
+/// Create a copy of RemoteSleepEnd
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RemoteSleepEnd_FailedCopyWith<RemoteSleepEnd_Failed> get copyWith => _$RemoteSleepEnd_FailedCopyWithImpl<RemoteSleepEnd_Failed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleepEnd_Failed&&(identical(other.code, code) || other.code == code));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code);
+}
+
+@override
+String toString() {
+    return 'RemoteSleepEnd.failed(code: $code)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RemoteSleepEnd_FailedCopyWith<$Res> implements $RemoteSleepEndCopyWith<$Res> {
+  factory $RemoteSleepEnd_FailedCopyWith(RemoteSleepEnd_Failed value, $Res Function(RemoteSleepEnd_Failed) _then) = _$RemoteSleepEnd_FailedCopyWithImpl;
+@useResult
+$Res call({
+ String code
+});
+
+
+
+
+}
+/// @nodoc
+class _$RemoteSleepEnd_FailedCopyWithImpl<$Res>
+    implements $RemoteSleepEnd_FailedCopyWith<$Res> {
+  _$RemoteSleepEnd_FailedCopyWithImpl(this._self, this._then);
+
+  final RemoteSleepEnd_Failed _self;
+  final $Res Function(RemoteSleepEnd_Failed) _then;
+
+/// Create a copy of RemoteSleepEnd
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? code = null,}) {
+  return _then(RemoteSleepEnd_Failed(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RemoteSleepEnd_Left extends RemoteSleepEnd {
+  const RemoteSleepEnd_Left(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteSleepEnd_Left);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RemoteSleepEnd.left()';
+}
+
+
+}
+
+
+
 
 // dart format on

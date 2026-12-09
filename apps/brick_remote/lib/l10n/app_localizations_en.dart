@@ -803,7 +803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sleepKeepOpen =>
-      'Keep Brick Remote open, even in the background. The TV is turned off only while the app is still running.';
+      'Keep this remote open. The screen stays on while the timer runs. If you leave the app, the timer ends without turning anything off.';
 
   @override
   String sleepMinutes(int minutes) {
@@ -833,19 +833,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepDismiss => 'OK';
 
   @override
-  String get sleepSent => 'The sleep timer turned the TV off.';
+  String get sleepSent => 'The sleep timer turned the device off.';
 
   @override
   String get sleepAlreadyOff =>
-      'The sleep timer ended. The TV was already off, so nothing was sent.';
+      'The sleep timer ended. The device was already off, so nothing was sent.';
 
   @override
   String get sleepAppClosed =>
-      'The sleep timer ended without turning the TV off, because the app was closed.';
+      'The sleep timer ended without turning the device off, because the app was left or closed.';
 
   @override
   String sleepFailed(String reason) {
-    return 'The sleep timer couldn\'t turn the TV off: $reason';
+    return 'The sleep timer couldn\'t turn the device off: $reason';
   }
 
   @override

@@ -23,7 +23,8 @@ use crate::layouts::{self, Layout, ResetLayout, SaveLayout, ShowLayout};
 use crate::rejection::Rejection;
 use crate::schema::REMOTE_SCHEMA;
 use crate::sleep::{
-    self, CancelSleepTimer, DismissSleepOutcome, SetSleepTimer, ShowSleepTimer, SleepOutcome, SleepStatus,
+    self, CancelSleepTimer, DismissSleepOutcome, FinishSleepTimer, SetSleepTimer, ShowSleepTimer, SleepEnd,
+    SleepOutcome, SleepStatus,
 };
 pub use crate::sony::SonyPorts;
 use crate::wake::{self, Wake, WakeDevice};
@@ -381,7 +382,7 @@ impl From<DataImport> for RemoteDataImport {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RemoteSleep {
     None,
-    Running { ends_at_ms: i64 },
+    Running { ends_at_ms: i64, by_app: bool },
     Sent,
     AlreadyOff,
     AppClosed,
@@ -392,7 +393,7 @@ impl From<SleepStatus> for RemoteSleep {
     fn from(status: SleepStatus) -> Self {
         match status {
             SleepStatus::None => Self::None,
-            SleepStatus::Running { ends_at_ms } => Self::Running { ends_at_ms },
+            SleepStatus::Running { ends_at_ms, by_app } => Self::Running { ends_at_ms, by_app },
             SleepStatus::Ended(SleepOutcome::Sent) => Self::Sent,
             SleepStatus::Ended(SleepOutcome::AlreadyOff) => Self::AlreadyOff,
             SleepStatus::Ended(SleepOutcome::AppClosed) => Self::AppClosed,
@@ -436,6 +437,13 @@ impl From<NumberCode> for RemoteNumberCode {
 pub struct RemoteEnteredCode {
     pub key: String,
     pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RemoteSleepEnd {
+    Sent,
+    Failed { code: String },
+    Left,
 }
 
 #[frb(opaque)]
@@ -764,6 +772,15 @@ impl RemoteEngine {
 
     pub fn show_sleep_timer(&self, device_id: String) -> Result<RemoteSleep, RemoteFailure> {
         Ok(self.engine.dispatch(ShowSleepTimer { device_id })?.into())
+    }
+
+    pub fn finish_sleep_timer(&self, device_id: String, end: RemoteSleepEnd) -> Result<(), RemoteFailure> {
+        let end = match end {
+            RemoteSleepEnd::Sent => SleepEnd::Sent,
+            RemoteSleepEnd::Failed { code } => SleepEnd::Failed(code),
+            RemoteSleepEnd::Left => SleepEnd::Left,
+        };
+        Ok(self.engine.dispatch(FinishSleepTimer { device_id, end })?)
     }
 
     pub fn dismiss_sleep_outcome(&self, device_id: String) -> Result<(), RemoteFailure> {

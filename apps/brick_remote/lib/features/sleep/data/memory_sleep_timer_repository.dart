@@ -8,6 +8,8 @@ class MemorySleepTimerRepository implements SleepTimerRepository {
   DateTime now;
   final Map<String, SleepState> states = {};
   final List<(String, int)> sets = [];
+  final List<(String, SleepEnd)> finished = [];
+  bool byApp = false;
   DeviceFailure? setFailure;
 
   @override
@@ -23,7 +25,7 @@ class MemorySleepTimerRepository implements SleepTimerRepository {
     if (failure != null) return Err(failure);
     sets.add((deviceId, minutes));
     final endsAt = now.add(Duration(minutes: minutes));
-    states[deviceId] = SleepRunning(endsAt);
+    states[deviceId] = SleepRunning(endsAt, byApp: byApp);
     return Ok(endsAt);
   }
 
@@ -31,6 +33,17 @@ class MemorySleepTimerRepository implements SleepTimerRepository {
   Future<Result<void, DeviceFailure>> cancel(String deviceId) async {
     states.remove(deviceId);
     return const Ok(null);
+  }
+
+  @override
+  Future<void> finish(String deviceId, SleepEnd end) async {
+    if (states[deviceId] is! SleepRunning) return;
+    finished.add((deviceId, end));
+    states[deviceId] = switch (end) {
+      SleepEndSent() => const SleepSent(),
+      SleepEndFailed(:final failure) => SleepFailed(failure),
+      SleepEndLeft() => const SleepAppClosed(),
+    };
   }
 
   @override

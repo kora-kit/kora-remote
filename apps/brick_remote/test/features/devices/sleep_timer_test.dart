@@ -1,6 +1,8 @@
 import 'package:brick_remote/features/devices/data/memory_devices_repository.dart';
+import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
+import 'package:brick_remote/features/sleep/data/memory_screen_awake.dart';
 import 'package:brick_remote/features/sleep/data/memory_sleep_timer_repository.dart';
 import 'package:brick_remote/features/sleep/domain/sleep_timer.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,10 +10,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
 
-Future<void> _openRemote(
+Future<MemoryDevicesRepository> _openRemote(
   WidgetTester tester,
-  MemorySleepTimerRepository sleep,
-) async {
+  MemorySleepTimerRepository sleep, {
+  MemoryScreenAwake? awake,
+  bool infrared = false,
+}) async {
   tester.view
     ..physicalSize = const Size(800, 2400)
     ..devicePixelRatio = 1;
@@ -22,8 +26,22 @@ Future<void> _openRemote(
         )
         ..devices.add(lounge)
         ..paired.add('lounge');
-  await pumpApp(tester, repository, sleep: sleep);
+  if (infrared) {
+    repository.connection = const ConnectionReady({
+      RemoteKey.powerOff,
+      RemoteKey.select,
+    }, infrared: true);
+  }
+  await pumpApp(tester, repository, sleep: sleep, awake: awake);
   await tester.tap(find.text('Lounge'));
+  await tester.pumpAndSettle();
+  return repository;
+}
+
+Future<void> _start(WidgetTester tester) async {
+  await tester.tap(find.text(l10n.sleepOpen));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(l10n.sleepMinutes(15)));
   await tester.pumpAndSettle();
 }
 
@@ -101,5 +119,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.sleepAppClosed), findsNothing);
     expect(sleep.states, isEmpty);
+  });
+
+  testWidgets('an infrared timer keeps the screen on and sends power off '
+      'once when it ends', (tester) async {
+    final sleep = MemorySleepTimerRepository()..byApp = true;
+    final awake = MemoryScreenAwake();
+    final devices = await _openRemote(
+      tester,
+      sleep,
+      awake: awake,
+      infrared: true,
+    );
+    await _start(tester);
+    expect(awake.awake, isTrue);
+    await tester.pump(const Duration(minutes: 15));
+    await tester.pumpAndSettle();
+    expect(devices.pressed, [('lounge', RemoteKey.powerOff)]);
+    expect(find.text(l10n.sleepSent), findsOneWidget);
+    expect(awake.awake, isFalse);
+  });
+
+  testWidgets('leaving the app ends a running timer without sending', (
+    tester,
+  ) async {
+    final sleep = MemorySleepTimerRepository()..byApp = true;
+    final devices = await _openRemote(tester, sleep, infrared: true);
+    await _start(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(sleep.finished.single.$2, isA<SleepEndLeft>());
+    expect(find.text(l10n.sleepAppClosed), findsOneWidget);
+    await tester.pump(const Duration(minutes: 15));
+    expect(devices.pressed, isEmpty);
+  });
+
+  testWidgets('closing the remote ends a running timer without sending', (
+    tester,
+  ) async {
+    final sleep = MemorySleepTimerRepository();
+    await _openRemote(tester, sleep);
+    await _start(tester);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(sleep.finished.single.$2, isA<SleepEndLeft>());
   });
 }

@@ -15,7 +15,10 @@ class BridgeSleepTimerRepository implements SleepTimerRepository {
   Future<Result<SleepState, DeviceFailure>> show(String deviceId) => _run(
     (engine) async => switch (await engine.showSleepTimer(deviceId: deviceId)) {
       rust.RemoteSleep_None() => const SleepIdle(),
-      rust.RemoteSleep_Running(:final endsAtMs) => SleepRunning(_at(endsAtMs)),
+      rust.RemoteSleep_Running(:final endsAtMs, :final byApp) => SleepRunning(
+        _at(endsAtMs),
+        byApp: byApp,
+      ),
       rust.RemoteSleep_Sent() => const SleepSent(),
       rust.RemoteSleep_AlreadyOff() => const SleepAlreadyOff(),
       rust.RemoteSleep_AppClosed() => const SleepAppClosed(),
@@ -36,6 +39,22 @@ class BridgeSleepTimerRepository implements SleepTimerRepository {
   @override
   Future<Result<void, DeviceFailure>> cancel(String deviceId) =>
       _run((engine) => engine.cancelSleepTimer(deviceId: deviceId));
+
+  @override
+  Future<void> finish(String deviceId, SleepEnd end) async {
+    await _run(
+      (engine) => engine.finishSleepTimer(
+        deviceId: deviceId,
+        end: switch (end) {
+          SleepEndSent() => const rust.RemoteSleepEnd.sent(),
+          SleepEndFailed(:final failure) => rust.RemoteSleepEnd.failed(
+            code: failureCode(failure),
+          ),
+          SleepEndLeft() => const rust.RemoteSleepEnd.left(),
+        },
+      ),
+    );
+  }
 
   @override
   Future<void> dismiss(String deviceId) async {

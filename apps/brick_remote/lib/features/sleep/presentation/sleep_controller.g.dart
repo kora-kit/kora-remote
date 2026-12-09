@@ -50,7 +50,7 @@ final class SleepControllerProvider
   }
 }
 
-String _$sleepControllerHash() => r'a0d42795ba054ce5f27d8078789e01bdb440a869';
+String _$sleepControllerHash() => r'd2d6f8b886c7cce8fa12aff31838705bd057772c';
 
 final class SleepControllerFamily extends $Family
     with

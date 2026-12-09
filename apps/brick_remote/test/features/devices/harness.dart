@@ -1,3 +1,4 @@
+import 'package:brick_remote/app/clock_provider.dart';
 import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/compatibility/data/compatibility_providers.dart';
 import 'package:brick_remote/features/compatibility/data/memory_compatibility_repository.dart';
@@ -11,6 +12,7 @@ import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/features/infrared/data/infrared_providers.dart';
 import 'package:brick_remote/features/infrared/data/memory_infrared_repository.dart';
 import 'package:brick_remote/features/infrared/domain/code_file_source.dart';
+import 'package:brick_remote/features/sleep/data/memory_screen_awake.dart';
 import 'package:brick_remote/features/sleep/data/memory_sleep_timer_repository.dart';
 import 'package:brick_remote/features/sleep/data/sleep_providers.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
@@ -63,8 +65,10 @@ Future<void> pumpApp(
   MemoryUserDataRepository? userData,
   MemoryDataFileStore? dataFiles,
   MemorySleepTimerRepository? sleep,
+  MemoryScreenAwake? awake,
   Look look = const Look(),
 }) async {
+  final timers = sleep ?? MemorySleepTimerRepository();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -74,9 +78,9 @@ Future<void> pumpApp(
         ),
         codeFileSourceProvider.overrideWithValue(files ?? FixedCodeFile()),
         localNetworkProvider.overrideWithValue(network ?? MemoryLocalNetwork()),
-        sleepTimerRepositoryProvider.overrideWithValue(
-          sleep ?? MemorySleepTimerRepository(),
-        ),
+        sleepTimerRepositoryProvider.overrideWithValue(timers),
+        screenAwakeProvider.overrideWithValue(awake ?? MemoryScreenAwake()),
+        clockProvider.overrideWithValue(() => timers.now),
         userDataRepositoryProvider.overrideWithValue(
           userData ?? MemoryUserDataRepository(),
         ),

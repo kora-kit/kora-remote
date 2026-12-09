@@ -14,9 +14,10 @@ final class SleepIdle extends SleepState {
 }
 
 final class SleepRunning extends SleepState {
-  const new(this.endsAt);
+  const new(this.endsAt, {this.byApp = false});
 
   final DateTime endsAt;
+  final bool byApp;
 }
 
 final class SleepSent extends SleepState {
@@ -37,12 +38,32 @@ final class SleepFailed extends SleepState {
   final DeviceFailure failure;
 }
 
+sealed class SleepEnd {
+  const new();
+}
+
+final class SleepEndSent extends SleepEnd {
+  const new();
+}
+
+final class SleepEndFailed extends SleepEnd {
+  const new(this.failure);
+
+  final DeviceFailure failure;
+}
+
+final class SleepEndLeft extends SleepEnd {
+  const new();
+}
+
 abstract interface class SleepTimerRepository {
   Future<Result<SleepState, DeviceFailure>> show(String deviceId);
 
   Future<Result<DateTime, DeviceFailure>> set(String deviceId, int minutes);
 
   Future<Result<void, DeviceFailure>> cancel(String deviceId);
+
+  Future<void> finish(String deviceId, SleepEnd end);
 
   Future<void> dismiss(String deviceId);
 }

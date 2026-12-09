@@ -41,3 +41,53 @@ DeviceFailure toDeviceFailure(String code) {
   };
   return kind == null ? DeviceUnexpected(code) : DeviceKnownFailure(kind);
 }
+
+const List<String> _knownCodes = [
+  'storage.wrong_key',
+  'storage.invalid_key',
+  'storage.database_newer',
+  'remote.invalid_name',
+  'remote.invalid_address',
+  'remote.not_local_address',
+  'remote.duplicate',
+  'remote.not_found',
+  'remote.unreachable',
+  'remote.not_identified',
+  'remote.invalid_secret',
+  'remote.wrong_secret',
+  'remote.control_disabled',
+  'remote.not_paired',
+  'remote.unsupported_key',
+  'remote.unsupported',
+  'remote.asleep',
+  'remote.timeout',
+  'remote.rejected',
+  'remote.no_text_field',
+  'remote.invalid_text',
+  'remote.launch_failed',
+  'remote.not_listed',
+  'remote.invalid_layout',
+  'remote.not_held',
+  'remote.no_hardware_address',
+  'remote.no_local_network',
+  'remote.local_network_denied',
+  'remote.multicast_unavailable',
+  'remote.no_emitter',
+  'remote.no_sendable_codes',
+  'remote.carrier_out_of_range',
+  'remote.pattern_too_long',
+  'remote.unsupported_protocol',
+  'remote.emitter_unavailable',
+  'remote.transmit_failed',
+];
+
+String failureCode(DeviceFailure failure) => switch (failure) {
+  DeviceUnexpected(:final code) => code,
+  DeviceKnownFailure(:final kind) => _knownCodes.firstWhere(
+    (code) => switch (toDeviceFailure(code)) {
+      DeviceKnownFailure(kind: final known) => known == kind,
+      DeviceUnexpected() => false,
+    },
+    orElse: () => 'remote.rejected',
+  ),
+};
