@@ -794,4 +794,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyPermissionsBody =>
       'Local network access, asked when you first search, and the infrared emitter where the phone has one.';
+
+  @override
+  String get sleepOpen => 'Sleep timer';
+
+  @override
+  String get sleepTitle => 'Turn off after';
+
+  @override
+  String get sleepKeepOpen =>
+      'Keep Brick Remote open, even in the background. The TV is turned off only while the app is still running.';
+
+  @override
+  String sleepMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get sleepCustomLabel => 'Other time, in minutes';
+
+  @override
+  String sleepCustomHint(int min, int max) {
+    return 'From $min to $max minutes';
+  }
+
+  @override
+  String get sleepStartCustom => 'Start timer';
+
+  @override
+  String sleepRunning(String time) {
+    return 'Turns off at $time';
+  }
+
+  @override
+  String get sleepCancel => 'Cancel timer';
+
+  @override
+  String get sleepDismiss => 'OK';
+
+  @override
+  String get sleepSent => 'The sleep timer turned the TV off.';
+
+  @override
+  String get sleepAlreadyOff =>
+      'The sleep timer ended. The TV was already off, so nothing was sent.';
+
+  @override
+  String get sleepAppClosed =>
+      'The sleep timer ended without turning the TV off, because the app was closed.';
+
+  @override
+  String sleepFailed(String reason) {
+    return 'The sleep timer couldn\'t turn the TV off: $reason';
+  }
 }

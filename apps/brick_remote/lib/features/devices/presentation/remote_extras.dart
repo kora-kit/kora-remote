@@ -1,8 +1,10 @@
 import 'package:brick_remote/app/router.dart';
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
+import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/presentation/listed_controller.dart';
 import 'package:brick_remote/features/devices/presentation/listed_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/text_sheet.dart';
+import 'package:brick_remote/features/sleep/presentation/sleep_sheet.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -31,6 +33,14 @@ class RemoteExtras extends StatelessWidget {
             variant: BrickButtonVariant.quiet,
             onPressed: () => context.push(AppRoutes.layout(deviceId)),
           ),
+          if (!connection.infrared &&
+              connection.keys.contains(RemoteKey.powerOff))
+            BrickButton(
+              label: l10n.sleepOpen,
+              icon: Icons.bedtime_outlined,
+              variant: BrickButtonVariant.quiet,
+              onPressed: () => SleepSheet.show(context, deviceId),
+            ),
           if (connection.text)
             BrickButton(
               label: l10n.remoteText,

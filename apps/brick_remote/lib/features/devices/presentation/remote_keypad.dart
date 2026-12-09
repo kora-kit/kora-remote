@@ -10,6 +10,7 @@ import 'package:brick_remote/features/devices/presentation/remote_controller.dar
 import 'package:brick_remote/features/devices/presentation/remote_extras.dart';
 import 'package:brick_remote/features/devices/presentation/remote_key_text.dart';
 import 'package:brick_remote/features/devices/presentation/touchpad.dart';
+import 'package:brick_remote/features/sleep/presentation/sleep_banner.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,6 +70,7 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
             message: l10n.deviceFailure(failure),
             tone: BrickTone.warning,
           ),
+        if (!widget.connection.infrared) SleepBanner(deviceId: widget.deviceId),
         RemoteExtras(deviceId: widget.deviceId, connection: widget.connection),
         if (keys.any(touchpadKeys.contains)) ...[
           BrickSegmentedChoice<bool>(

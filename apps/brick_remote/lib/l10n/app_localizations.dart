@@ -1443,6 +1443,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Local network access, asked when you first search, and the infrared emitter where the phone has one.'**
   String get privacyPermissionsBody;
+
+  /// No description provided for @sleepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get sleepOpen;
+
+  /// No description provided for @sleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off after'**
+  String get sleepTitle;
+
+  /// No description provided for @sleepKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Brick Remote open, even in the background. The TV is turned off only while the app is still running.'**
+  String get sleepKeepOpen;
+
+  /// No description provided for @sleepMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes'**
+  String sleepMinutes(int minutes);
+
+  /// No description provided for @sleepCustomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time, in minutes'**
+  String get sleepCustomLabel;
+
+  /// No description provided for @sleepCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From {min} to {max} minutes'**
+  String sleepCustomHint(int min, int max);
+
+  /// No description provided for @sleepStartCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get sleepStartCustom;
+
+  /// No description provided for @sleepRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns off at {time}'**
+  String sleepRunning(String time);
+
+  /// No description provided for @sleepCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel timer'**
+  String get sleepCancel;
+
+  /// No description provided for @sleepDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get sleepDismiss;
+
+  /// No description provided for @sleepSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The sleep timer turned the TV off.'**
+  String get sleepSent;
+
+  /// No description provided for @sleepAlreadyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The sleep timer ended. The TV was already off, so nothing was sent.'**
+  String get sleepAlreadyOff;
+
+  /// No description provided for @sleepAppClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sleep timer ended without turning the TV off, because the app was closed.'**
+  String get sleepAppClosed;
+
+  /// No description provided for @sleepFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sleep timer couldn\'t turn the TV off: {reason}'**
+  String sleepFailed(String reason);
 }
 
 class _AppLocalizationsDelegate

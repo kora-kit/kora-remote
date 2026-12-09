@@ -11,6 +11,8 @@ import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/features/infrared/data/infrared_providers.dart';
 import 'package:brick_remote/features/infrared/data/memory_infrared_repository.dart';
 import 'package:brick_remote/features/infrared/domain/code_file_source.dart';
+import 'package:brick_remote/features/sleep/data/memory_sleep_timer_repository.dart';
+import 'package:brick_remote/features/sleep/data/sleep_providers.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_remote/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -60,6 +62,7 @@ Future<void> pumpApp(
   MemoryCompatibilityRepository? compatibility,
   MemoryUserDataRepository? userData,
   MemoryDataFileStore? dataFiles,
+  MemorySleepTimerRepository? sleep,
   Look look = const Look(),
 }) async {
   await tester.pumpWidget(
@@ -71,6 +74,9 @@ Future<void> pumpApp(
         ),
         codeFileSourceProvider.overrideWithValue(files ?? FixedCodeFile()),
         localNetworkProvider.overrideWithValue(network ?? MemoryLocalNetwork()),
+        sleepTimerRepositoryProvider.overrideWithValue(
+          sleep ?? MemorySleepTimerRepository(),
+        ),
         userDataRepositoryProvider.overrideWithValue(
           userData ?? MemoryUserDataRepository(),
         ),

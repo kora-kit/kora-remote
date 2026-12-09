@@ -337,5 +337,50 @@
   "privacyTrackingTitle": "No tracking",
   "privacyTrackingBody": "No analytics, ads, crash reports or accounts.",
   "privacyPermissionsTitle": "Permissions",
-  "privacyPermissionsBody": "Local network access, asked when you first search, and the infrared emitter where the phone has one."
+  "privacyPermissionsBody": "Local network access, asked when you first search, and the infrared emitter where the phone has one.",
+  "sleepOpen": "Sleep timer",
+  "sleepTitle": "Turn off after",
+  "sleepKeepOpen": "Keep Brick Remote open, even in the background. The TV is turned off only while the app is still running.",
+  "sleepMinutes": "{minutes} minutes",
+  "@sleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCustomLabel": "Other time, in minutes",
+  "sleepCustomHint": "From {min} to {max} minutes",
+  "@sleepCustomHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepStartCustom": "Start timer",
+  "sleepRunning": "Turns off at {time}",
+  "@sleepRunning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepCancel": "Cancel timer",
+  "sleepDismiss": "OK",
+  "sleepSent": "The sleep timer turned the TV off.",
+  "sleepAlreadyOff": "The sleep timer ended. The TV was already off, so nothing was sent.",
+  "sleepAppClosed": "The sleep timer ended without turning the TV off, because the app was closed.",
+  "sleepFailed": "The sleep timer couldn't turn the TV off: {reason}",
+  "@sleepFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

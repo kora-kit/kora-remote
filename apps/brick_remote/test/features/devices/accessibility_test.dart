@@ -7,6 +7,8 @@ import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/infrared/data/memory_infrared_repository.dart';
 import 'package:brick_remote/features/infrared/domain/code_file_source.dart';
 import 'package:brick_remote/features/infrared/domain/code_set.dart';
+import 'package:brick_remote/features/sleep/data/memory_sleep_timer_repository.dart';
+import 'package:brick_remote/features/sleep/domain/sleep_timer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
@@ -99,6 +101,24 @@ void main() {
         await tester.tap(find.text(l10n.familySonyBravia));
         await tester.pumpAndSettle();
         expect(find.text(l10n.compatRouteNetwork), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+      });
+
+      testWidgets('the sleep timer', (tester) async {
+        final repository = _withLounge()
+          ..connection = const ConnectionReady({
+            RemoteKey.powerOff,
+            RemoteKey.select,
+          });
+        final sleep = MemorySleepTimerRepository()
+          ..states['lounge'] = SleepRunning(DateTime.utc(2026, 12, 9, 22));
+        await pumpApp(tester, repository, sleep: sleep, look: look);
+        await tester.tap(find.text('Lounge'));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.sleepCancel), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+        await tester.tap(find.text(l10n.sleepOpen));
+        await tester.pumpAndSettle();
         await _meetsGuidelines(tester, look);
       });
 
