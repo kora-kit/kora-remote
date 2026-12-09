@@ -82,6 +82,16 @@ void main() {
         await _meetsGuidelines(tester, look);
       });
 
+      testWidgets('what will work', (tester) async {
+        await pumpApp(tester, MemoryDevicesRepository(), look: look);
+        await tester.tap(find.text(l10n.compatOpen));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.familySonyBravia));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.compatRouteNetwork), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+      });
+
       testWidgets('a sleeping TV', (tester) async {
         final repository = _withLounge()
           ..connection = const ConnectionAsleep(canWake: true);

@@ -563,4 +563,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layoutReset => 'Reset';
+
+  @override
+  String get compatTitle => 'What will work';
+
+  @override
+  String get compatOpen => 'Check what will work';
+
+  @override
+  String compatOpenFor(String family) {
+    return 'What works with $family';
+  }
+
+  @override
+  String get compatIntro =>
+      'Pick the kind of device. Nothing is sent anywhere; the answer comes from this app.';
+
+  @override
+  String get compatLoading => 'Looking it up';
+
+  @override
+  String get compatSupported => 'Supported';
+
+  @override
+  String get compatNotYet => 'Not supported yet';
+
+  @override
+  String get compatChooseAnother => 'Choose another device';
+
+  @override
+  String get compatWorks => 'What works';
+
+  @override
+  String get compatBefore => 'Before you start, on the device';
+
+  @override
+  String get compatWontWork => 'What won\'t work';
+
+  @override
+  String get compatRouteNetwork => 'Works over your home Wi-Fi network.';
+
+  @override
+  String get compatRouteInfrared =>
+      'Works by infrared from this phone, with a code file you import.';
+
+  @override
+  String get compatRouteNone =>
+      'Brick Remote can\'t control this device from this phone yet.';
+
+  @override
+  String get compatFeatureKeys => 'Remote keys';
+
+  @override
+  String get compatFeatureText => 'Typing text';
+
+  @override
+  String get compatFeatureApps => 'Opening apps';
+
+  @override
+  String get compatFeatureInputs => 'Switching inputs';
+
+  @override
+  String get compatFeatureWake => 'Waking it from sleep';
+
+  @override
+  String get compatStepSameNetwork =>
+      'Connect the device and this phone to the same Wi-Fi network';
+
+  @override
+  String get compatStepRemoteControl =>
+      'Turn on remote control and IP control in the network settings';
+
+  @override
+  String get compatStepPreSharedKey =>
+      'Set its sign-in to use a pre-shared key, and choose a key';
+
+  @override
+  String get compatStepRemoteStart =>
+      'Turn on remote start, so it can be turned on from the phone';
+
+  @override
+  String get compatStepWakeFromNetwork =>
+      'Turn on waking from the network, to wake it from sleep';
+
+  @override
+  String get compatStepImportCodeFile =>
+      'Have a code file for this device ready to import';
+
+  @override
+  String get compatGapHttpsOnly => 'Models that only accept secure connections';
+
+  @override
+  String get compatGapNotYet => 'Control over the network: not supported yet';
+
+  @override
+  String get compatGapNoEmitter =>
+      'Infrared: this phone has no infrared emitter';
+
+  @override
+  String get familySonyBravia => 'Sony BRAVIA';
+
+  @override
+  String get familyLgWebos => 'LG webOS';
+
+  @override
+  String get familyFireTv => 'Fire TV';
+
+  @override
+  String get familyAndroidTv => 'Android TV';
+
+  @override
+  String get familyGoogleTv => 'Google TV';
+
+  @override
+  String get familyRoku => 'Roku';
+
+  @override
+  String get familyOther => 'Not listed';
 }

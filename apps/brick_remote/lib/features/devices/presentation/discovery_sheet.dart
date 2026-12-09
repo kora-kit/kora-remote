@@ -1,5 +1,7 @@
 import 'package:brick_remote/app/result.dart';
 import 'package:brick_remote/app/router.dart';
+import 'package:brick_remote/features/compatibility/presentation/compat_text.dart';
+import 'package:brick_remote/features/compatibility/presentation/compatibility_sheet.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/discovery.dart';
 import 'package:brick_remote/features/devices/presentation/add_device_sheet.dart';
@@ -134,6 +136,14 @@ class _Summary extends ConsumerWidget {
             onPressed: ref
                 .read(discoveryControllerProvider.notifier)
                 .openSettings,
+          ),
+        for (final family in {
+          for (final candidate in state.candidates) candidate.family,
+        })
+          BrickListItem(
+            title: l10n.compatOpenFor(l10n.familyName(family)),
+            icon: Icons.fact_check_outlined,
+            onTap: () => CompatibilitySheet.show(context, family: family),
           ),
         if (state.others > 0)
           BrickListItem(title: l10n.discoveryOthers(state.others)),

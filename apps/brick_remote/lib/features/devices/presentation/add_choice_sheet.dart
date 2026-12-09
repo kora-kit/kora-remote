@@ -1,4 +1,5 @@
 import 'package:brick_remote/app/router.dart';
+import 'package:brick_remote/features/compatibility/presentation/compatibility_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/add_device_sheet.dart';
 import 'package:brick_remote/features/infrared/data/infrared_providers.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
@@ -7,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum AddChoice { address, infrared }
+enum AddChoice { address, infrared, compatibility }
 
 class AddChoiceSheet extends ConsumerWidget {
   const new({super.key});
@@ -24,6 +25,8 @@ class AddChoiceSheet extends ConsumerWidget {
         await AddDeviceSheet.show(context);
       case AddChoice.infrared:
         await context.push(AppRoutes.infraredSetup);
+      case AddChoice.compatibility:
+        await CompatibilitySheet.show(context);
       case null:
         return;
     }
@@ -50,6 +53,11 @@ class AddChoiceSheet extends ConsumerWidget {
             icon: Icons.settings_remote_outlined,
             onTap: () => navigator.pop(AddChoice.infrared),
           ),
+        BrickListItem(
+          title: l10n.compatOpen,
+          icon: Icons.fact_check_outlined,
+          onTap: () => navigator.pop(AddChoice.compatibility),
+        ),
       ],
     );
   }

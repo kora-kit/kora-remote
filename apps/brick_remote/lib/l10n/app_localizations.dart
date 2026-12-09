@@ -1083,6 +1083,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset'**
   String get layoutReset;
+
+  /// No description provided for @compatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What will work'**
+  String get compatTitle;
+
+  /// No description provided for @compatOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check what will work'**
+  String get compatOpen;
+
+  /// No description provided for @compatOpenFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What works with {family}'**
+  String compatOpenFor(String family);
+
+  /// No description provided for @compatIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the kind of device. Nothing is sent anywhere; the answer comes from this app.'**
+  String get compatIntro;
+
+  /// No description provided for @compatLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking it up'**
+  String get compatLoading;
+
+  /// No description provided for @compatSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported'**
+  String get compatSupported;
+
+  /// No description provided for @compatNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported yet'**
+  String get compatNotYet;
+
+  /// No description provided for @compatChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another device'**
+  String get compatChooseAnother;
+
+  /// No description provided for @compatWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'What works'**
+  String get compatWorks;
+
+  /// No description provided for @compatBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start, on the device'**
+  String get compatBefore;
+
+  /// No description provided for @compatWontWork.
+  ///
+  /// In en, this message translates to:
+  /// **'What won\'t work'**
+  String get compatWontWork;
+
+  /// No description provided for @compatRouteNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Works over your home Wi-Fi network.'**
+  String get compatRouteNetwork;
+
+  /// No description provided for @compatRouteInfrared.
+  ///
+  /// In en, this message translates to:
+  /// **'Works by infrared from this phone, with a code file you import.'**
+  String get compatRouteInfrared;
+
+  /// No description provided for @compatRouteNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Remote can\'t control this device from this phone yet.'**
+  String get compatRouteNone;
+
+  /// No description provided for @compatFeatureKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote keys'**
+  String get compatFeatureKeys;
+
+  /// No description provided for @compatFeatureText.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing text'**
+  String get compatFeatureText;
+
+  /// No description provided for @compatFeatureApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening apps'**
+  String get compatFeatureApps;
+
+  /// No description provided for @compatFeatureInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching inputs'**
+  String get compatFeatureInputs;
+
+  /// No description provided for @compatFeatureWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Waking it from sleep'**
+  String get compatFeatureWake;
+
+  /// No description provided for @compatStepSameNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the device and this phone to the same Wi-Fi network'**
+  String get compatStepSameNetwork;
+
+  /// No description provided for @compatStepRemoteControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on remote control and IP control in the network settings'**
+  String get compatStepRemoteControl;
+
+  /// No description provided for @compatStepPreSharedKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Set its sign-in to use a pre-shared key, and choose a key'**
+  String get compatStepPreSharedKey;
+
+  /// No description provided for @compatStepRemoteStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on remote start, so it can be turned on from the phone'**
+  String get compatStepRemoteStart;
+
+  /// No description provided for @compatStepWakeFromNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on waking from the network, to wake it from sleep'**
+  String get compatStepWakeFromNetwork;
+
+  /// No description provided for @compatStepImportCodeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a code file for this device ready to import'**
+  String get compatStepImportCodeFile;
+
+  /// No description provided for @compatGapHttpsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Models that only accept secure connections'**
+  String get compatGapHttpsOnly;
+
+  /// No description provided for @compatGapNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Control over the network: not supported yet'**
+  String get compatGapNotYet;
+
+  /// No description provided for @compatGapNoEmitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Infrared: this phone has no infrared emitter'**
+  String get compatGapNoEmitter;
+
+  /// No description provided for @familySonyBravia.
+  ///
+  /// In en, this message translates to:
+  /// **'Sony BRAVIA'**
+  String get familySonyBravia;
+
+  /// No description provided for @familyLgWebos.
+  ///
+  /// In en, this message translates to:
+  /// **'LG webOS'**
+  String get familyLgWebos;
+
+  /// No description provided for @familyFireTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire TV'**
+  String get familyFireTv;
+
+  /// No description provided for @familyAndroidTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Android TV'**
+  String get familyAndroidTv;
+
+  /// No description provided for @familyGoogleTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Google TV'**
+  String get familyGoogleTv;
+
+  /// No description provided for @familyRoku.
+  ///
+  /// In en, this message translates to:
+  /// **'Roku'**
+  String get familyRoku;
+
+  /// No description provided for @familyOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed'**
+  String get familyOther;
 }
 
 class _AppLocalizationsDelegate

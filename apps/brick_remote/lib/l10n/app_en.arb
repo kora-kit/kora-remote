@@ -233,5 +233,47 @@
   "layoutMoveUp": "Move earlier",
   "layoutMoveDown": "Move later",
   "layoutHide": "Hide",
-  "layoutReset": "Reset"
+  "layoutReset": "Reset",
+  "compatTitle": "What will work",
+  "compatOpen": "Check what will work",
+  "compatOpenFor": "What works with {family}",
+  "@compatOpenFor": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "compatIntro": "Pick the kind of device. Nothing is sent anywhere; the answer comes from this app.",
+  "compatLoading": "Looking it up",
+  "compatSupported": "Supported",
+  "compatNotYet": "Not supported yet",
+  "compatChooseAnother": "Choose another device",
+  "compatWorks": "What works",
+  "compatBefore": "Before you start, on the device",
+  "compatWontWork": "What won't work",
+  "compatRouteNetwork": "Works over your home Wi-Fi network.",
+  "compatRouteInfrared": "Works by infrared from this phone, with a code file you import.",
+  "compatRouteNone": "Brick Remote can't control this device from this phone yet.",
+  "compatFeatureKeys": "Remote keys",
+  "compatFeatureText": "Typing text",
+  "compatFeatureApps": "Opening apps",
+  "compatFeatureInputs": "Switching inputs",
+  "compatFeatureWake": "Waking it from sleep",
+  "compatStepSameNetwork": "Connect the device and this phone to the same Wi-Fi network",
+  "compatStepRemoteControl": "Turn on remote control and IP control in the network settings",
+  "compatStepPreSharedKey": "Set its sign-in to use a pre-shared key, and choose a key",
+  "compatStepRemoteStart": "Turn on remote start, so it can be turned on from the phone",
+  "compatStepWakeFromNetwork": "Turn on waking from the network, to wake it from sleep",
+  "compatStepImportCodeFile": "Have a code file for this device ready to import",
+  "compatGapHttpsOnly": "Models that only accept secure connections",
+  "compatGapNotYet": "Control over the network: not supported yet",
+  "compatGapNoEmitter": "Infrared: this phone has no infrared emitter",
+  "familySonyBravia": "Sony BRAVIA",
+  "familyLgWebos": "LG webOS",
+  "familyFireTv": "Fire TV",
+  "familyAndroidTv": "Android TV",
+  "familyGoogleTv": "Google TV",
+  "familyRoku": "Roku",
+  "familyOther": "Not listed"
 }

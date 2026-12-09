@@ -72,6 +72,7 @@ class BridgeDevicesRepository implements DevicesRepository {
               address: candidate.address,
               name: candidate.name,
               saved: candidate.saved,
+              family: candidate.family,
             ),
           ),
           rust.RemoteDiscoveryEvent_Finished(

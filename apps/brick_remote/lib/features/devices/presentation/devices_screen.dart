@@ -1,4 +1,5 @@
 import 'package:brick_remote/app/router.dart';
+import 'package:brick_remote/features/compatibility/presentation/compatibility_sheet.dart';
 import 'package:brick_remote/features/devices/domain/saved_device.dart';
 import 'package:brick_remote/features/devices/presentation/add_choice_sheet.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
@@ -42,6 +43,11 @@ class DevicesScreen extends ConsumerWidget {
           icon: Icons.settings_remote_outlined,
           title: l10n.devicesEmptyTitle,
           message: l10n.devicesEmptyMessage,
+          action: BrickButton(
+            label: l10n.compatOpen,
+            variant: BrickButtonVariant.secondary,
+            onPressed: () => CompatibilitySheet.show(context),
+          ),
         ),
         error: (_, failure) => BrickEmptyState(
           icon: Icons.error_outline,

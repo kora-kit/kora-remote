@@ -10,6 +10,7 @@ abstract class Candidate with _$Candidate {
     required String address,
     required String name,
     required bool saved,
+    @Default('sony-bravia') String family,
   }) = _Candidate;
 }
 

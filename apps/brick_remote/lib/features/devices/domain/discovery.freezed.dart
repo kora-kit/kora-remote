@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Candidate {
 
- String get identity; String get address; String get name; bool get saved;
+ String get identity; String get address; String get name; bool get saved; String get family;
 /// Create a copy of Candidate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $CandidateCopyWith<Candidate> get copyWith => _$CandidateCopyWithImpl<Candidate>
 @override
 bool operator ==(Object other) {
   final _this = this as Candidate;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Candidate&&(identical(other.identity, _this.identity) || other.identity == _this.identity)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.saved, _this.saved) || other.saved == _this.saved));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Candidate&&(identical(other.identity, _this.identity) || other.identity == _this.identity)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.saved, _this.saved) || other.saved == _this.saved)&&(identical(other.family, _this.family) || other.family == _this.family));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Candidate;
-  return Object.hash(runtimeType,_this.identity,_this.address,_this.name,_this.saved);
+  return Object.hash(runtimeType,_this.identity,_this.address,_this.name,_this.saved,_this.family);
 }
 
 @override
 String toString() {
   final _this = this as Candidate;
-  return 'Candidate(identity: ${_this.identity}, address: ${_this.address}, name: ${_this.name}, saved: ${_this.saved})';
+  return 'Candidate(identity: ${_this.identity}, address: ${_this.address}, name: ${_this.name}, saved: ${_this.saved}, family: ${_this.family})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $CandidateCopyWith<$Res>  {
   factory $CandidateCopyWith(Candidate value, $Res Function(Candidate) _then) = _$CandidateCopyWithImpl;
 @useResult
 $Res call({
- String identity, String address, String name, bool saved
+ String identity, String address, String name, bool saved, String family
 });
 
 
@@ -68,13 +68,14 @@ class _$CandidateCopyWithImpl<$Res>
 
 /// Create a copy of Candidate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? identity = null,Object? address = null,Object? name = null,Object? saved = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? identity = null,Object? address = null,Object? name = null,Object? saved = null,Object? family = null,}) {
   return _then(Candidate(
 identity: null == identity ? _self.identity : identity // ignore: cast_nullable_to_non_nullable
 as String,address: null == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,saved: null == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,family: null == family ? _self.family : family // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String identity,  String address,  String name,  bool saved)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String identity,  String address,  String name,  bool saved,  String family)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Candidate() when $default != null:
-return $default(_that.identity,_that.address,_that.name,_that.saved);case _:
+return $default(_that.identity,_that.address,_that.name,_that.saved,_that.family);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.identity,_that.address,_that.name,_that.saved);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String identity,  String address,  String name,  bool saved)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String identity,  String address,  String name,  bool saved,  String family)  $default,) {final _that = this;
 switch (_that) {
 case _Candidate():
-return $default(_that.identity,_that.address,_that.name,_that.saved);case _:
+return $default(_that.identity,_that.address,_that.name,_that.saved,_that.family);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.identity,_that.address,_that.name,_that.saved);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String identity,  String address,  String name,  bool saved)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String identity,  String address,  String name,  bool saved,  String family)?  $default,) {final _that = this;
 switch (_that) {
 case _Candidate() when $default != null:
-return $default(_that.identity,_that.address,_that.name,_that.saved);case _:
+return $default(_that.identity,_that.address,_that.name,_that.saved,_that.family);case _:
   return null;
 
 }
@@ -215,13 +216,14 @@ return $default(_that.identity,_that.address,_that.name,_that.saved);case _:
 
 
 class _Candidate implements Candidate {
-  const _Candidate({required this.identity, required this.address, required this.name, required this.saved});
+  const _Candidate({required this.identity, required this.address, required this.name, required this.saved, this.family = 'sony-bravia'});
   
 
 @override final  String identity;
 @override final  String address;
 @override final  String name;
 @override final  bool saved;
+@override@JsonKey() final  String family;
 
 /// Create a copy of Candidate
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +235,18 @@ _$CandidateCopyWith<_Candidate> get copyWith => __$CandidateCopyWithImpl<_Candid
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Candidate&&(identical(other.identity, identity) || other.identity == identity)&&(identical(other.address, address) || other.address == address)&&(identical(other.name, name) || other.name == name)&&(identical(other.saved, saved) || other.saved == saved));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Candidate&&(identical(other.identity, identity) || other.identity == identity)&&(identical(other.address, address) || other.address == address)&&(identical(other.name, name) || other.name == name)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.family, family) || other.family == family));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,identity,address,name,saved);
+    return Object.hash(runtimeType,identity,address,name,saved,family);
 }
 
 @override
 String toString() {
-    return 'Candidate(identity: $identity, address: $address, name: $name, saved: $saved)';
+    return 'Candidate(identity: $identity, address: $address, name: $name, saved: $saved, family: $family)';
 }
 
 
@@ -255,7 +257,7 @@ abstract mixin class _$CandidateCopyWith<$Res> implements $CandidateCopyWith<$Re
   factory _$CandidateCopyWith(_Candidate value, $Res Function(_Candidate) _then) = __$CandidateCopyWithImpl;
 @override @useResult
 $Res call({
- String identity, String address, String name, bool saved
+ String identity, String address, String name, bool saved, String family
 });
 
 
@@ -272,13 +274,14 @@ class __$CandidateCopyWithImpl<$Res>
 
 /// Create a copy of Candidate
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? identity = null,Object? address = null,Object? name = null,Object? saved = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? identity = null,Object? address = null,Object? name = null,Object? saved = null,Object? family = null,}) {
   return _then(_Candidate(
 identity: null == identity ? _self.identity : identity // ignore: cast_nullable_to_non_nullable
 as String,address: null == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,saved: null == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,family: null == family ? _self.family : family // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
