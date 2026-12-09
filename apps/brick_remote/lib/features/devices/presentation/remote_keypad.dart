@@ -2,11 +2,13 @@ import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
 import 'package:brick_remote/features/devices/domain/key_layout.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
+import 'package:brick_remote/features/devices/domain/touchpad.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
 import 'package:brick_remote/features/devices/presentation/key_blocks.dart';
 import 'package:brick_remote/features/devices/presentation/remote_controller.dart';
 import 'package:brick_remote/features/devices/presentation/remote_extras.dart';
 import 'package:brick_remote/features/devices/presentation/remote_key_text.dart';
+import 'package:brick_remote/features/devices/presentation/touchpad.dart';
 import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +26,7 @@ class RemoteKeypad extends ConsumerStatefulWidget {
 
 class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
   DeviceFailure? _failure;
+  bool _touchpad = false;
 
   RemoteController get _remote =>
       ref.read(remoteControllerProvider(widget.deviceId).notifier);
@@ -63,8 +66,23 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
             tone: BrickTone.warning,
           ),
         RemoteExtras(deviceId: widget.deviceId, connection: widget.connection),
+        if (keys.any(touchpadKeys.contains)) ...[
+          BrickSegmentedChoice<bool>(
+            segments: [
+              BrickSegment(value: false, label: l10n.remoteModeButtons),
+              BrickSegment(value: true, label: l10n.remoteModeTouchpad),
+            ],
+            selected: _touchpad,
+            onChanged: (value) => setState(() => _touchpad = value),
+          ),
+          SizedBox(height: spacing.md),
+        ],
         for (final block in blocks) ...[
           switch (block) {
+            DirectionBlock(:final keys) when _touchpad => _TouchpadBlock(
+              keys: keys,
+              actions: actions,
+            ),
             DirectionBlock(:final keys) => _KeyGrid(
               grid: directionGrid,
               keys: keys,
@@ -114,6 +132,35 @@ class _KeyGrid extends StatelessWidget {
                 ],
               ),
             ),
+      ],
+    );
+  }
+}
+
+class _TouchpadBlock extends StatelessWidget {
+  const new({required this.keys, required this.actions});
+
+  final Set<RemoteKey> keys;
+  final _KeyActions actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Touchpad(
+          keys: keys,
+          press: actions.press,
+          hold: actions.hold,
+          release: actions.release,
+        ),
+        SizedBox(height: context.brick.spacing.sm),
+        _KeyRow(
+          keys: [
+            for (final key in touchpadKeys)
+              if (keys.contains(key)) key,
+          ],
+          actions: actions,
+        ),
       ],
     );
   }

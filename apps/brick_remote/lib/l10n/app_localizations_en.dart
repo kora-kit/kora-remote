@@ -507,4 +507,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoveryOpenSettings => 'Open settings';
+
+  @override
+  String get remoteModeButtons => 'Buttons';
+
+  @override
+  String get remoteModeTouchpad => 'Touchpad';
+
+  @override
+  String get remoteTouchpadLabel => 'Touchpad. Swipe to move, tap to select.';
+
+  @override
+  String get remoteTouchpadHint =>
+      'Swipe to move. Tap to select. Swipe and hold to keep moving.';
 }

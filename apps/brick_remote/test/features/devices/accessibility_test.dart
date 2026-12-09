@@ -62,6 +62,16 @@ void main() {
         await _meetsGuidelines(tester, look);
       });
 
+      testWidgets('the touchpad', (tester) async {
+        await pumpApp(tester, _withLounge(), look: look);
+        await tester.tap(find.text('Lounge'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.remoteModeTouchpad));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.remoteTouchpadHint), findsOneWidget);
+        await _meetsGuidelines(tester, look);
+      });
+
       testWidgets('a sleeping TV', (tester) async {
         final repository = _withLounge()
           ..connection = const ConnectionAsleep(canWake: true);

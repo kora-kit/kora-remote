@@ -975,6 +975,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get discoveryOpenSettings;
+
+  /// No description provided for @remoteModeButtons.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons'**
+  String get remoteModeButtons;
+
+  /// No description provided for @remoteModeTouchpad.
+  ///
+  /// In en, this message translates to:
+  /// **'Touchpad'**
+  String get remoteModeTouchpad;
+
+  /// No description provided for @remoteTouchpadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Touchpad. Swipe to move, tap to select.'**
+  String get remoteTouchpadLabel;
+
+  /// No description provided for @remoteTouchpadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to move. Tap to select. Swipe and hold to keep moving.'**
+  String get remoteTouchpadHint;
 }
 
 class _AppLocalizationsDelegate
