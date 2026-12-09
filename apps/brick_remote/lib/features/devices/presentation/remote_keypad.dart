@@ -1,7 +1,9 @@
 import 'package:brick_remote/features/devices/domain/device_connection.dart';
 import 'package:brick_remote/features/devices/domain/device_failure.dart';
+import 'package:brick_remote/features/devices/domain/key_layout.dart';
 import 'package:brick_remote/features/devices/domain/remote_key.dart';
 import 'package:brick_remote/features/devices/presentation/device_failure_text.dart';
+import 'package:brick_remote/features/devices/presentation/key_blocks.dart';
 import 'package:brick_remote/features/devices/presentation/remote_controller.dart';
 import 'package:brick_remote/features/devices/presentation/remote_extras.dart';
 import 'package:brick_remote/features/devices/presentation/remote_key_text.dart';
@@ -9,42 +11,6 @@ import 'package:brick_remote/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
-const List<List<RemoteKey>> _groups = [
-  [RemoteKey.powerToggle, RemoteKey.powerOn, RemoteKey.powerOff],
-  [RemoteKey.back, RemoteKey.home, RemoteKey.menu, RemoteKey.info],
-  [RemoteKey.input, RemoteKey.captions],
-  [
-    RemoteKey.volumeDown,
-    RemoteKey.mute,
-    RemoteKey.volumeUp,
-    RemoteKey.channelDown,
-    RemoteKey.channelUp,
-  ],
-  [
-    RemoteKey.previous,
-    RemoteKey.rewind,
-    RemoteKey.play,
-    RemoteKey.pause,
-    RemoteKey.playPause,
-    RemoteKey.stop,
-    RemoteKey.fastForward,
-    RemoteKey.next,
-  ],
-  [
-    RemoteKey.digit1,
-    RemoteKey.digit2,
-    RemoteKey.digit3,
-    RemoteKey.digit4,
-    RemoteKey.digit5,
-    RemoteKey.digit6,
-    RemoteKey.digit7,
-    RemoteKey.digit8,
-    RemoteKey.digit9,
-    RemoteKey.digit0,
-  ],
-  [RemoteKey.red, RemoteKey.green, RemoteKey.yellow, RemoteKey.blue],
-];
 
 class RemoteKeypad extends ConsumerStatefulWidget {
   const new({required this.deviceId, required this.connection, super.key});
@@ -87,13 +53,7 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
         message: l10n.remoteNoKeysMessage,
       );
     }
-    final groups = [
-      for (final group in _groups)
-        [
-          for (final key in group)
-            if (keys.contains(key)) key,
-        ],
-    ].where((group) => group.isNotEmpty);
+    final blocks = keyBlocks(const KeyLayout().arrange(keys));
     final actions = _KeyActions(press: _press, hold: _hold, release: _release);
     return ListView(
       children: [
@@ -103,52 +63,57 @@ class _RemoteKeypadState extends ConsumerState<RemoteKeypad> {
             tone: BrickTone.warning,
           ),
         RemoteExtras(deviceId: widget.deviceId, connection: widget.connection),
-        _DirectionPad(keys: keys, actions: actions),
-        for (final group in groups) ...[
+        for (final block in blocks) ...[
+          switch (block) {
+            DirectionBlock(:final keys) => _KeyGrid(
+              grid: directionGrid,
+              keys: keys,
+              actions: actions,
+            ),
+            NumberBlock(:final keys) => _KeyGrid(
+              grid: numberGrid,
+              keys: keys,
+              actions: actions,
+            ),
+            RowBlock(:final keys) => _KeyRow(keys: keys, actions: actions),
+          },
           SizedBox(height: spacing.md),
-          _KeyRow(keys: group, actions: actions),
         ],
       ],
     );
   }
 }
 
-class _DirectionPad extends StatelessWidget {
-  const new({required this.keys, required this.actions});
+class _KeyGrid extends StatelessWidget {
+  const new({required this.grid, required this.keys, required this.actions});
 
+  final List<List<RemoteKey?>> grid;
   final Set<RemoteKey> keys;
   final _KeyActions actions;
 
   @override
   Widget build(BuildContext context) {
-    final rows = [
-      [null, RemoteKey.up, null],
-      [RemoteKey.left, RemoteKey.select, RemoteKey.right],
-      [null, RemoteKey.down, null],
-    ];
-    if (!rows.expand((row) => row).any(keys.contains)) {
-      return const SizedBox.shrink();
-    }
     final spacing = context.brick.spacing;
     return Column(
       children: [
-        for (final row in rows)
-          Padding(
-            padding: EdgeInsets.only(bottom: spacing.xs),
-            child: Row(
-              children: [
-                for (final key in row)
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
-                      child: key != null && keys.contains(key)
-                          ? _KeyButton(remoteKey: key, actions: actions)
-                          : const SizedBox.shrink(),
+        for (final row in grid)
+          if (row.any(keys.contains))
+            Padding(
+              padding: EdgeInsets.only(bottom: spacing.xs),
+              child: Row(
+                children: [
+                  for (final key in row)
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
+                        child: key != null && keys.contains(key)
+                            ? _KeyButton(remoteKey: key, actions: actions)
+                            : const SizedBox.shrink(),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
       ],
     );
   }
