@@ -1,6 +1,6 @@
 # Infrared sending — behavioural specification
 
-Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Platform behaviour comes from Android's public API reference; encodings come from the public component maker's description listed in Sources. No infrared code database, remote app, community protocol list or GPL, LGPL or AGPL infrared software was read, run or inspected, and none may be used to write or test this feature.
+Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions, and again on 2026-12-09 with the owner's approval of audit decision 8 (number-code import now, a vetted CC0 code subset after a licence check, other foreign formats stay blocked). Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Platform behaviour comes from Android's public API reference; encodings come from the public component maker's description listed in Sources. No infrared code database, remote app, community protocol list or GPL, LGPL or AGPL infrared software was read, run or inspected, and none may be used to write or test this feature.
 
 MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W5 and the `remote.ircodeset.import` and `remote.ir.encode` commands of `brick-remote-mvp.md`.
 
@@ -8,7 +8,13 @@ MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W5 and the `remo
 
 In: detecting an emitter, importing code sets the user provides in our own open format, turning a code into a carrier frequency and a mark and space pattern, checking it against the emitter, sending it, and holding a key.
 
-Out: learning codes from a remote (phones have no receiver), a bundled code database (plan decision 12), Pronto and other foreign file formats, encodings other than those below (Sony's own infrared format and RC-6 wait for a public first-party description; devices that use them work through raw codes until then), and iPhones, which have no emitter.
+Also in, added on 2026-12-09 for milestone M5:
+
+- Number-code import: codes written in the widely published Pronto hex form, inside our own file format (B2.2) or pasted one key at a time (W4). The format's rules are written into B8 in M0 from a public, non-copyleft description of it (section 8). Until B8 is written, this MUST NOT be built.
+- A bundled code subset: a small set of code sets taken only from files released under CC0, each checked file by file (section 8). It replaces plan decision 12's "no bundled database" for these files only. Until the check passes, nothing is bundled.
+- A code finder that walks the user through the bundled sets for a device kind with test presses (W3). It exists only once the bundled subset does.
+
+Out: learning codes from a remote (phones have no receiver), a downloaded or full-size code database, codes for air conditioners, file formats with no non-copyleft public description (including the file format of a widely sold infrared and radio multitool, which stays blocked), other foreign file formats, encodings other than those below (Sony's own infrared format and RC-6 wait for a public first-party description; devices that use them work through raw codes until then), and iPhones, which have no emitter.
 
 ## 2. Principles
 
@@ -30,6 +36,20 @@ Out: learning codes from a remote (phones have no receiver), a bundled code data
 
 1. A tap sends one frame for the key (B4).
 2. Holding sends the key's repeat form while held (B5) and stops at release, at the hold cap, or when the screen closes.
+
+### W3. Find codes (M5, once the bundled subset exists)
+
+1. Offered in setup when the phone has an emitter and the bundled subset has sets for the chosen device kind.
+2. The app proposes the bundled sets for that kind, one at a time, in a fixed order. For each, the user sends a test press of power or volume and says whether the device responded.
+3. "Yes" proposes the set; the user can test more keys, then save the device with that set. "No" moves to the next set. The user may stop at any time; nothing is saved until they save.
+4. When every set has been tried, the app says no bundled set matched and offers import (W1) and number-code entry (W4).
+5. A bundled set keeps its source and licence, shown on the device's details. Bundled sets are not copied into exports; an export refers to them by their bundled id and version, and import restores the link when the same set is bundled.
+
+### W4. Enter number codes (M5)
+
+1. In setup or on an infrared device's details, the user can paste one number code for one key.
+2. The app checks it (B8) and shows whether this phone can send it (B3). An invalid code is refused with the first problem; nothing is stored.
+3. Pasted codes form the user's own code set for that device, with source "entered by the user" unless the user writes another source and licence.
 
 Failures: no emitter (option hidden), file invalid or too large, file from a newer version, no sendable codes, carrier out of the emitter's range, pattern too long, emitter busy or failed.
 
@@ -58,6 +78,8 @@ Failures: no emitter (option hidden), file invalid or too large, file from a new
    - `nec-extended`: `address` 0 to 65535, `command` 0 to 255
    - `rc5`: `address` 0 to 31, `command` 0 to 127
    - `raw`: `carrier_hz` 20000 to 60000 and `pattern`, 1 to 512 positive integers in microseconds, each at most 100000, starting with on, with a total under 2 seconds
+   - `pronto` (added 2026-12-09): `pronto`, a string of four-hex-digit words separated by single spaces, at most 516 words, read as in B8. Its result must meet the `raw` limits above
+   A file that uses `pronto` keeps `schema_version` 1 only if B8 is written before the first release; otherwise it is `schema_version` 2.
 3. A key may appear once per set. Unknown keys, unknown protocols, out-of-range numbers or extra fields MUST make the whole file fail with a message naming the first problem; nothing is imported from a failed file.
 4. A file with a higher `schema_version` than the app knows is refused with a message naming that version.
 5. The same file imported twice is one code set; the second import is reported as already present.
@@ -104,12 +126,25 @@ All durations are in microseconds. Each encoder MUST produce a pattern whose dec
 1. A decoder turns a pattern and carrier back into protocol, address and command, allowing each duration to differ from the nominal value by up to 25 percent.
 2. It exists so that tests can check encoders as relations. The app never receives infrared, and the decoder is not reachable from the UI.
 
+### B7. Bundled subset
+
+1. Every bundled file is listed in `ATTRIBUTION.md` with path, author, source, version and licence in the commit that adds it, and every licence is CC0 (rules 13 and 66).
+2. Bundled sets are read-only. The user can copy one into their own set and edit the copy.
+3. Bundled sets carry a bundled id and a version. A newer app version may update a bundled set; a device keeps using it unless the new version drops a key the device's layout shows, in which case the device keeps the older copy.
+
+### B8. Number codes
+
+1. Placeholder. Written in M0 from a public, non-copyleft description of the Pronto hex form (section 8). It will define how the words give the carrier and the on and off durations, which kinds of code are accepted, and how the repeat part is used for holding.
+2. Until then `remote.ir.pronto_parse` and the `pronto` protocol return "unsupported protocol".
+
 ## 5. Commands
 
 | Command | Input | Output | Failures |
 | --- | --- | --- | --- |
 | `remote.ircodeset.import` | file bytes | code set, with each code's sendability and reason | no emitter, invalid file (first problem), too large, newer version, no sendable codes, already present |
 | `remote.ir.encode` | code | carrier in hertz, pattern | unsupported protocol, pattern too long, carrier out of range |
+| `remote.ir.pronto_parse` | text | code, with sendability and reason | invalid code (first problem), unsupported protocol, no emitter |
+| `remote.ircodeset.candidates` | device kind | bundled code sets to try, in order | no emitter, none for this kind |
 
 Sending goes through the MVP's `remote.key.press`, `remote.key.hold` and `remote.key.release` for an infrared device; their "accepted" means transmitted.
 
@@ -131,13 +166,18 @@ Run against a simulated emitter that records each call and reports ranges set by
 8. Export then import of a code set returns the same codes, source and licence.
 9. On a phone that reports no emitter, the infrared option is absent and the import command returns "no emitter".
 10. A test press during setup sends exactly one frame and stores nothing until the user saves.
+11. A number code and the `raw` code it converts to produce the same carrier and pattern, within the B6 tolerance.
+12. A pasted number code with one bad word stores nothing and names the problem.
+13. The code finder never proposes a set whose codes this phone cannot send, and stopping it stores nothing.
+14. Every bundled file has a CC0 entry in `ATTRIBUTION.md`.
 
 ## 8. Open questions for the owner
 
 1. The NEC and RC-5 figures in B4 still need checking against the Vishay document, which this session could not open.
-2. Any code database later considered for bundling must be checked file by file for a licence that allows redistribution, with provenance in `ATTRIBUTION.md` (rules 13 and 66).
+2. M0 check for the bundled subset: which public code library it comes from, and that each chosen file is CC0, checked file by file, with provenance in `ATTRIBUTION.md` (rules 13 and 66). The library's other files are not read for any spec. Until this passes, W3 and B7 are not built.
+3. M0 check for number codes: a public description of the Pronto hex form whose licence lets an observer read it and that is not copyleft source. Until it is found and B8 is written, W4 and the `pronto` protocol are not built.
 
-Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's infrared format, RC-6 and Pronto import wait for a public first-party source, with raw codes until then; no archived or unofficial sources.
+Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's infrared format and RC-6 wait for a public first-party source, with raw codes until then; no archived or unofficial sources. Changed by the owner on 2026-12-09: number-code (Pronto hex) import is allowed now, from a public non-copyleft description (B8), and a vetted CC0 subset may be bundled after its licence check.
 
 ## 9. Sources
 
@@ -147,3 +187,4 @@ Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's in
 | Vishay Semiconductors, Data Formats for IR Remote Control, document 80071 | https://www.vishay.com/docs/80071/dataform.pdf | located 2026-12-08; the PDF could not be opened from this session, so every figure in B4 MUST be checked against it by the implementer before release |
 | Brick apps plan, section C (decision 12: no bundled database) | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
 | Owner answers to the first draft's open questions | owner interview, relayed 2026-12-08 | 2026-12-09 |
+| Brick rival feature audit, decision 8 (approved by the owner) | https://claude.ai/artifact/SSta4n8AnKSvnkefDQsaYP | 2026-12-09 |
