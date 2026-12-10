@@ -1,4 +1,4 @@
-package app.korakit.remote
+package app.kora.remote
 
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService

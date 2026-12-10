@@ -9,7 +9,7 @@ const _title = 'title';
 const _keys = 'keys';
 const _status = 'status';
 const _widget = 'RemoteControlWidget';
-const _group = 'group.app.korakit.remote';
+const _group = 'group.app.kora.remote';
 
 class HomeWidgetSurface implements ControlSurface {
   const new();

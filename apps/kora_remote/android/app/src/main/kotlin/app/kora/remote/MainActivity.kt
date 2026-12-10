@@ -1,4 +1,4 @@
-package app.korakit.remote
+package app.kora.remote
 
 import android.content.Context
 import android.content.pm.PackageManager
@@ -17,9 +17,9 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.korakit.remote/network")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.kora.remote/network")
             .setMethodCallHandler(localNetwork)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.korakit.remote/infrared")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.kora.remote/infrared")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "ranges" -> result.success(ranges())

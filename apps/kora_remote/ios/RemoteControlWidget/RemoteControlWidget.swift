@@ -2,7 +2,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-private let group = "group.app.korakit.remote"
+private let group = "group.app.kora.remote"
 
 struct ControlEntry: TimelineEntry {
   let date: Date

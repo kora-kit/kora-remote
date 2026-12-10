@@ -6,7 +6,7 @@ import 'package:kora_remote/features/devices/domain/local_network.dart';
 class PlatformLocalNetwork implements LocalNetwork {
   const new();
 
-  static const _channel = MethodChannel('app.korakit.remote/network');
+  static const _channel = MethodChannel('app.kora.remote/network');
 
   Future<T?> _call<T>(String method) async {
     if (!Platform.isAndroid) return null;

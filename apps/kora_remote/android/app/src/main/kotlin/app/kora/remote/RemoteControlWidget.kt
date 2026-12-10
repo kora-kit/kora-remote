@@ -1,4 +1,4 @@
-package app.korakit.remote
+package app.kora.remote
 
 import android.appwidget.AppWidgetManager
 import android.content.Context

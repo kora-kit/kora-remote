@@ -7,7 +7,7 @@ import 'package:kora_remote/features/infrared/domain/infrared_emitter.dart';
 class PlatformInfraredEmitter implements InfraredEmitter {
   const new();
 
-  static const _channel = MethodChannel('app.korakit.remote/infrared');
+  static const _channel = MethodChannel('app.kora.remote/infrared');
 
   @override
   Future<List<CarrierRange>?> ranges() async {

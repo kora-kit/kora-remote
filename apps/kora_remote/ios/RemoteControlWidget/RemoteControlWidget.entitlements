@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.app.korakit.remote</string>
+		<string>group.app.kora.remote</string>
 	</array>
 </dict>
 </plist>
