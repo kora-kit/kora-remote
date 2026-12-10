@@ -1,0 +1,17 @@
+[package]
+name = "kora-remote-sim"
+description = "Development-only simulated devices for Kora Remote tests, written from public protocol documents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+rsa.workspace = true
+sha1.workspace = true
+
+[lints]
+workspace = true

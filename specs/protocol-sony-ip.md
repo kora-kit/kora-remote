@@ -1,8 +1,8 @@
 # Sony BRAVIA over IP — behavioural specification
 
-Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions. Written with the `brick-clean-room-spec` skill by an observer session that wrote no code. Every protocol fact below comes from Sony's public BRAVIA Professional Displays developer pages and the UPnP Device Architecture, listed in Sources. No Sony app, other remote app, archived page, community protocol note or third-party implementation was read, run or inspected.
+Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions. Written with the `kora-clean-room-spec` skill by an observer session that wrote no code. Every protocol fact below comes from Sony's public BRAVIA Professional Displays developer pages and the UPnP Device Architecture, listed in Sources. No Sony app, other remote app, archived page, community protocol note or third-party implementation was read, run or inspected.
 
-MUST, SHOULD and MAY are used as in RFC 2119. This spec refines `brick-remote-mvp.md` for the Sony BRAVIA family. "Sony BRAVIA" appears only as a device family in "works with" text.
+MUST, SHOULD and MAY are used as in RFC 2119. This spec refines `kora-remote-mvp.md` for the Sony BRAVIA family. "Sony BRAVIA" appears only as a device family in "works with" text.
 
 ## 1. Scope
 

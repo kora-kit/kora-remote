@@ -1,0 +1,495 @@
+{
+  "@@locale": "en",
+  "appTitle": "Kora Remote",
+  "devicesTitle": "Remotes",
+  "devicesEmptyTitle": "No TVs yet",
+  "devicesEmptyMessage": "Add a Sony TV on your home network to control it from here.",
+  "devicesAdd": "Add by address",
+  "devicesRetry": "Try again",
+  "devicesRemove": "Remove",
+  "devicesCancel": "Cancel",
+  "addDeviceTitle": "Add a TV",
+  "addDeviceAddressLabel": "TV address",
+  "addDeviceAddressHint": "For example 192.168.1.20",
+  "addDeviceNameLabel": "Name (optional)",
+  "addDeviceSubmit": "Add",
+  "remotePairTitle": "Pair with this TV",
+  "remotePairMessage": "In the TV's network settings, turn on IP control with a pre-shared key. Enter the same key here.",
+  "remotePairKeyLabel": "Pre-shared key",
+  "remotePairSubmit": "Pair",
+  "remoteForget": "Forget pairing",
+  "remoteRetry": "Try again",
+  "remoteControlDisabledTitle": "Remote control is turned off on the TV",
+  "remoteControlDisabledMessage": "Turn on IP control in the TV's network settings, then try again.",
+  "remoteAsleepTitle": "The TV is asleep",
+  "remoteAsleepMessage": "Turn the TV on, then try again.",
+  "remoteUnreachableTitle": "Can't reach the TV",
+  "remoteUnreachableMessage": "Check that the TV is on and on the same Wi-Fi network as this phone.",
+  "remoteNoKeysTitle": "No buttons available",
+  "remoteNoKeysMessage": "This TV did not list any controls Kora Remote supports.",
+  "failureLocked": "Your saved TVs could not be unlocked on this device.",
+  "failureNewerData": "This data was saved by a newer version of Kora Remote. Update the app to open it.",
+  "failureInvalidName": "Use a name of 1 to 60 characters.",
+  "failureInvalidAddress": "That doesn't look like an address. Use something like 192.168.1.20.",
+  "failureNotLocalAddress": "Kora Remote only controls TVs on your home network.",
+  "failureDuplicate": "This TV is already saved.",
+  "failureNotFound": "This TV is no longer saved.",
+  "failureUnreachable": "Can't reach a TV at that address.",
+  "failureNotIdentified": "No supported TV answered at that address.",
+  "failureInvalidSecret": "Enter the key, up to 128 characters.",
+  "failureWrongSecret": "The TV didn't accept that key.",
+  "failureControlDisabled": "Remote control is turned off on the TV.",
+  "failureNotPaired": "Pair with the TV first.",
+  "failureUnsupportedKey": "This TV doesn't support that button.",
+  "failureAsleep": "The TV is asleep.",
+  "failureTimeout": "The TV took too long to answer.",
+  "failureRejected": "The TV refused that request.",
+  "failureUnexpected": "Something went wrong ({code}).",
+  "@failureUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesRemoveConfirm": "Remove {name}? Its pairing is forgotten too.",
+  "@devicesRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keyPowerToggle": "Power",
+  "keyPowerOn": "Power on",
+  "keyPowerOff": "Power off",
+  "keyVolumeUp": "Volume up",
+  "keyVolumeDown": "Volume down",
+  "keyMute": "Mute",
+  "keyChannelUp": "Channel up",
+  "keyChannelDown": "Channel down",
+  "keyUp": "Up",
+  "keyDown": "Down",
+  "keyLeft": "Left",
+  "keyRight": "Right",
+  "keySelect": "Select",
+  "keyBack": "Back",
+  "keyHome": "Home",
+  "keyMenu": "Menu",
+  "keyInfo": "Info",
+  "keyInput": "Input",
+  "keyPlay": "Play",
+  "keyPause": "Pause",
+  "keyPlayPause": "Play or pause",
+  "keyStop": "Stop",
+  "keyRewind": "Rewind",
+  "keyFastForward": "Fast forward",
+  "keyPrevious": "Previous",
+  "keyNext": "Next",
+  "keyDigit": "{digit}",
+  "@keyDigit": {
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+  "keyRed": "Red",
+  "keyGreen": "Green",
+  "keyYellow": "Yellow",
+  "keyBlue": "Blue",
+  "keyCaptions": "Captions",
+  "failureNoTextField": "There's no text box open on the TV.",
+  "failureInvalidText": "Enter 1 to 1,000 characters.",
+  "failureLaunchFailed": "The TV couldn't open that app.",
+  "failureNotListed": "That's no longer on the TV's list. Open the list again.",
+  "failureNotHeld": "That button was already released.",
+  "remoteText": "Type",
+  "remoteApps": "Apps",
+  "remoteInputs": "Inputs",
+  "textSheetTitle": "Type on the TV",
+  "textSheetLabel": "Text",
+  "textSheetNotice": "Text is sent to the TV without encryption. Don't type passwords that matter.",
+  "textSheetSend": "Send",
+  "appsSheetTitle": "Apps on the TV",
+  "inputsSheetTitle": "Inputs",
+  "listedEmpty": "The TV didn't list anything.",
+  "appRequested": "The TV is opening the app.",
+  "remoteWake": "Wake TV",
+  "remoteWaking": "Waking the TV",
+  "remoteWakeGaveUp": "The TV didn't wake up. Check that waking over the network is turned on in the TV's settings.",
+  "failureNoHardwareAddress": "This TV can't be woken from the app. Turn it on with its own remote.",
+  "devicesFind": "Find TVs",
+  "discoveryTitle": "TVs on this network",
+  "discoverySearching": "Looking for TVs on this Wi-Fi network",
+  "discoveryStop": "Stop",
+  "discoveryAlreadySaved": "Already saved",
+  "discoveryManual": "Add by address instead",
+  "discoveryNoneTitle": "No TVs found",
+  "discoveryNoneMessage": "Check that the TV is on and on the same Wi-Fi network as this phone, or add it by its address.",
+  "discoveryLimit": "Too many devices answered. Some may be missing.",
+  "discoverySearchAgain": "Search again",
+  "failureNoLocalNetwork": "This phone isn't on a local network. Connect to Wi-Fi, or add the TV by its address.",
+  "failureLocalNetworkDenied": "Kora Remote isn't allowed to search the local network. Allow it in Settings, or add the TV by its address.",
+  "failureMulticastUnavailable": "Searching isn't available on this phone. Add the TV by its address.",
+  "discoveryOthers": "{count, plural, =1{1 other device found} other{{count} other devices found}}",
+  "@discoveryOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesInfrared": "Infrared",
+  "devicesAddInfrared": "Add infrared device",
+  "irSetupTitle": "Infrared device",
+  "irChooseTitle": "Choose a code file",
+  "irChooseMessage": "Infrared devices are set up from a code file you provide in the Kora Remote code format, from number codes you enter one key at a time, or by trying the few code sets the app comes with.",
+  "irChooseFile": "Choose file",
+  "irChooseAnother": "Choose another file",
+  "irFileTooLarge": "This file is larger than 1 MB, so it wasn't opened.",
+  "irFileNotReadable": "This file isn't a Kora Remote code file.",
+  "irFileNewer": "This file uses version {version} of the code format, which is newer than this app. Update Kora Remote to use it.",
+  "irFileInvalidCode": "Code {number} in this file has a problem with \"{field}\". Nothing was imported.",
+  "irFileInvalid": "This file has a problem with \"{field}\". Nothing was imported.",
+  "irSendableCount": "{sendable} of {total} keys can be sent from this phone.",
+  "irAlreadyPresent": "These codes were already imported, so the saved copy is used.",
+  "irTestTitle": "Try a key",
+  "irTestMessage": "Point the phone at the device and tap a key to send it once.",
+  "irTestSent": "{key} was sent. Infrared gets no reply, so check the device: did it respond?",
+  "irTestYes": "It responded",
+  "irTestNo": "Nothing happened",
+  "irTestResponded": "Good. Name the device and save it.",
+  "irTestNothing": "Try another key, point the phone straight at the device, or choose another code file.",
+  "irSave": "Save device",
+  "failureNoEmitter": "This phone has no infrared emitter.",
+  "failureNoSendableCodes": "This phone can't send any of the codes in this file.",
+  "failureCarrierOutOfRange": "This phone's emitter can't send this code's frequency.",
+  "failurePatternTooLong": "This code is too long to send.",
+  "failureUnsupportedProtocol": "This kind of code isn't supported yet.",
+  "failureEmitterUnavailable": "The infrared emitter isn't available right now.",
+  "failureTransmitFailed": "The phone couldn't send the infrared signal.",
+  "@irFileNewer": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "@irFileInvalidCode": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@irFileInvalid": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@irSendableCount": {
+    "placeholders": {
+      "sendable": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@irTestSent": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesAddMenu": "Add device",
+  "devicesAddAddressHint": "For a TV on this Wi-Fi network, by its IP address or name",
+  "devicesAddInfraredHint": "For a device with an infrared remote, from a code file",
+  "discoveryPermissionWhy": "To find TVs, Kora Remote needs to look for devices on this Wi-Fi network. It only talks to devices at home, never to the internet. Android will ask you to allow this.",
+  "discoveryPermissionContinue": "Continue",
+  "discoveryOpenSettings": "Open settings",
+  "remoteModeButtons": "Buttons",
+  "remoteModeTouchpad": "Touchpad",
+  "remoteTouchpadLabel": "Touchpad. Swipe to move, tap to select.",
+  "remoteTouchpadHint": "Swipe to move. Tap to select. Swipe and hold to keep moving.",
+  "failureInvalidLayout": "This arrangement could not be saved. Try resetting it.",
+  "layoutTitle": "Arrange keys",
+  "layoutEdit": "Arrange keys",
+  "layoutBaseFull": "Full",
+  "layoutBaseCompact": "Compact",
+  "layoutBaseMedia": "Media",
+  "layoutShown": "Shown keys",
+  "layoutShownHint": "Tap to move or hide",
+  "layoutHidden": "Hidden keys",
+  "layoutHiddenHint": "Tap to show",
+  "layoutMoveUp": "Move earlier",
+  "layoutMoveDown": "Move later",
+  "layoutHide": "Hide",
+  "layoutReset": "Reset",
+  "compatTitle": "What will work",
+  "compatOpen": "Check what will work",
+  "compatOpenFor": "What works with {family}",
+  "@compatOpenFor": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "compatIntro": "Pick the kind of device. Nothing is sent anywhere; the answer comes from this app.",
+  "compatLoading": "Looking it up",
+  "compatSupported": "Supported",
+  "compatNotYet": "Not supported yet",
+  "compatChooseAnother": "Choose another device",
+  "compatWorks": "What works",
+  "compatBefore": "Before you start, on the device",
+  "compatWontWork": "What won't work",
+  "compatRouteNetwork": "Works over your home Wi-Fi network.",
+  "compatRouteInfrared": "Works by infrared from this phone, with a code file you import.",
+  "compatRouteNone": "Kora Remote can't control this device from this phone yet.",
+  "compatFeatureKeys": "Remote keys",
+  "compatFeatureText": "Typing text",
+  "compatFeatureApps": "Opening apps",
+  "compatFeatureInputs": "Switching inputs",
+  "compatFeatureWake": "Waking it from sleep",
+  "compatStepSameNetwork": "Connect the device and this phone to the same Wi-Fi network",
+  "compatStepRemoteControl": "Turn on remote control and IP control in the network settings",
+  "compatStepPreSharedKey": "Set its sign-in to use a pre-shared key, and choose a key",
+  "compatStepRemoteStart": "Turn on remote start, so it can be turned on from the phone",
+  "compatStepWakeFromNetwork": "Turn on waking from the network, to wake it from sleep",
+  "compatStepImportCodeFile": "Have a code file for this device ready to import",
+  "compatGapHttpsOnly": "Models that only accept secure connections",
+  "compatGapNotYet": "Control over the network: not supported yet",
+  "compatGapNoEmitter": "Infrared: this phone has no infrared emitter",
+  "familySonyBravia": "Sony BRAVIA",
+  "familyLgWebos": "LG webOS",
+  "familyFireTv": "Fire TV",
+  "familyAndroidTv": "Android TV",
+  "familyGoogleTv": "Google TV",
+  "familyRoku": "Roku",
+  "familyOther": "Not listed",
+  "settingsOpen": "Settings",
+  "settingsTitle": "Settings",
+  "dataExportTitle": "Export your data",
+  "dataExportHint": "Saves your devices, key layouts and infrared code files to one file. Pairing keys are never included.",
+  "dataImportTitle": "Import data",
+  "dataImportHint": "Adds devices from an export file. TVs need pairing again.",
+  "dataExported": "Your data was saved.",
+  "dataImported": "Added {devices, plural, =0{no devices} =1{1 device} other{{devices} devices}}, {skipped, plural, =0{none already saved} =1{1 already saved} other{{skipped} already saved}}, {codeSets, plural, =0{no new code files} =1{1 new code file} other{{codeSets} new code files}}.",
+  "@dataImported": {
+    "placeholders": {
+      "devices": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "codeSets": {
+        "type": "int"
+      }
+    }
+  },
+  "dataTooLarge": "That file is too large to be an export from this app. Nothing was changed.",
+  "dataNotReadable": "That file isn't an export from this app. Nothing was changed.",
+  "dataNewer": "This file was written by {writer} (export version {version}). Update the app to import it. Nothing was changed.",
+  "@dataNewer": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "writer": {
+        "type": "String"
+      }
+    }
+  },
+  "dataNewerUnknown": "This file uses export version {version}, newer than this app reads. Update the app to import it. Nothing was changed.",
+  "@dataNewerUnknown": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "dataInvalid": "This file has a problem at {field}. Nothing was changed.",
+  "@dataInvalid": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyTitle": "Privacy",
+  "privacySummary": "Everything stays on this phone. Nothing is sent to us or anyone else.",
+  "privacyNetworkTitle": "Your network",
+  "privacyNetworkBody": "The app talks only to devices on your own network, to find them and send them keys. It doesn't use the internet.",
+  "privacyStorageTitle": "Stored on this phone",
+  "privacyStorageBody": "Your devices, pairing keys and code files are kept in an encrypted database on this phone.",
+  "privacyExportTitle": "Exports",
+  "privacyExportBody": "An export holds device names, addresses, key layouts and code files. It never holds pairing keys or a device's hardware address.",
+  "privacyTrackingTitle": "No tracking",
+  "privacyTrackingBody": "No analytics, ads, crash reports or accounts.",
+  "privacyPermissionsTitle": "Permissions",
+  "privacyPermissionsBody": "Local network access, asked when you first search, and the infrared emitter where the phone has one.",
+  "sleepOpen": "Sleep timer",
+  "sleepTitle": "Turn off after",
+  "sleepKeepOpen": "Keep this remote open. The screen stays on while the timer runs. If you leave the app, the timer ends without turning anything off.",
+  "sleepMinutes": "{minutes} minutes",
+  "@sleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCustomLabel": "Other time, in minutes",
+  "sleepCustomHint": "From {min} to {max} minutes",
+  "@sleepCustomHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepStartCustom": "Start timer",
+  "sleepRunning": "Turns off at {time}",
+  "@sleepRunning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepCancel": "Cancel timer",
+  "sleepDismiss": "OK",
+  "sleepSent": "The sleep timer turned the device off.",
+  "sleepAlreadyOff": "The sleep timer ended. The device was already off, so nothing was sent.",
+  "sleepAppClosed": "The sleep timer ended without turning the device off, because the app was left or closed.",
+  "sleepFailed": "The sleep timer couldn't turn the device off: {reason}",
+  "@sleepFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "irEnterCodes": "Enter number codes",
+  "irCodesTitle": "Number codes",
+  "irCodesIntroTitle": "One code per key",
+  "irCodesIntro": "Paste a number code written as groups of four hex digits, such as 0000 006D …. Each code is checked before it's added.",
+  "irCodeKey": "Key: {key}",
+  "@irCodeKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "irCodeKeyTitle": "Choose a key",
+  "irCodeLabel": "Number code",
+  "irCodeHint": "0000 006D 0022 0002 …",
+  "irCodeAdd": "Check and add",
+  "irCodeRemove": "Remove",
+  "irCodeSendable": "Can be sent from this phone",
+  "irCodeInvalid": "Group {number} of this code isn't right. Nothing was added.",
+  "@irCodeInvalid": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "irCodeUnsupported": "This kind of number code isn't supported. Nothing was added.",
+  "irCodesEmpty": "No codes added yet.",
+  "irCodesName": "Name for these codes",
+  "irCodesDefaultName": "My codes",
+  "irCodesSource": "Source (optional)",
+  "irCodesSourceHint": "Entered by me",
+  "irCodesLicence": "Licence (optional)",
+  "irCodesSave": "Save codes",
+  "irCodesInvalidKey": "Code {number} has a problem. Nothing was saved.",
+  "@irCodesInvalidKey": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "failureNotApproved": "The device didn't accept this phone. Accept the prompt on the device within a minute, then try again.",
+  "failureProtocolError": "The device answered in a way the app doesn't understand, so the connection was closed.",
+  "failurePairWithCode": "This device asks for pairing with a six-digit code, which the app can't do yet.",
+  "failureUnsupportedCharacter": "The device can't receive some of this text this way. Use plain letters, digits and punctuation, without ' or %.",
+  "failureDebuggingOff": "Network debugging is turned off on the device.",
+  "compatStepTurnOnDebugging": "Turn on developer options and network debugging on the device",
+  "compatStepAcceptOnDevice": "Accept this phone on the device when it asks",
+  "compatGapOlderAndroid": "Android 12 or older: turning on network debugging needs a computer and a cable, which the app doesn't cover",
+  "devicesAddBridge": "Fire TV, Android TV or Google TV",
+  "devicesAddBridgeHint": "Control a streaming device through its debugging setting",
+  "bridgeSetupTitle": "Set up a streaming device",
+  "bridgeRiskTitle": "Before you start",
+  "bridgeRiskDeveloper": "This works through a debugging setting meant for app developers.",
+  "bridgeRiskTurnOn": "You'll turn on developer options and network debugging on the device.",
+  "bridgeRiskOthers": "While it's on, other apps on the same network could also ask to connect to the device.",
+  "bridgeRiskPrompt": "The device will ask whether to trust this phone. Only accept when you started the connection here.",
+  "bridgeTurnOff": "To stop, turn off network debugging in the device's developer options. You can also turn developer options off altogether.",
+  "bridgeRiskConfirm": "I understand, continue",
+  "bridgeStepsTitle": "On the device",
+  "bridgeStepsFireTv": "Open the device's settings, go to the section about the device itself and open developer options. Turn on network debugging. The device's address is shown with its network details.",
+  "bridgeStepsAndroid": "Turn on developer options, then network debugging or wireless debugging, and note the address it shows. If the device only offers pairing with a code, the app can't connect yet.",
+  "bridgePortLabel": "Port",
+  "bridgePortHint": "5555 unless the device shows another",
+  "bridgeAdd": "Add and connect",
+  "bridgeAcceptTitle": "Accept this phone on the device",
+  "bridgeAcceptMessage": "Press Connect. The device will ask whether to trust this phone: accept, and choose to always trust it so it doesn't ask again. You have one minute.",
+  "bridgeAcceptConnect": "Connect",
+  "remoteDebuggingOffTitle": "Network debugging is off on the device",
+  "remoteDebuggingOffMessage": "Turn network debugging back on in the device's developer options, then try again.",
+  "remoteDebuggingHelp": "Debugging",
+  "bridgeTurnOffTitle": "Turning debugging off",
+  "irFindCodes": "Try the app's code sets",
+  "irFindTitle": "What kind of device is it?",
+  "irFindMessage": "The app proposes its own code sets for that kind, one at a time. Nothing is saved until you save the device.",
+  "irNoMatchTitle": "No code set matched",
+  "irNoMatchMessage": "None of the app's code sets suits this device. Use a code file or enter number codes instead.",
+  "irCandidateOf": "Code set {number} of {count}.",
+  "@irCandidateOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irCandidateUnverified": "Not yet confirmed on a real device.",
+  "irCandidateTry": "Try {key} first.",
+  "@irCandidateTry": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "irNextSet": "Try the next set",
+  "irTestNothingSet": "Point the phone straight at the device and try again, or move on to the next code set.",
+  "failureNoBundledSets": "The app has no code sets for this kind of device yet.",
+  "kindTv": "TV",
+  "kindProjector": "Projector",
+  "kindSound": "Sound system",
+  "kindSetTop": "Set-top box",
+  "kindMediaPlayer": "Media player",
+  "controlNoDevice": "Open Kora Remote and use a device",
+  "controlKeyMissing": "This device has no such key. Open the app to check.",
+  "remoteConnected": "Connected"
+}

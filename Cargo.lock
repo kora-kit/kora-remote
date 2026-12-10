@@ -131,79 +131,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "brick-command"
-version = "0.1.0"
-dependencies = [
- "thiserror",
-]
-
-[[package]]
-name = "brick-engine"
-version = "0.1.0"
-dependencies = [
- "brick-command",
- "brick-storage",
- "flutter_rust_bridge",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "brick-remote-codec"
-version = "0.1.0"
-dependencies = [
- "roxmltree",
- "serde_json",
-]
-
-[[package]]
-name = "brick-remote-net"
-version = "0.1.0"
-dependencies = [
- "brick-remote-codec",
- "if-addrs",
- "ureq",
-]
-
-[[package]]
-name = "brick-remote-sim"
-version = "0.1.0"
-dependencies = [
- "rsa",
- "serde_json",
- "sha1",
-]
-
-[[package]]
-name = "brick-storage"
-version = "0.1.0"
-dependencies = [
- "hex",
- "rusqlite",
- "sha2",
- "thiserror",
- "zeroize",
-]
-
-[[package]]
-name = "brick_remote_domain"
-version = "0.1.0"
-dependencies = [
- "brick-engine",
- "brick-remote-codec",
- "brick-remote-net",
- "brick-remote-sim",
- "flutter_rust_bridge",
- "getrandom",
- "rsa",
- "serde_json",
- "sha1",
- "tempfile",
- "uuid",
-]
-
-[[package]]
 name = "build-target"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -711,6 +638,79 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "kora-command"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "kora-engine"
+version = "0.1.0"
+dependencies = [
+ "flutter_rust_bridge",
+ "kora-command",
+ "kora-storage",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "kora-remote-codec"
+version = "0.1.0"
+dependencies = [
+ "roxmltree",
+ "serde_json",
+]
+
+[[package]]
+name = "kora-remote-net"
+version = "0.1.0"
+dependencies = [
+ "if-addrs",
+ "kora-remote-codec",
+ "ureq",
+]
+
+[[package]]
+name = "kora-remote-sim"
+version = "0.1.0"
+dependencies = [
+ "rsa",
+ "serde_json",
+ "sha1",
+]
+
+[[package]]
+name = "kora-storage"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "rusqlite",
+ "sha2",
+ "thiserror",
+ "zeroize",
+]
+
+[[package]]
+name = "kora_remote_domain"
+version = "0.1.0"
+dependencies = [
+ "flutter_rust_bridge",
+ "getrandom",
+ "kora-engine",
+ "kora-remote-codec",
+ "kora-remote-net",
+ "kora-remote-sim",
+ "rsa",
+ "serde_json",
+ "sha1",
+ "tempfile",
+ "uuid",
 ]
 
 [[package]]

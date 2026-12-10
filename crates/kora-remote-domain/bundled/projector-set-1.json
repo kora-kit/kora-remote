@@ -1,0 +1,82 @@
+{
+  "format": "kora-remote-ircodes",
+  "schema_version": 1,
+  "name": "Projector set 1",
+  "device_kind": "projector",
+  "source": "Kora Remote bundled set projector-set-1, version 1, unverified. Codes restated from a maker-hosted projector user manual (IR code section), https://www.optoma.co.uk/uploads/manuals/W501-M-en-GB.pdf, read 2026-12-09.",
+  "licence": "CC0-1.0",
+  "codes": [
+    {
+      "key": "power_toggle",
+      "protocol": "nec",
+      "address": 50,
+      "command": 129
+    },
+    {
+      "key": "power_on",
+      "protocol": "nec",
+      "address": 50,
+      "command": 128
+    },
+    {
+      "key": "power_off",
+      "protocol": "nec",
+      "address": 50,
+      "command": 130
+    },
+    {
+      "key": "up",
+      "protocol": "nec",
+      "address": 50,
+      "command": 198
+    },
+    {
+      "key": "down",
+      "protocol": "nec",
+      "address": 50,
+      "command": 199
+    },
+    {
+      "key": "left",
+      "protocol": "nec",
+      "address": 50,
+      "command": 200
+    },
+    {
+      "key": "right",
+      "protocol": "nec",
+      "address": 50,
+      "command": 201
+    },
+    {
+      "key": "select",
+      "protocol": "nec",
+      "address": 50,
+      "command": 197
+    },
+    {
+      "key": "volume_up",
+      "protocol": "nec",
+      "address": 50,
+      "command": 140
+    },
+    {
+      "key": "volume_down",
+      "protocol": "nec",
+      "address": 50,
+      "command": 143
+    },
+    {
+      "key": "menu",
+      "protocol": "nec",
+      "address": 50,
+      "command": 136
+    },
+    {
+      "key": "input",
+      "protocol": "nec",
+      "address": 50,
+      "command": 195
+    }
+  ]
+}

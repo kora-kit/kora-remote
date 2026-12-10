@@ -6,10 +6,10 @@ pre-commit:
     rust-clippy:
       run: cargo clippy --workspace --all-targets --locked -- -D warnings
     dart-format:
-      root: apps/brick_remote
+      root: apps/kora_remote
       run: dart format --set-exit-if-changed lib test test_bridge
     flutter-analyze:
-      root: apps/brick_remote
+      root: apps/kora_remote
       run: flutter analyze --fatal-infos
 pre-push:
   commands:
@@ -18,8 +18,8 @@ pre-push:
     rust-deny:
       run: cargo deny check
     flutter-test:
-      root: apps/brick_remote
+      root: apps/kora_remote
       run: flutter test
     bridge-test:
-      root: apps/brick_remote
-      run: cargo build -p brick_remote_domain --locked && flutter test test_bridge
+      root: apps/kora_remote
+      run: cargo build -p kora_remote_domain --locked && flutter test test_bridge

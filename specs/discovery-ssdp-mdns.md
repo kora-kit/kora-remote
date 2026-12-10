@@ -1,8 +1,8 @@
 # Finding devices on the local network — behavioural specification
 
-Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions. Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Behaviour comes only from the UPnP Device Architecture, RFC 6762, RFC 6763 and the Android and Apple platform documents listed in Sources. No discovery library or other app was read, run or inspected.
+Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions. Written on 2026-12-08 with the `kora-clean-room-spec` skill by an observer session that wrote no code. Behaviour comes only from the UPnP Device Architecture, RFC 6762, RFC 6763 and the Android and Apple platform documents listed in Sources. No discovery library or other app was read, run or inspected.
 
-MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W1 and the `remote.discovery.*` commands of `brick-remote-mvp.md`.
+MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W1 and the `remote.discovery.*` commands of `kora-remote-mvp.md`.
 
 ## 1. Scope
 
@@ -127,5 +127,5 @@ Answered by the owner on 2026-12-08: active search only, no passive listening; u
 | RFC 6763, DNS-Based Service Discovery | https://www.rfc-editor.org/rfc/rfc6763 | 2026-12-08 |
 | Android, Local network permission | https://developer.android.com/privacy-and-security/local-network-permission | 2026-12-08 |
 | Apple, multicast networking entitlement | https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.networking.multicast | 2026-12-08, as cited in the plan |
-| Brick apps plan, section C | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
+| Kora apps plan, section C | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
 | Owner answers to the first draft's open questions | owner interview, relayed 2026-12-08 | 2026-12-09 |

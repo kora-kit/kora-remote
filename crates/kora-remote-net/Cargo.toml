@@ -1,0 +1,17 @@
+[package]
+name = "kora-remote-net"
+description = "Blocking local-network transport for Kora Remote: HTTP requests, unicast search and wake packets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+kora-remote-codec.workspace = true
+if-addrs.workspace = true
+ureq.workspace = true
+
+[lints]
+workspace = true

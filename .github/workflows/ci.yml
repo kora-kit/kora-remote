@@ -11,35 +11,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: brick-remote
+          path: kora-remote
       - uses: actions/checkout@v4
         with:
-          repository: Puvistyne-tech/brick-core
-          path: brick-core
+          repository: Puvistyne-tech/kora-core
+          path: kora-core
       - uses: actions/checkout@v4
         with:
-          repository: Puvistyne-tech/brick-ui
-          path: brick-ui
+          repository: Puvistyne-tech/kora-ui
+          path: kora-ui
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: 3.50.0
       - name: Rust
-        working-directory: brick-remote
+        working-directory: kora-remote
         run: |
           cargo fmt --all --check
           cargo clippy --workspace --all-targets --locked -- -D warnings
           cargo test --workspace --locked
-          cargo build -p brick_remote_domain --locked
+          cargo build -p kora_remote_domain --locked
       - name: Bindings are up to date
-        working-directory: brick-remote/apps/brick_remote
+        working-directory: kora-remote/apps/kora_remote
         run: |
           cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
           flutter pub get --enforce-lockfile
           flutter_rust_bridge_codegen generate
           git diff --exit-code
       - name: Flutter
-        working-directory: brick-remote/apps/brick_remote
+        working-directory: kora-remote/apps/kora_remote
         run: |
           dart format --set-exit-if-changed lib test test_bridge
           flutter analyze --fatal-infos
@@ -50,11 +50,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: brick-remote
+          path: kora-remote
       - uses: actions/checkout@v4
         with:
-          repository: Puvistyne-tech/brick-core
-          path: brick-core
+          repository: Puvistyne-tech/kora-core
+          path: kora-core
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
-          manifest-path: brick-remote/Cargo.toml
+          manifest-path: kora-remote/Cargo.toml

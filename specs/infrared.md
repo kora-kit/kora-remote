@@ -1,8 +1,8 @@
 # Infrared sending — behavioural specification
 
-Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions, and again on 2026-12-09 with the owner's approval of audit decision 8 (number-code import now, a vetted CC0 code subset after a licence check, other foreign formats stay blocked). Written on 2026-12-08 with the `brick-clean-room-spec` skill by an observer session that wrote no code. Platform behaviour comes from Android's public API reference; encodings come from the public component maker's description listed in Sources. No infrared code database, remote app, community protocol list or GPL, LGPL or AGPL infrared software was read, run or inspected, and none may be used to write or test this feature.
+Status: draft, updated on 2026-12-09 with the owner's answers to the first draft's open questions, and again on 2026-12-09 with the owner's approval of audit decision 8 (number-code import now, a vetted CC0 code subset after a licence check, other foreign formats stay blocked). Written on 2026-12-08 with the `kora-clean-room-spec` skill by an observer session that wrote no code. Platform behaviour comes from Android's public API reference; encodings come from the public component maker's description listed in Sources. No infrared code database, remote app, community protocol list or GPL, LGPL or AGPL infrared software was read, run or inspected, and none may be used to write or test this feature.
 
-MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W5 and the `remote.ircodeset.import` and `remote.ir.encode` commands of `brick-remote-mvp.md`.
+MUST, SHOULD and MAY are used as in RFC 2119. This spec refines W5 and the `remote.ircodeset.import` and `remote.ir.encode` commands of `kora-remote-mvp.md`.
 
 ## 1. Scope
 
@@ -66,7 +66,7 @@ Failures: no emitter (option hidden), file invalid or too large, file from a new
 ### B2. Code-set file
 
 1. A code set is a UTF-8 JSON file of at most 1 MiB with:
-   - `format`: `brick-remote-ircodes`
+   - `format`: `kora-remote-ircodes`
    - `schema_version`: integer, starting at 1
    - `name`: 1 to 60 characters
    - `device_kind`: one of tv, projector, sound, set-top, media-player, other
@@ -223,9 +223,9 @@ Answered by the owner on 2026-12-08: setup offers a test press (W1.3); Sony's in
 | --- | --- | --- |
 | Android API reference, ConsumerIrManager | https://developer.android.com/reference/android/hardware/ConsumerIrManager | 2026-12-08 |
 | Vishay Semiconductors, Data Formats for IR Remote Control, document 80071 | https://www.vishay.com/docs/80071/dataform.pdf | located 2026-12-08; the PDF could not be opened from this session, so every figure in B4 MUST be checked against it by the implementer before release |
-| Brick apps plan, section C (decision 12: no bundled database) | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
+| Kora apps plan, section C (decision 12: no bundled database) | https://claude.ai/artifact/6DmQF7QGLac4MLbJnsWeMZ | 2026-12-08 |
 | Owner answers to the first draft's open questions | owner interview, relayed 2026-12-08 | 2026-12-09 |
-| Brick rival feature audit, decision 8 (approved by the owner) | https://claude.ai/artifact/SSta4n8AnKSvnkefDQsaYP | 2026-12-09 |
+| Kora rival feature audit, decision 8 (approved by the owner) | https://claude.ai/artifact/SSta4n8AnKSvnkefDQsaYP | 2026-12-09 |
 | JP1 Remotes wiki, Pronto IR Formats (no licence stated) | https://hifi-remote.com/wiki/index.php/Pronto_IR_Formats | 2026-12-09 |
 | Barry Gordon, Pronto IR format, Remote Central (all rights reserved; facts only restated) | https://www.remotecentral.com/features/irdisp1.htm | 2026-12-09 |
 | Optoma, W501 user manual, IR code section (maker-hosted) | https://www.optoma.co.uk/uploads/manuals/W501-M-en-GB.pdf | 2026-12-09 |
