@@ -3,4 +3,5 @@
     <color name="widget_surface">#FFFFFFFF</color>
     <color name="widget_on_surface">#FF1B1B1F</color>
     <color name="widget_muted">#FF5E5E66</color>
+    <color name="ic_launcher_background">#F8F7F4</color>
 </resources>
